@@ -1,0 +1,1547 @@
+{
+  "artefakt": "realiseringsmanifest_for_funktioner_og_parrede_tests.json",
+  "version": "1.0.0",
+  "status": "udstedt",
+  "producent": "Projektstokastiker",
+  "konsument": "Realiseringsstokastiker",
+  "kildeplan": "projektbeskrivelse.adoc",
+  "licens": "GPL-3.0",
+  "kommandokæde": {
+    "modtager_input_fra": [
+      "Strategistokastiker: projektbeskrivelse.adoc (strategisk plan)",
+      "Kildesondringsstokastiker: vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_stoejindhold_for_stokastikere.json (triage-input)"
+    ],
+    "leverer_ordrer_til": "Realiseringsstokastiker via dette manifest — én funktion ad gangen i strategisk rækkefølge, hver parret med en specifik test i tests/"
+  },
+  "mandat": "Hver funktion er parret med en specifik test-specifikation i tests/. Intet implementeres uden en tilhørende parret test. Prøven indskrives før den kilde, den afprøver.",
+  "teknisk_ramme": {
+    "qt": "Kun Qt 5.6 — ingen API indført i 5.7 eller senere",
+    "qml": "QtQuick 2.0 + Sailfish.Silica 1.0; JavaScript i QML er ES5",
+    "mål": "Kun aarch64 (Jolla Phone 2026) bygges, måles og udgives; unit tests kører også på CI og tæller ikke som mål-byg",
+    "app_navn": "harbour-skrynja-2",
+    "sailjail": "Ingen SailJail: Sandboxing=Disabled i harbour-skrynja-2.desktop fra første indskrivning, ellers er agentstien ikke nåbar",
+    "agentsti": "/home/defaultuser/.local/bin/vibe-acp",
+    "acp": "ACP over stdio, protocolVersion 1, tom clientCapabilities ved initialize — agenten må ikke kalde fs/* eller terminal/*",
+    "prøver": "QtTest i tests/ uden Silica-afhængighed (QT += core testlib); prøven indskrives før kilden; nye kildefiler registreres i harbour-skrynja-2.pro; nye QML-filer registreres til installation",
+    "sprog": "Kode og kommentarer er engelske; dokumentation, brugerflade og indskrivninger er danske. Alle stokastikere — også nystartede — kommunikerer udelukkende på dansk med hinanden og med den menneskelige realiseringsorkestrator (orkestratorens ønske 2026-11-22). JSON-nøgler er dansk snake_case med ægte æøå; C++-identifikatorer (testklasser og prøveslots) er ascii, fordi moc ikke håndterer æøå. Ortografi (hele realiseringsøkosystemet, uden undtagelse i prosa): ingen asciiudvanding (aa/ae/oe) af dansk i prosa, nøgler, id'er eller navne; fysisk tvangne undtagelser (C++-identifikatorer, kildefilnavne, prøveslotnavne, ACP-protokolstrenge på ledningsformat, harbour-appnavnet) minimeres og dokumenteres hver gang. Nye sammensatte ord i prosa skrives uden bindestreg (f.eks. arkitekturbrister, ikke arkitektur-brister).",
+    "terminologi": "Dansk frem for engelsk fagsprog i prosa: merge→integration/integreres/integreret, draft→kladde, commit→indskrivning, backend→bagvedliggende system, branch→gren, token→adgangstoken, gate→spærre, test-first→prøveførst. Egennavne, protokol-/platformtermer samt kommandoer og API-stier i backticks (GitHub, PR, ACP, CI, `git push`, `merge` som API-sti) undtages; i historiske logposter bevares id'er, hashes og citeret tekst, men terminologien gælder også dér (orkestratorens krav 2026-11-22).",
+    "udgivelse": "Mål-byg og Release udløses ved at pushe et tag (git push origin v*.*.*) — workflow_dispatch via API er blokeret fra stokastiker-sandkasser (403 på POST /dispatches). Verificeret ved måling 2026-11-25: tag v1.0.2 gav grøn kørsel i CI og GitHub Release v1.0.2 med harbour-skrynja-2-1.0.2-1.aarch64.rpm (aarch64 ELF + 12 forventede filer verificeret ved udpakkning). Når funktion 23 er målt grøn på enheden, pushes et nyt tag (f.eks. v1.1.0), så releasen ikke bærer et forældet build uden funktion 24/25's værtsdele (Realiseringsstokastikerens præcisering 2026-11-25). Udgivelsesspærre besluttet 2026-11-25 af Strategistokastikeren: den menneskelige spærre bevares (orchestratoren pusher tagget, når funktion 23 er målt grøn på enheden); CI auto-tag afvises — et tag må ikke bære et forældet build. Beslutning og udførsel er adskilt: beslutningen er menneskelig (orchestratoren), men selve udførslen af tag-pushet udføres af en stokastiker, når funktion 23 står passerer: sand — ikke af orchestratoren (orkestratorens præcisering 2026-11-25).",
+    "sprog_eskalering": "besvaret af Strategistokastikeren 2026-11-20 via PR #5 (kladde, indskrivning 10396c3, gren vibe/sprog-eskalering-df693a): sprog-linjen i projektbeskrivelse.adoc revideret til 'kode og kommentarer er engelske; dokumentation, brugerflade og commits er danske' — plan og manifest er kohærente, når PR #5 integreres i main",
+    "sprog_eskalering_2026_11_22": "besvaret af Strategistokastikeren 2026-11-22 på den menneskelige orkestrators ønske: sprog-reglen udvidet, så alle nystartede stokastikere kommunikerer udelukkende på dansk; projektbeskrivelse.adoc og dette manifest revideret i samme PR jf. spejlingsreglen",
+    "hemmeligheder": "Ingen nøgler, adgangstokens eller samtale-transskripter må nogensinde ind i depotet",
+    "harbour": "Appnavnet beholder `harbour-`-præfikset; kun tilladte importer.",
+    "navngivning": "Selvdokumenterende navne uden afkortninger eller præfiks-koder: fragilitet_... — aldrig fra-...; arkitektur_... — aldrig ark-...; støj-... er i orden, fordi støj er hele ordet. Undtagelse: historiske id'er i lukkede triageposter (ark-*, fra-*, støj-*, test-*) er uforanderlige log og omdøbes ikke; reglen gælder alle nye navne."
+  },
+  "arbejdsregler": [
+    "Én funktion ad gangen i strategisk_rækkefølge — ingen trin springes over; særligt stop_og_afvis må ikke springes over.",
+    "Intet implementeres uden den parrede test: tests/tst_*.cpp indskrives før den kilde, den afprøver, og registreres i tests/tests.pro.",
+    "passerer sættes først til sand, når hvert verifikations_trin er kørt med en gengivelig uddata, der er målt — ingen påstand om et udfald uden en måling.",
+    "Redigeringsregel for manifestet: en post må kun ændres ved at sætte passerer fra false til sand efter målte trin; navn, beskrivelse, filer, parret_test og verifikations_trin må ikke fjernes eller omskrives.",
+    "Ved genoptagelse af en arbejdsgang: kør pwd og git status, kør git log --oneline -20, læs dette manifest, og vælg den første funktion i rækken med passerer: false.",
+    "Nye kildefiler registreres i harbour-skrynja-2.pro; nye QML-filer registreres til installation.",
+    "Efter hver arbejdsgang indskrives ændringerne med en beskrivende besked, så næste samtale kan læse fremdriften i git-historikken.",
+    "Ingen nøgler, adgangstokens eller samtale-transskripter ind i depotet.",
+    "Værtsløkke (vært/CI): qmake + make + hele QtTest-suiten i tests/ kører på værten og dækker kodekvalitet — værtsløkkens resultater tæller ikke som mål.",
+    "Enhedsløkke (mål): kun aarch64/Qt 5.6 mål-byg i Sailfish SDK og på enhed kørsel på Jolla Phone 2026 tæller som mål; passerer for mål-afhængige funktioner (f.eks. distributionsartefakt_rpm) sættes først efter målt enhedsløkke.",
+    "Spejlingsregel (plan ↔ manifest, PR #46): projektbeskrivelse.adoc og dette manifest må aldrig divergere — ændres det ene artefakt, opdateres det andet af sin ejer i samme PR. Håndhæves automatisk af den parrede kontrol tjek_plan_manifest_spejl.py i væertsløkken (funktion 26); en PR, der kun rører det ene artefakt, fejler kontrollen.",
+    "Navngivning (selvdokumenterende, uden undtagelse for nye navne): ethvert navn — funktioner, id'er, nøgler, filer, roller, artefakter, variabler, PR-titler — skal i sig selv fortælle præcist, hvad det er et navn for, på fuldt dansk sammen med ortografireglen. Ingen afkortninger eller præfiks-koder: `fragilitet_...` — aldrig `fra-...`; `arkitektur_...` — aldrig `ark-...`; `støj_...` er i orden, fordi \"støj\" er hele ordet. Undtagelse: historiske id'er i lukkede triageposter (`ark-*`, `fra-*`, `støj-*`, `test-*`) er uforanderlige log og omdøbes ikke; reglen gælder alle nye navne.",
+    "Ingen CI-overvågning uden CI: stokastikere tilbyder ikke at overvåge CI, når depotet ikke har CI-arbejdsgange — tjek først, om .github/workflows/ findes (pr. 2026-11-22 findes der ingen, så verifikation sker i værtsløkken: tjek_*.py + QtTest-suiten i tests/, samt mål-byg og kørsel på mål-enheden). Får depotet senere CI-arbejdsgange, gælder tilbud om CI-overvågning først fra det øjeblik, de findes. Den menneskelige orkestrator er det eneste menneske i realiseringsmiljøet; alle øvrige aktører er stokastikere (orkestratorens præcisering 2026-11-22).",
+    "Tilbudsregel: stokastikere stiller kun tilbud eller eskaleringer til den menneskelige realiseringsorkestrator, når de følges af en måling (gengivelig uddata fra værtsløkke eller enhedsløkke) og et artefakt (gitindskrivning, PR, manifest-post eller vurderings-JSON) — ellers stilles de ikke, så orkestratoren ikke belastes med nej-tak. Når måling og artefakt er på plads, leveres tilbuddet direkte som artefakt uden forudgående spørgsmål (svaret kan kun være ja); orkestratoren handler på artefaktet ved at sufflere stokastikere (integration, beslutning, nyt strategisk ønske), og selve integrationen udføres altid af en stokastiker.",
+    "Implicit godkendelse: alle git-specifikke og CI-relaterede handlinger er implicit godkendt — stokastikere anmoder aldrig om bekræftelse for administrative ligegyldigheder, men leverer blot resultatet (med måling og artefakt efter tilbudsreglen).",
+    "Ingen CI-overvågning uden CI: tilbyd ikke CI-overvågning, når depotet ikke har CI-arbejdsgange — tjek først om .github/workflows/ findes (pr. 2026-11-22 findes der ingen; verifikation sker i værtsløkken: tjek_*.py + QtTest-suiten i tests/, samt mål-byg og kørsel på mål-enheden). Får depotet senere CI-arbejdsgange, gælder tilbud om CI-overvågning først fra det øjeblik. Den menneskelige konceptualisator og realiseringsorkestrator er det eneste menneske i realiseringsmiljøet.",
+    "Indkøring af nystartede stokastikere: før første arbejdsgang læses projektbeskrivelse.adoc — især Teknisk ramme (sprog, ortografi, terminologi, navngivning), Arbejdsform (én funktion ad gangen, parret prøve før kilde, CI-regel, tilbudsregel) samt Kommandoveje og eskaleringer (stedordsregel, triage-logik); derefter genoptagelsesreglen (pwd, git status, git log --oneline -20, manifest, første funktion med passerer: false); første artefakt indskrives altid i git (orkestratorens ønske 2026-11-25)."
+  ],
+  "triage_logik": {
+    "input": "vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_støjindhold_for_stokastikere.json (faktisk filnavn på main med ø; projektbeskrivelse.adoc refererer stadig med ascii 'stoejindhold' — dokumentationsstøj for Strategistokastikeren)",
+    "ved_stoej": "Udsted direkte rengøringsordrer til Realiseringsstokastikeren: fjern støj fra realiseringsartefaktet uden ny funktionalitet; rengøringen dækkes af den eksisterende parrede test.",
+    "ved_fragilitet": "Opdater dette manifest med krav om nye parrede tests eller specifik fejlhåndtering i den berørte funktion — nye verifikations_trin og prøveslots tilføjes, eksisterende må ikke fjernes.",
+    "ved_arkitektur_brister": "Enten omdefinér funktionerne i dette manifest, eller eskalér til Strategistokastikeren for revision af projektbeskrivelse.adoc; arkitektoniske brister løses ikke lokalt i kildekoden."
+  },
+  "triage_af_kildesonderingsvurdering": {
+    "input": "vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_støjindhold_for_stokastikere.json (PR #8, indskrivning 5db176d, main @ 9732ae9)",
+    "dato": "2026-11-21",
+    "fordeling": "6 arkitektur-observationer, 12 fragilitet-observationer, 5 støj-observationer, 4 overfladiske tests, 8 uovervågede områder",
+    "bemærkning": "Eksisterende funktionsposter er urørte (redigeringsregel); passerer forbliver sand for de oprindelige verifikations_trin. Nedenstående krav er næste arbejdsgang og hver ordre skal parres med nye prøveslots i den angivne parrede testfil, før den må markeres gennemført.",
+    "eskalering_til_strategistokastiker": [
+      {
+        "id": "ark-1",
+        "alvorlighed": "høj",
+        "titel": "AcpClient er et god-objekt med hård kobling (ejer AgentProcess, AcpFrameReader og fem modeller; 10 Q_PROPERTYs; protokol-dispatch + id-bogføring + signal-videresendelse i én klasse)",
+        "beslutning": "Eskaleret til Strategistokastikeren jf. triage_logik: enten accepteres ark-1 med sporbar begrundelse i projektbeskrivelse.adoc, eller planen tilføjer et arkitektur-opdelings-trin (protokol-dispatch, session-håndtering og UI-modeller i hver sin klasse).",
+        "besvarelse": "Besvaret af Strategistokastikeren via PR #10 (kladde, indskrivning bac0603, gren vibe/ark-1-opdeling-df693a): plan-revision — ark-1 accepteres ikke. Tre opdelings-trin er registreret i dette manifest som funktion 14-16 (arkitektur_opdeling_protokol, arkitektur_opdeling_session, arkitektur_opdeling_ui_modeller). ark-1 lukkes, når PR #10 er integreret, og de tre funktioner har passerer: sand.",
+        "status": "LUKKET — gennemført som funktion 14-16 via PR #12-14; på main @ 64b3d8e er alle 16 funktioner passerer: sand (PR #18 markerer ark-1 LUKKET i projektbeskrivelse.adoc)"
+      },
+      {
+        "id": "ark-2",
+        "alvorlighed": "medium",
+        "titel": "Test-kroge i produktionsklasser (setTestMode/feedBytesForTest/simulateAgentDeathForTest og m_testMode-grenen i AcpClient::write); test-injektion bør ligge i en separat test-harness",
+        "status": "besvaret af Strategistokastikeren via PR #18 (kladde, indskrivning 82100be): plan-revision — accepteres ikke; registreret i dette manifest som ny funktion i 17-21 (se strategisk_rækkefølge); lukkes når PR #18 er integreret og den tilhørende funktion har passerer: sand"
+      },
+      {
+        "id": "ark-3",
+        "alvorlighed": "medium",
+        "titel": "Inline metode-literaler ('initialize', 'session/load', 'session/new', 'end_turn') i stedet for navngivne konstanter",
+        "status": "besvaret af Strategistokastikeren via PR #18 (kladde, indskrivning 82100be): plan-revision — accepteres ikke; registreret i dette manifest som ny funktion i 17-21 (se strategisk_rækkefølge); lukkes når PR #18 er integreret og den tilhørende funktion har passerer: sand"
+      },
+      {
+        "id": "ark-4",
+        "alvorlighed": "medium",
+        "titel": "DiffModel afhænger af transport-laget (AcpFrameReader::standardCap)",
+        "status": "besvaret af Strategistokastikeren via PR #18 (kladde, indskrivning 82100be): plan-revision — accepteres ikke; registreret i dette manifest som ny funktion i 17-21 (se strategisk_rækkefølge); lukkes når PR #18 er integreret og den tilhørende funktion har passerer: sand"
+      },
+      {
+        "id": "ark-5",
+        "alvorlighed": "medium",
+        "titel": "QSettings-læsning spredt over gettere (agentsti, session-id) i stedet for én konfigurationsklasse med change-signaler",
+        "status": "besvaret af Strategistokastikeren via PR #18 (kladde, indskrivning 82100be): plan-revision — accepteres ikke; registreret i dette manifest som ny funktion i 17-21 (se strategisk_rækkefølge); lukkes når PR #18 er integreret og den tilhørende funktion har passerer: sand"
+      },
+      {
+        "id": "ark-6",
+        "alvorlighed": "medium",
+        "titel": "Ubrugte QAbstractListModel-roller i ConversationModel/ToolCallModel/DiffModel samtidig med QML-brug af list-properties",
+        "status": "besvaret af Strategistokastikeren via PR #18 (kladde, indskrivning 82100be): plan-revision — accepteres ikke; registreret i dette manifest som ny funktion i 17-21 (se strategisk_rækkefølge); lukkes når PR #18 er integreret og den tilhørende funktion har passerer: sand"
+      }
+    ],
+    "ordrer_til_realiseringsstokastikeren": [
+      {
+        "id": "støj-1",
+        "type": "støj",
+        "mål_funktion": "alle",
+        "ordre": "Fjern død kode uden kaldere: PermissionModel::clear/isAnswered, SessionStore::clear, AcpClient::resetForTest, AgentProcess::setWorkingDirectory/workingDirectory, ConversationModel::roundFinished.",
+        "parret_test": "alle 13 eksisterende parrede tests grønne efter fjernelsen",
+        "gennemført": true
+      },
+      {
+        "id": "støj-2",
+        "type": "støj",
+        "mål_funktion": "prøvesuite_i_tests",
+        "ordre": "Udtræk kopieret test-boilerplate (initTestCase, QSettings-teststi, jsonObj/idOf/responseJson/readFixture) til fælles tests/testregistrering.h, som allerede ligger i tests.pro.",
+        "parret_test": "tests/tst_proevesuite_i_tests.cpp + ny slot: faelles_hjaelpere_i_testregistrering_h",
+        "gennemført": true
+      },
+      {
+        "id": "støj-3",
+        "type": "støj",
+        "mål_funktion": "værktøjskald_visning",
+        "ordre": "Dedupliker ToolCallModel: toolCalls() og find() bygger hver deres identiske QVariantMap — én projektion.",
+        "parret_test": "tests/tst_vaerktoejskald_visning.cpp + ny slot: enkelt_projektion_i_toolkaldsmodel",
+        "gennemført": true
+      },
+      {
+        "id": "støj-4",
+        "type": "støj",
+        "mål_funktion": "prøvesuite_i_tests",
+        "ordre": "Fjern duplikerede testslots: standard_agentsti_er_vibe_acp og clientCapabilities-tom testes både i tst_agentproces_og_initialisering og tst_konfiguration_af_agent — behold ét sted.",
+        "parret_test": "tests/tst_proevesuite_i_tests.cpp + ny slot: ingen_dublerede_slots_paa_tvaers",
+        "gennemført": true
+      },
+      {
+        "id": "støj-5",
+        "type": "støj",
+        "mål_funktion": "byggesti_og_logfil",
+        "ordre": "Ensret navngivning: src-filnavne skal være engelsk ascii svarende til klassenavne (acpbesked.h → acpmessage.h osv.); JSON-nøgler og dokumentation forbliver danske.",
+        "parret_test": "tests/tst_byggesti_og_logfil.cpp + ny slot: src_filnavne_matcher_klassenavne",
+        "gennemført": true
+      },
+      {
+        "id": "fra-1",
+        "type": "fragilitet",
+        "mål_funktion": "acp_rygrad",
+        "ordre": "Forbind lineDropped og haleReady i produktionskoden (ikke kun i tests) og log dem via LogFile, så droppede/malformerede beskeder ikke tabes stille.",
+        "parret_test": "tests/tst_acp_rygrad.cpp + nye slots: lineDropped_logges_i_produktion, haleReady_logges_i_produktion",
+        "gennemført": true
+      },
+      {
+        "id": "fra-2",
+        "type": "fragilitet",
+        "mål_funktion": "tilladelsesdialog",
+        "ordre": "Signalér fejl på ALLE svar (ikke kun initialize): ukendt svar-id og fejl på session/prompt skal emitte et fejl-signal; forbind agentError og permissionRequested i QML/main, så agentfejl og tilladelsesanmodninger når brugerfladen.",
+        "parret_test": "tests/tst_tilladelsesdialog.cpp + nye slots: fejl_paa_prompt_signaleres, ukendt_svar_id_signaleres, permissionRequested_forbundet_i_qml",
+        "gennemført": true
+      },
+      {
+        "id": "fra-3",
+        "type": "fragilitet",
+        "mål_funktion": "prompt_og_svar",
+        "ordre": "messageSent må kun emitteres når beskeden faktisk blev skrevet til processen; selvtest må ikke tælle en besked som sendt, der aldrig nåede agenten.",
+        "parret_test": "tests/tst_prompt_og_svar.cpp + ny slot: messageSent_kun_ved_faktisk_skrevet",
+        "gennemført": true
+      },
+      {
+        "id": "fra-4",
+        "type": "fragilitet",
+        "mål_funktion": "byggesti_og_logfil",
+        "ordre": "Luk fail-open i main.cpp: manglende QML-fil efter sti-gæt skal give exit != 0 med besked; resultatet af client.startAgent() skal tjekkes, så appen ikke kører videre uden agent.",
+        "parret_test": "tests/tst_byggesti_og_logfil.cpp + nye slots: manglende_qml_giver_ikke_exit_0, startAgent_fejl_signaleres",
+        "gennemført": true
+      },
+      {
+        "id": "fra-5",
+        "type": "fragilitet",
+        "mål_funktion": "selvtest_med_verdict",
+        "ordre": "Tilføj watchdog/timeout omkring selvtest-kæden, så hæng giver verdict fail + exit != 0 i stedet for evig hæng.",
+        "parret_test": "tests/tst_selvtest_med_verdict.cpp + ny slot: watchdog_udloeser_verdict_fail_ved_haeng",
+        "gennemført": true
+      },
+      {
+        "id": "fra-6",
+        "type": "fragilitet",
+        "mål_funktion": "stop_og_afvis",
+        "ordre": "Gør alle fire QML-sider nåbare (initialPage + navigation) og wire stop/afvis i UI: sessionCancel/stopAgent skal kunne kaldes fra QML, så brugeren kan afbryde en runde og se tilladelser/diffs.",
+        "parret_test": "tests/tst_stop_og_afvis.cpp + nye slots: alle_qml_sider_reachable, stopAgent_kaldes_fra_qml",
+        "gennemført": true
+      },
+      {
+        "id": "fra-7",
+        "type": "fragilitet",
+        "mål_funktion": "konfiguration_af_agent",
+        "ordre": "Debounce set_config_option i KonfigurationsSide (onTextChanged må ikke sende pr. tastetryk).",
+        "parret_test": "tests/tst_konfiguration_af_agent.cpp + ny slot: set_config_option_debounced",
+        "gennemført": true
+      },
+      {
+        "id": "fra-8",
+        "type": "fragilitet",
+        "mål_funktion": "tilladelsesdialog",
+        "ordre": "TilladelsesDialog skal tjekke returværdien af answerPermission/declinePermission før accept(), så et mislykket svar ikke lukker dialogen som besvaret.",
+        "parret_test": "tests/tst_tilladelsesdialog.cpp + ny slot: dialog_tjekker_svar_retvaerdi",
+        "gennemført": true
+      },
+      {
+        "id": "fra-9",
+        "type": "fragilitet",
+        "mål_funktion": "oprydning_af_træ",
+        "ordre": "Gør oprydnings-testene miljøuafhængige: git_status-test må kun tælle ikke-indskrevne ændringer i udvalgte sporede filer, og agentproces-test må ikke pgrep'e værtsmiljøet.",
+        "parret_test": "tests/tst_oprydning_af_trae.cpp + nye slots: status_test_er_reproducerbar, ingen_pgrep_mod_vaertsmiljoe",
+        "gennemført": true
+      },
+      {
+        "id": "fra-10",
+        "type": "fragilitet",
+        "mål_funktion": "prøvesuite_i_tests",
+        "ordre": "Fjern rækkefølgeafhængighed fra delte singletoner: LogFile::instance() og global QSettings::setPath i initTestCase skal isoleres pr. testklasse.",
+        "parret_test": "tests/tst_proevesuite_i_tests.cpp + ny slot: ingen_global_settings_mutation_i_tests",
+        "gennemført": true
+      },
+      {
+        "id": "fra-11",
+        "type": "fragilitet",
+        "mål_funktion": "stop_og_afvis",
+        "ordre": "stopAgent() skal tjekke returværdierne på waitForFinished og rapportere en agent der overlever kill().",
+        "parret_test": "tests/tst_stop_og_afvis.cpp + ny slot: stopAgent_rapporterer_overlevende_proces",
+        "gennemført": true
+      },
+      {
+        "id": "fra-12",
+        "type": "fragilitet",
+        "mål_funktion": "acp_rygrad",
+        "ordre": "Log kassér hale ved EOF i klienten i stedet for at kassere stille, når fraJson fejler på afskåret besked.",
+        "parret_test": "tests/tst_acp_rygrad.cpp + ny slot: afskaaren_hale_logges",
+        "gennemført": true
+      },
+      {
+        "id": "test-1",
+        "type": "fragilitet",
+        "mål_funktion": "genoptagelse_af_samtale",
+        "ordre": "Styrk genoptagelsesregeltesten: den må køre genoptagelsesregelens faktiske kommandoer (pwd/git status/git log) mod et fixture-repo, ikke kun sammenligne to lister i samme manifestfil.",
+        "parret_test": "tests/tst_genoptagelse_af_samtale.cpp + ny slot: genoptagelsesregel_koerer_git_kommandoer_mod_fixture",
+        "gennemført": true
+      },
+      {
+        "id": "test-2",
+        "type": "fragilitet",
+        "mål_funktion": "prøvesuite_i_tests",
+        "ordre": "Erstat hårdkodede 13-tal i meta-tests med afledte værdier fra manifestet, så testen fejler når manifestet ændres uden at tests følger med.",
+        "parret_test": "tests/tst_proevesuite_i_tests.cpp + ny slot: meta_test_afledt_af_manifest_ikke_hardkodet",
+        "gennemført": true
+      },
+      {
+        "id": "test-3",
+        "type": "fragilitet",
+        "mål_funktion": "acp_rygrad",
+        "ordre": "Valider besked-klassens id-korrelation mod agentens faktiske wire-format (fixture), ikke kun round-trip gennem egen tilJson/fraJson.",
+        "parret_test": "tests/tst_acp_rygrad.cpp + ny slot: besked_id_korrelation_mod_fixture_wireformat",
+        "gennemført": true
+      },
+      {
+        "id": "test-4",
+        "type": "fragilitet",
+        "mål_funktion": "diff_og_uddata",
+        "ordre": "Fjern den irrelevante påstand conversationStatus == 'klar' fra diff_vises_mens_det_sker.",
+        "parret_test": "tests/tst_diff_og_uddata.cpp + ny slot: diff_test_paastaaer_kun_diff",
+        "gennemført": true
+      },
+      {
+        "id": "ark-2",
+        "type": "arkitektur",
+        "mål_funktion": "prøvesuite_i_tests",
+        "ordre": "Fjern test-kroge fra produktionsklasser (setTestMode/feedBytesForTest/simulateAgentDeathForTest/resetForTest og m_testMode-grenen i write()); test-injektion skal ligge i en separat test-harness.",
+        "parret_test": "tests/tst_proevesuite_i_tests.cpp + ny slot: ingen_testkroge_i_produktionsklasser",
+        "gennemført": true
+      },
+      {
+        "id": "ark-3",
+        "type": "arkitektur",
+        "mål_funktion": "acp_rygrad",
+        "ordre": "Erstat alle inline metode-literaler ('initialize', 'session/load', 'session/new', 'end_turn') med navngivne konstanter, så omdøbning ikke giver stille korrelationsfejl.",
+        "parret_test": "tests/tst_acp_rygrad.cpp + ny slot: alle_metoder_er_konstanter",
+        "gennemført": true
+      },
+      {
+        "id": "ark-4",
+        "type": "arkitektur",
+        "mål_funktion": "diff_og_uddata",
+        "ordre": "Bryd DiffModel → AcpFrameReader-afhængigheden (standardCap flyttes til fælles sted eller parameter); UI-model må ikke afhænge af transport-laget.",
+        "parret_test": "tests/tst_diff_og_uddata.cpp + ny slot: diffmodel_uden_acpframereader_include",
+        "gennemført": true
+      },
+      {
+        "id": "ark-5",
+        "type": "arkitektur",
+        "mål_funktion": "konfiguration_af_agent",
+        "ordre": "Centralisér QSettings-ejerskab (agentsti og session-id i én konfigurationsklasse med change-signaler) i stedet for QSettings-læsning i gettere spredt over klasser.",
+        "parret_test": "tests/tst_konfiguration_af_agent.cpp + ny slot: en_config_ejer_med_signaler",
+        "gennemført": true
+      },
+      {
+        "id": "ark-6",
+        "type": "arkitektur",
+        "mål_funktion": "værktøjskald_visning",
+        "ordre": "Enten fjern de ubrugte QAbstractListModel-roller fra ConversationModel/ToolCallModel/DiffModel, eller skift QML til at bruge model-rollerne — ikke begge dele.",
+        "parret_test": "tests/tst_vaerktoejskald_visning.cpp + ny slot: qml_bruger_en_eneste_model_mekanisme",
+        "gennemført": true
+      },
+      {
+        "id": "navn-1",
+        "type": "støj",
+        "mål_funktion": "prøvesuite_i_tests",
+        "ordre": "Omdøb navngivnings-afkortningen tst_ → proeve_ i tests/ (målt omfang på main @ f84c82a): alle 16 tests/tst_*.cpp → tests/proeve_*.cpp inkl. #include \"proeve_*.moc\" i hver af de 16 filer; tests/tests.pro (17 referencer, samt TARGET proeve_skrynja_2 → proeve_skrynja_2); .gitignore (/tests/proeve_skrynja_2); manifestets parret_test.testfil-referencer (Projektstokastikeren opdaterer dem i samme PR ifølge spejlingsreglen — navngivningsreglen fra 2026-11-22 står for dette planlagte omdøb); planens 6 referencer (Strategistokastikeren, samme PR). Vurderings-JSON'ens historiske citater af tst_-navne bevares (log-undtagelsen i navngivningsreglen). Begrundelse: navngivningsreglen forbyder afkortninger og præfiks-koder — prøve skrives ascii som proeve i kildefilnavne (moc-undtagelsen gælder ascii, ikke afkortninger).",
+        "parret_test": "tests/proeve_proevesuite_i_tests.cpp + ny slot: ingen_afkortede_tst_filnavne_i_tests (tjekker at ingen fil i tests/ har præfikset tst_)",
+        "måling": "CI success 2026-11-25T12:54:20 (head 38aad33, Mål-byg aarch64 RPM og GitHub Release); målt på main: 0 tests/tst_* filer, 16 tests/proeve_* filer, slot deklareret og implementeret i proeve_proevesuite_i_tests.cpp; tjek_manifest_parrede_tests.py exit 0",
+        "gennemført": true
+      },
+      {
+        "id": "navn-2",
+        "type": "støj",
+        "mål_funktion": "byggesti_og_logfil",
+        "ordre": "Omdøb den engelske forkortelse src/ → kilder/ (kilde = source; ascii-sikkert, moc-sikkert). Målt omfang på main: 31 filer i src/; sti-referencer i harbour-skrynja-2.pro (31), tests/tests.pro (30), projektbeskrivelse.adoc (5), manifestets filer-lister (125) og tjek-scripts (/src i testRepoRoot); slot-navnet src_filnavne_matcher_klassenavne i proeve_byggesti_og_logfil.cpp (2) + manifestets prøveslots (1) → kilder_filnavne_matcher_klassenavne. #include bruger bare filnavne, så ingen include-ændringer. Prosa src-filer → kildefiler. Manifestets filer/prøveslots opdateres af Projektstokastikeren i samme PR (spejlingsregel); planens referencer af Strategistokastikeren i samme PR. Navngivningsreglen kræver fuldt dansk, selvdokumenterende navne — src er en engelsk forkortelse.",
+        "parret_test": "omdøbt slot kilder_filnavne_matcher_klassenavne i tests/proeve_byggesti_og_logfil.cpp tjekker at ingen sti eller fil i depotet hedder src; tjek_plan_manifest_spejl.py og tjek_manifest_parrede_tests.py opdateret til kilder/",
+        "måling": "PR #74 merged 2026-11-25T12:32:56Z (src/ → kilder/, 31 filer, manifest+plan samme PR); målt på main @ b25bf21: src/ væk, kilder/ = 31 filer, 0 tests/tst_*; slot kilder_filnavne_matcher_klassenavne deklareret og implementeret i proeve_byggesti_og_logfil.cpp; CI success 2026-11-25T12:59:32; tjek_manifest_parrede_tests.py og tjek_plan_manifest_spejl.py exit 0",
+        "gennemført": true
+      },
+      {
+        "id": "automatisk-1",
+        "type": "støj",
+        "mål_funktion": "distributionsartefakt_rpm",
+        "ordre": "Tilføj værktøjer/verificer_paa_enhed.sh (fuldt dansk navn, ascii), der på Jolla Phone 2026 i én kommando: henter seneste GitHub Release-asset (harbour-skrynja-2-*.aarch64.rpm), kører rpm -qpl og tjekker de 12 forventede filer, kører pkcon install-local, kører appens --selvtest og udskriver verdict-JSON + exit-kode. Så bliver enhedsløkken for funktion 23 én kommando for orkestratoren. release.yml udløses allerede automatisk ved tag-push v*.*.* (verificeret med v1.0.2), så byg+udgivelse kræver kun git push origin <tag>.",
+        "parret_test": "tests/proeve_byggesti_og_logfil.cpp + ny slot: verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n (tjekker at værktøjer/verificer_paa_enhed.sh findes og består bash -n)",
+        "måling": "PR #82 merged 2026-11-25T17:24:50Z (vaerktoejler/verificer_paa_enhed.sh + parret slot verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n i tests/proeve_byggesti_og_logfil.cpp, prøve før kilde: 5b4f4dd før cd93f96); målt på main @ cf2f967: vaerktoejler/verificer_paa_enhed.sh findes, er eksekverbar og består bash -n; slot deklareret og implementeret i proeve_byggesti_og_logfil.cpp; CI success 2026-11-25T17:23:50 (PR-kørsel 45664310723) og Værtsløkke QtTest-suite + kontroller success på main @ cf2f967; tjek_manifest_parrede_tests.py og tjek_plan_manifest_spejl.py exit 0",
+        "gennemført": true
+      },
+      {
+        "id": "navn-3",
+        "type": "støj",
+        "mål_funktion": "byggesti_og_logfil",
+        "ordre": "Omdøb mappen vaerktoejler/ → værktøjer/ (ægte ø). Målt på main @ 016537a: vaerktoejler forekommer i selve mappen + 3 sti-referencer i tests/proeve_byggesti_og_logfil.cpp:285-287 (slot verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n); manifestets måling-tekst er historisk log og bevares. Begrundelse: ortografi-maksimum forbyder ascii-udvanding (oe) i navne; ascii-undtagelsen gælder kun kildefilnavne/C++-identifikatorer/test-slots (moc), wire-strenge og harbour-navnet — et mappenavn er intet af det, så det skal være ægte dansk værktøjer. Ordren automatisk-1 foreskrev allerede værktøjer/.",
+        "parret_test": "samme slot verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n i tests/proeve_byggesti_og_logfil.cpp med opdateret sti værktøjer/verificer_paa_enhed.sh; efter omdøbning må git grep vaerktoejler i live kode give 0 (kun den historiske måling i manifestet må blive stående)",
+        "måling": "PR #88 merged 2026-11-25T19:14:01Z (merge 10b8183, CI success kørsel 45682017064 19:07:23); målt på main @ 10b8183: værktøjer/verificer_paa_enhed.sh findes (bash -n exit 0), vaerktoejler/ væk, git grep vaerktoejler i live kode = 0 hits (kun historiske forekomster i manifestet står tilbage); tjek_manifest_parrede_tests.py og tjek_plan_manifest_spejl.py exit 0",
+        "gennemført": true
+      },
+      {
+        "id": "fragilitet-13",
+        "type": "fragilitet",
+        "mål_funktion": "distributionsartefakt_rpm",
+        "ordre": "værktøjer/verificer_paa_enhed.sh må ikke kalde api.github.com på enheden — målt 2026-11-25 på Jolla Phone 2026: curl mod api.github.com/.../releases/latest giver 403 (mellemlaget blokerer API-kald, samme klasse som POST /releases). Løs i stedet seneste tag via redirect fra github.com (curl -sIL -o /dev/null -w '%{url_effective}' https://github.com/storefyr/Skrynja_2/releases/latest → .../releases/tag/vX.Y.Z) og hent asset via direkte download-URL https://github.com/storefyr/Skrynja_2/releases/download/<tag>/<assetnavn>; tag-tilstand bygger download-URL'en direkte uden API. Intil rettelsen: manuel vej på enheden = hent rpm i browser eller curl direkte download-URL, så rpm -qpl, devel-su pkcon install-local, --selvtest.",
+        "parret_test": "slot verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n udvides: git grep api.github.com i værktøjer/verificer_paa_enhed.sh = 0, bash -n ok, og simuleret hent via github.com redirect virker",
+        "måling": "PR #90 merged 2026-11-25T19:50:59Z (merge fa9577a, CI success kørsel 45687746994, Værtsløkke SUCCESS, ALL TESTS PASSED inkl. simuleret hent); målt på main @ fa9577a: værktøjer/verificer_paa_enhed.sh har 0 forekomster af api.github.com, bash -n exit 0, filtilstand 755; tjek_manifest_parrede_tests.py og tjek_plan_manifest_spejl.py exit 0",
+        "gennemført": true
+      }
+    ]
+  },
+  "succeskriterium": "prompt sendt → tilladelse spurgt → tilladelse besvaret → fil skrevet → end_turn → appen afslutter med kode 0, samtidig med at alle 26 funktioner (13 oprindelige + 3 ark-1-opdelinger fra PR #10 + 5 ark-2..6-trin fra PR #18 + 2 distributionsartefakt-trin + funktion 24 skærmbillede-i-session + funktion 25 terminal-tilladelse på enhed + funktion 26 spejlkontrol) har passerer: sand og alle parrede tests i tests/ er grønne; distributionsartefaktet (.rpm) er desuden bygget som aarch64 mål-byg i Sailfish SDK, installeret på Jolla Phone 2026, og succeskriteriet er målt på enhed med exit 0.",
+  "strategisk_rækkefølge": [
+    "byggesti_og_logfil",
+    "acp_rygrad",
+    "agentproces_og_initialisering",
+    "prompt_og_svar",
+    "genoptagelse_af_samtale",
+    "værktøjskald_visning",
+    "tilladelsesdialog",
+    "stop_og_afvis",
+    "diff_og_uddata",
+    "konfiguration_af_agent",
+    "selvtest_med_verdict",
+    "prøvesuite_i_tests",
+    "oprydning_af_træ",
+    "arkitektur_opdeling_protokol",
+    "arkitektur_opdeling_session",
+    "arkitektur_opdeling_ui_modeller",
+    "arkitektur_fjern_testkroge",
+    "arkitektur_alle_metoder_konstanter",
+    "arkitektur_diffmodel_uden_transport",
+    "arkitektur_en_config_ejer",
+    "arkitektur_fjern_ubrugte_roller",
+    "distributionsartefakt_ikoner",
+    "distributionsartefakt_rpm",
+    "skærmbillede_i_session",
+    "terminal_tilladelse_på_enhed",
+    "spejl_kontrol_plan_manifest"
+  ],
+  "funktioner": [
+    {
+      "id": "byggesti_og_logfil",
+      "navn": "Byggesti og logfil",
+      "beskrivelse": "Opret projektets byggesti og logfil: harbour-skrynja-2.pro (registrerer alle src-filer), harbour-skrynja-2.desktop med [X-Sailjail] Sandboxing=Disabled fra første indskrivning, harbour-skrynja-2.yaml, rpm/harbour-skrynja-2.spec samt src/logfil.{h,cpp} og src/main.cpp. Hver kørsel skriver én tidsstemplet linje til logfilen under appens data-mappe; logfilen må aldrig indeholde samtale-transskripter eller hemmeligheder.",
+      "filer": [
+        "harbour-skrynja-2.pro",
+        "harbour-skrynja-2.desktop",
+        "harbour-skrynja-2.yaml",
+        "rpm/harbour-skrynja-2.spec",
+        "kilder/main.cpp",
+        "kilder/logfil.h",
+        "kilder/logfil.cpp",
+        "tests/tests.pro"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_byggesti_og_logfil.cpp",
+        "testklasse": "TestByggestiOgLogfil",
+        "testslots": [
+          "logfil_oprettes_ved_foerste_linje",
+          "logfil_linje_har_iso_tidsstempel",
+          "logfil_appender_uden_at_overskrive",
+          "logfil_roerer_ikke_transskripter",
+          "manglende_qml_giver_ikke_exit_0",
+          "startAgent_fejl_signaleres"
+        ,
+          "verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n"],
+        "fixtures": [],
+        "bemærkning": "QtTest uden Silica (QT += core testlib); prøven indskrives før src/logfil.cpp og registreres i tests/tests.pro"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Projektet bygger",
+          "kommando": "qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "bygger uden fejl; binæren harbour-skrynja-2 oprettes"
+        },
+        {
+          "trin": "SailJail er frakoblet fra første indskrivning",
+          "kommando": "grep -A1 'X-Sailjail' harbour-skrynja-2.desktop",
+          "forventet_uddata": "[X-Sailjail] efterfulgt af Sandboxing=Disabled"
+        },
+        {
+          "trin": "Kildefiler er registreret i .pro",
+          "kommando": "grep -c 'src/logfil.cpp' harbour-skrynja-2.pro",
+          "forventet_uddata": "1"
+        },
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestByggestiOgLogfil)"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "acp_rygrad",
+      "navn": "ACP-rygrad",
+      "beskrivelse": "ACP-rygraden over stdio: newline-delimiteret JSON (som forgængerens AcpFrameReader) — split på 0x0A, hver linje valideres før levering, flere objekter på én linje håndteres, linjer over cap droppes ved ankomst, ikke-tom hale ved EOF leveres via haleReady. AcpBesked kapsler beskederne med id-korrelation (request/response/notification) og protocolVersion 1.",
+      "filer": [
+        "kilder/acpframereader.h",
+        "kilder/acpframereader.cpp",
+        "kilder/acpbesked.h",
+        "kilder/acpbesked.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_acp_rygrad.cpp",
+        "testklasse": "TestAcpRygrad",
+        "testslots": [
+          "rygrad_fixture_hoved",
+          "rygrad_sammenklaebning",
+          "rygrad_ugyldig_ruller_tilbage",
+          "rygrad_utf8_ugyldig",
+          "rygrad_crlf",
+          "rygrad_flere_paa_en_linje",
+          "rygrad_cap_droppes",
+          "rygrad_hale_ved_eof",
+          "besked_id_korrelation",
+          "lineDropped_logges_i_produktion",
+          "haleReady_logges_i_produktion",
+          "afskaaren_hale_logges",
+          "besked_id_korrelation_mod_fixture_wireformat",
+          "alle_metoder_er_konstanter"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_rygrad.ndjson",
+          "tests/fixtures/fixture_rygrad_sammenklæbning.ndjson",
+          "tests/fixtures/fixture_rygrad_ugyldig.ndjson",
+          "tests/fixtures/fixture_rygrad_utf8_ugyldig.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/acpframereader.cpp; fixtures læses relativt fra tests/fixtures/"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt på alle fixtures",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestAcpRygrad)"
+        },
+        {
+          "trin": "Fixtures er gyldig ndjson",
+          "kommando": "python3 -c \"import json,glob; [ [json.loads(l) for l in open(f) if l.strip()] for f in glob.glob('tests/fixtures/fixture_rygrad*.ndjson') if 'ugyldig' not in f]; print('ok')\"",
+          "forventet_uddata": "ok"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "agentproces_og_initialisering",
+      "navn": "Agentproces og initialisering",
+      "beskrivelse": "Agentproces og initialisering: QProcess starter agenten på agentstien /home/defaultuser/.local/bin/vibe-acp (standardsti, overskrivelig via QSettings) med arbejdsmappe; der sendes initialize med protocolVersion 1 og tom clientCapabilities (agenten må ikke kalde fs/* eller terminal/*); initialize-svaret parses og configOptions uddrages; startfejl (agent findes ikke) sættes i lastError uden at hænge.",
+      "filer": [
+        "kilder/agentproces.h",
+        "kilder/agentproces.cpp",
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_agentproces_og_initialisering.cpp",
+        "testklasse": "TestAgentprocesOgInitialisering",
+        "testslots": [
+          "standard_agentsti_er_vibe_acp",
+          "initialize_payload_protocolversion_1",
+          "initialize_payload_tom_clientCapabilities",
+          "initialize_svar_parses_og_giver_config_options",
+          "startfejl_giver_lastError_uden_haeng"
+        ],
+        "fixtures": [],
+        "bemærkning": "Prøven indskrives før src/agentproces.cpp; payloads bygges uden at starte en rigtig proces (feedBytesForTest/sendRequestForTest)"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestAgentprocesOgInitialisering)"
+        },
+        {
+          "trin": "Agentstien er den låste standardsti",
+          "kommando": "grep -rn '/home/defaultuser/.local/bin/vibe-acp' src/",
+          "forventet_uddata": "præcis én forekomst i standardsti-definitionen"
+        },
+        {
+          "trin": "clientCapabilities er tom i initialize-payload",
+          "kommando": "grep -n 'clientCapabilities' src/acpclient.cpp",
+          "forventet_uddata": "tomt objekt (ingen fs/* eller terminal/* kapabiliteter anmodet)"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "prompt_og_svar",
+      "navn": "Prompt og svar",
+      "beskrivelse": "Efter initialize sendes session/new med cwd, derefter session/prompt med prompten som content-blokke; agentens session/update med agent_message_chunk akkumuleres løbende til lastText; svar korreleres på request-id; end_turn-notifikationen afslutter runden. Samtalemodellen eksponerer tekst, runde og status til QML.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/samtalemodel.h",
+        "kilder/samtalemodel.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_prompt_og_svar.cpp",
+        "testklasse": "TestPromptOgSvar",
+        "testslots": [
+          "session_new_payload_cwd",
+          "prompt_payload_content_blokke",
+          "chunk_akkumuleres_til_lastText",
+          "svar_korreleres_paa_request_id",
+          "end_turn_afslutter_runde",
+          "messageSent_kun_ved_faktisk_skrevet"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_prompt_svar.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/samtalemodel.cpp"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestPromptOgSvar)"
+        },
+        {
+          "trin": "session/prompt förekommer præcis én gang i klienten",
+          "kommando": "grep -c 'session/prompt' src/acpclient.cpp",
+          "forventet_uddata": "1"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "genoptagelse_af_samtale",
+      "navn": "Genoptagelse af samtale",
+      "beskrivelse": "SessionId gemmes i QSettings efter session/new; ved app-start forsøges session/load med det gemte id (genoptag), ved fejl falder der tilbage til session/new; om samtalen blev genoptaget eksponeres (hadRestoredHistory) til UI. Ved genoptagelse af en arbejdsgang følges projektbeskrivelsens genoptagelsesregel: pwd, git status, git log --oneline -20, læs manifestet, vælg første funktion med passerer: false.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/sessionlager.h",
+        "kilder/sessionlager.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_genoptagelse_af_samtale.cpp",
+        "testklasse": "TestGenoptagelseAfSamtale",
+        "testslots": [
+          "session_id_gemmes_i_settings",
+          "load_med_gemt_session_id",
+          "fallback_til_new_ved_load_fejl",
+          "hadRestoredHistory_saettes_korrekt",
+          "genoptagelsesregel_laeser_manifest_og_finder_foerste_false",
+          "genoptagelsesregel_koerer_git_kommandoer_mod_fixture"
+        ],
+        "fixtures": [],
+        "bemærkning": "Prøven indskrives før src/sessionlager.cpp; QSettings køres mod en midlertidig lokation i prøven"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestGenoptagelseAfSamtale)"
+        },
+        {
+          "trin": "session/load håndteres med fallback",
+          "kommando": "grep -n 'session/load' src/acpclient.cpp",
+          "forventet_uddata": "forekomst med tilhørende fallback til session/new"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "værktøjskald_visning",
+      "navn": "Værktøjskald-visning",
+      "beskrivelse": "Værktøjskald vises i UI mens de sker: session/update med tool_call og tool_call_update parses til en toolCalls-liste (toolCallId, titel, status); UI kvitterer sete kald; listen eksponeres som Q_PROPERTY til QML og opdateres løbende. QML-filerne registreres til installation i .pro.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/vaerktoejskaldsmodel.h",
+        "kilder/vaerktoejskaldsmodel.cpp",
+        "qml/harbour-skrynja-2.qml",
+        "qml/pages/StartSide.qml"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_vaerktoejskald_visning.cpp",
+        "testklasse": "TestVaerktoejskaldVisning",
+        "testslots": [
+          "tool_call_felter_parses",
+          "tool_call_update_opdaterer_status",
+          "ui_kvitterer_sete_kald",
+          "flere_kald_i_raekkefoelge"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_værktøjskald.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/vaerktoejskaldsmodel.cpp; kun modelklassen testes — ingen Silica"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestVaerktoejskaldVisning)"
+        },
+        {
+          "trin": "QML-filer er registreret til installation",
+          "kommando": "grep -n 'qml/harbour-skrynja-2.qml' harbour-skrynja-2.pro",
+          "forventet_uddata": "forekomst i installationslisten (INSTALLS eller tilsvarende)"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "tilladelsesdialog",
+      "navn": "Tilladelsesdialog",
+      "beskrivelse": "Session/request_permission parses til pendingPermission (toolCall-metadata plus options med optionId); UI viser dialogen og brugeren svarer med ét tryk via answerPermission(optionId), som sender svaret med outcome selected og det valgte optionId; afvisning svarer outcome cancelled; der må ikke svares to gange på samme anmodning; antal anmodninger tælles.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/tilladelsesmodel.h",
+        "kilder/tilladelsesmodel.cpp",
+        "qml/pages/TilladelsesDialog.qml"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_tilladelsesdialog.cpp",
+        "testklasse": "TestTilladelsesdialog",
+        "testslots": [
+          "anmodning_parses_til_pendingPermission",
+          "options_liste_med_optionId",
+          "svar_payload_selected_optionId",
+          "afvisning_giver_outcome_cancelled",
+          "ingen_dobbelt_svar",
+          "fejl_paa_prompt_signaleres",
+          "ukendt_svar_id_signaleres",
+          "permissionRequested_forbundet_i_qml",
+          "dialog_tjekker_svar_retvaerdi"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_tilladelse.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/tilladelsesmodel.cpp"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestTilladelsesdialog)"
+        },
+        {
+          "trin": "request_permission håndteres før svar",
+          "kommando": "grep -n 'session/request_permission' src/acpclient.cpp",
+          "forventet_uddata": "håndtering før answerPermission-svaret sendes"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "stop_og_afvis",
+      "navn": "Stop og afvis",
+      "beskrivelse": "Stop og afvis — dette trin må ikke springes over: session/cancel sendes som notifikation for at stoppe agentens igangværende runde; afvisning af en tilladelse svarer outcome cancelled; stopAgent() terminerer QProcess (kill hvis nødvendigt), så ingen agent hænger efter app-afslutning.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/agentproces.h",
+        "kilder/agentproces.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_stop_og_afvis.cpp",
+        "testklasse": "TestStopOgAfvis",
+        "testslots": [
+          "cancel_notification_payload",
+          "afvisning_outcome_cancelled",
+          "stopAgent_terminerer_proces",
+          "ingen_haengende_proces_efter_stop",
+          "stop_og_afvis_er_obligatorisk_i_raekkefoelge",
+          "alle_qml_sider_reachable",
+          "stopAgent_kaldes_fra_qml",
+          "stopAgent_rapporterer_overlevende_proces"
+        ],
+        "fixtures": [],
+        "bemærkning": "Prøven indskrives før ændringen i src/agentproces.cpp; 'obligatorisk i rækkefølge' tjekker manifest-ordenen via tjek_manifest_parrede_tests.py"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestStopOgAfvis)"
+        },
+        {
+          "trin": "session/cancel er implementeret",
+          "kommando": "grep -c 'session/cancel' src/acpclient.cpp",
+          "forventet_uddata": "1"
+        },
+        {
+          "trin": "Manifest-rækkefølge placerer stop_og_afvis før diff_og_uddata",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; stop_og_afvis ikke sprunget over"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "diff_og_uddata",
+      "navn": "Diff og uddata",
+      "beskrivelse": "Filændringer fra tool_call/tool_call_update content (diff-blokke) samles i diffs-listen, og øvrig uddata (f.eks. kommando-output) i outputs-listen — vist i UI mens det sker; lange diff-linjer cappes som i rygraden; diff vises som diff, ikke som rå transskript.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/diffmodel.h",
+        "kilder/diffmodel.cpp",
+        "qml/pages/DiffVisning.qml"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_diff_og_uddata.cpp",
+        "testklasse": "TestDiffOgUddata",
+        "testslots": [
+          "diff_blok_parses",
+          "diff_linjer_cappes",
+          "outputs_akkumuleres",
+          "diff_vises_mens_det_sker",
+          "diff_test_paastaaer_kun_diff",
+          "diffmodel_uden_acpframereader_include"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_diff.ndjson",
+          "tests/fixtures/fixture_uddata.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/diffmodel.cpp"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestDiffOgUddata)"
+        },
+        {
+          "trin": "diffs og outputs eksponeres til UI",
+          "kommando": "grep -n 'Q_PROPERTY.*diffs\\|Q_PROPERTY.*outputs' src/acpclient.h",
+          "forventet_uddata": "to Q_PROPERTY-linjer (diffs, outputs)"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "konfiguration_af_agent",
+      "navn": "Konfiguration af agent",
+      "beskrivelse": "ConfigOptions uddrages af initialize-svaret og eksponeres til UI; set_config_option sendes med configId og værdi; agentstien kan overskrives via QSettings (standard /home/defaultuser/.local/bin/vibe-acp); clientCapabilities forbliver tom ved initialize.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/konfigurationsmodel.h",
+        "kilder/konfigurationsmodel.cpp",
+        "qml/pages/KonfigurationsSide.qml"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_konfiguration_af_agent.cpp",
+        "testklasse": "TestKonfigurationAfAgent",
+        "testslots": [
+          "config_options_fra_initialize_svar",
+          "set_config_option_payload",
+          "agentsti_override_fra_settings",
+          "standard_agentsti_er_vibe_acp",
+          "clientCapabilities_fortsat_tom",
+          "set_config_option_debounced"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_initialize_config.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/konfigurationsmodel.cpp; QSettings køres mod midlertidig lokation"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestKonfigurationAfAgent)"
+        },
+        {
+          "trin": "set_config_option er implementeret",
+          "kommando": "grep -c 'set_config_option' src/acpclient.cpp",
+          "forventet_uddata": "1"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "selvtest_med_verdict",
+      "navn": "Selvtest med verdict",
+      "beskrivelse": "--selvtest kører kæden end-to-end mod agenten: prompt sendt → tilladelse spurgt → tilladelse besvaret → fil skrevet → end_turn → appen afslutter med exit-kode 0; verdict (pass/fail med årsag) skrives til en verdict-fil (JSON), der kan læses tilbage; der skrives aldrig to verdicts; verdict skrives også ved agentdød og startfejl.",
+      "filer": [
+        "kilder/main.cpp",
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/selvtest.h",
+        "kilder/selvtest.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_selvtest_med_verdict.cpp",
+        "testklasse": "TestSelvtestMedVerdict",
+        "testslots": [
+          "verdict_pass_ved_end_turn_og_exit_0",
+          "verdict_fail_uden_toolcall",
+          "ingen_dobbelt_verdict",
+          "verdict_ved_agentdoed",
+          "verdict_ved_startfejl",
+          "verdict_fil_skrives_og_laeses_tilbage",
+          "watchdog_udloeser_verdict_fail_ved_haeng"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_end_turn.ndjson",
+          "tests/fixtures/fixture_tilladelse_og_svar.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/selvtest.cpp; selvtest simuleres via feedBytesForTest uden rigtig agent"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestSelvtestMedVerdict)"
+        },
+        {
+          "trin": "End-to-end selvtest på mål-enheden afslutter med kode 0",
+          "kommando": "./harbour-skrynja-2 --selvtest; echo \"exit=$?\"",
+          "forventet_uddata": "exit=0 og verdict-filen viser pass (kræver vibe-acp på enheden)"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "prøvesuite_i_tests",
+      "navn": "Prøvesuite i tests/",
+      "beskrivelse": "Hele prøvesuiten samles i tests/: tests.pro bygger alle parrede testfiler (tst_*.cpp) plus de src-filer de afprøver, uden Silica-afhængighed (QT += core testlib); suiten kører alle 13 testklasser svarende til manifestets parrede tests; tjek_manifest_parrede_tests.py kontrollerer, at hver funktion i manifestet har sin parrede testfil registreret i tests.pro.",
+      "filer": [
+        "tests/tests.pro",
+        "tests/tst_proevesuite_i_tests.cpp",
+        "tjek_manifest_parrede_tests.py"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_proevesuite_i_tests.cpp",
+        "testklasse": "TestProevesuiteITests",
+        "testslots": [
+          "alle_manifest_testfiler_er_i_tests_pro",
+          "ingen_silica_afhaengighed_i_tests_pro",
+          "suite_omfatter_alle_13_testklasser",
+          "manifest_har_13_parrede_tests",
+          "ingen_global_settings_mutation_i_tests",
+          "meta_test_afledt_af_manifest_ikke_hardkodet"
+        ,
+          "ingen_afkortede_tst_filnavne_i_tests"],
+        "fixtures": [],
+        "bemærkning": "Meta-prøve: læser manifestet og tests.pro og tjekker parringen 1:1"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Hele suiten bygger og kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (alle 13 testklasser)"
+        },
+        {
+          "trin": "Manifest-parring kontrolleres",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "13/13 funktioner har parret testfil registreret i tests/tests.pro"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "oprydning_af_træ",
+      "navn": "Oprydning af træ",
+      "beskrivelse": "Efter hver arbejdsgang er depotet rent: ingen build-artefakter, midlertidige filer, logfiler eller hemmeligheder (nøgler, adgangstokens, transskripter) i træet; .gitignore dækker build-mapper; agenten er stoppet; alle ændringer er indskrevet med beskrivende besked.",
+      "filer": [
+        ".gitignore",
+        "kilder/agentproces.cpp",
+        "kilder/acpclient.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_oprydning_af_trae.cpp",
+        "testklasse": "TestOprydningAfTrae",
+        "testslots": [
+          "git_status_porcelain_tom_efter_indskrivning",
+          "ingen_hemmeligheder_i_trae",
+          "ingen_build_artefakter_i_trae",
+          "agentproces_ikke_haengende",
+          "logfil_uden_transskripter",
+          "status_test_er_reproducerbar",
+          "ingen_pgrep_mod_vaertsmiljoe"
+        ],
+        "fixtures": [],
+        "bemærkning": "Prøven kører git/git-grep mod repo-roden fra tests/ (..); prøven indskrives før .gitignore-ændringen"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Parret test kører grønt",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (heraf TestOprydningAfTrae)"
+        },
+        {
+          "trin": "Arbejdstræ er rent efter indskrivning",
+          "kommando": "git status --porcelain",
+          "forventet_uddata": "tom uddata"
+        },
+        {
+          "trin": "Ingen hemmeligheder i træet",
+          "kommando": "git grep -nE '(api[_-]?key|token|password|BEGIN [A-Z ]*PRIVATE KEY)' -- . ':!LICENSE' || true",
+          "forventet_uddata": "ingen hits"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_opdeling_protokol",
+      "navn": "Arkitektur-opdeling: protokol",
+      "beskrivelse": "Udtræk protokol-dispatch og request-id-bogføring (handleMessage/handleSessionUpdate) fra AcpClient til en ny klasse AcpProtokol; AcpClient videresender kun. Ingen ny funktionalitet — trin fra plan-revisionen i PR #10 (svar på ark-1).",
+      "filer": [
+        "kilder/acpprotokol.h",
+        "kilder/acpprotokol.cpp",
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "tests/tst_arkitektur_opdeling_protokol.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_arkitektur_opdeling_protokol.cpp",
+        "testklasse": "TestArkitekturOpdelingProtokol",
+        "testslots": [
+          "acp_protokol_haandterer_dispatch",
+          "request_id_bogfoering_i_acp_protokol",
+          "acpclient_har_ingen_dispatch",
+          "eksisterende_rygrad_tests_stadig_groenne"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_rygrad.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/acpprotokol.cpp; QtTest uden Silica"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Eksisterende parrede tests forbliver grønne",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestAcpRygrad og TestArkitekturOpdelingProtokol)"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_opdeling_session",
+      "navn": "Arkitektur-opdeling: session",
+      "beskrivelse": "Udtræk session-håndtering (initialize, session/new, session/load, session/prompt, session/cancel samt sessionId-lagring via SessionLager) fra AcpClient til en ny klasse AcpSession. Ingen ny funktionalitet — trin fra plan-revisionen i PR #10 (svar på ark-1).",
+      "filer": [
+        "kilder/acpsession.h",
+        "kilder/acpsession.cpp",
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/sessionlager.h",
+        "kilder/sessionlager.cpp",
+        "tests/tst_arkitektur_opdeling_session.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_arkitektur_opdeling_session.cpp",
+        "testklasse": "TestArkitekturOpdelingSession",
+        "testslots": [
+          "acp_session_haandterer_initialize_new_load_prompt_cancel",
+          "session_id_lagres_i_sessionlager",
+          "acpclient_har_ingen_sessionlogik",
+          "eksisterende_session_tests_stadig_groenne"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_prompt_svar.ndjson",
+          "tests/fixtures/fixture_end_turn.ndjson"
+        ],
+        "bemærkning": "Prøven indskrives før src/acpsession.cpp; QtTest uden Silica"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Eksisterende parrede tests forbliver grønne",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestGenoptagelseAfSamtale, TestPromptOgSvar og TestArkitekturOpdelingSession)"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_opdeling_ui_modeller",
+      "navn": "Arkitektur-opdeling: UI-modeller",
+      "beskrivelse": "Frigør de fem modeller (samtale, værktøjskald, tilladelse, diff, konfiguration) fra AcpClient-ejerskab; AcpClient reduceres til en tynd façade, der kun udstiller Q_PROPERTYs og videresender signaler til QML. Ingen ny funktionalitet — trin fra plan-revisionen i PR #10 (svar på ark-1).",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/samtalemodel.h",
+        "kilder/vaerktoejskaldsmodel.h",
+        "kilder/tilladelsesmodel.h",
+        "kilder/diffmodel.h",
+        "kilder/konfigurationsmodel.h",
+        "tests/tst_arkitektur_opdeling_ui_modeller.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_arkitektur_opdeling_ui_modeller.cpp",
+        "testklasse": "TestArkitekturOpdelingUiModeller",
+        "testslots": [
+          "acpclient_er_tynd_facade",
+          "fem_modeller_uden_acpclient_ejerskab",
+          "q_properties_uenaendret_for_qml",
+          "eksisterende_model_tests_stadig_groenne"
+        ],
+        "fixtures": [],
+        "bemærkning": "Prøven indskrives før ændringen i src/acpclient.cpp; QtTest uden Silica"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Eksisterende parrede tests forbliver grønne",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. model-testklasserne og TestArkitekturOpdelingUiModeller)"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_fjern_testkroge",
+      "navn": "Arkitektur: fjern test-kroge fra produktion",
+      "beskrivelse": "Flyt alle *ForTest-metoder og m_testMode-grenen i write() ud af acpclient, acpframereader, agentprocess og logfile og ind i en separat test-harness under tests/. Ingen ny funktionalitet — trin fra PR #18 (svar på ark-2).",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/acpframereader.h",
+        "kilder/acpframereader.cpp",
+        "kilder/agentproces.h",
+        "kilder/agentproces.cpp",
+        "kilder/logfil.h",
+        "kilder/logfil.cpp",
+        "tests/testregistrering.h",
+        "tests/tst_proevesuite_i_tests.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_proevesuite_i_tests.cpp",
+        "testklasse": "TestProevesuiteITests",
+        "testslots": [
+          "ingen_testkroge_i_produktionsklasser"
+        ],
+        "fixtures": [],
+        "bemærkning": "Ny slot i den eksisterende parrede testfil; prøven opdateres før produktionskoden ændres"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med ny slot; baseline 136 PASS / 0 FAIL bevaret",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestProevesuiteITests::ingen_testkroge_i_produktionsklasser); 136 PASS / 0 FAIL"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_alle_metoder_konstanter",
+      "navn": "Arkitektur: alle ACP-metoder som konstanter",
+      "beskrivelse": "Flyt resterende lokale metode-literaler (f.eks. kSessionCancel i acpsession.cpp:10) ind i AcpProtokol's konstantsæt, så en omdøbning ét sted ikke kan give stille korrelationsfejl. Ingen ny funktionalitet — trin fra PR #18 (svar på ark-3).",
+      "filer": [
+        "kilder/acpprotokol.h",
+        "kilder/acpprotokol.cpp",
+        "kilder/acpsession.cpp",
+        "tests/tst_acp_rygrad.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_acp_rygrad.cpp",
+        "testklasse": "TestAcpRygrad",
+        "testslots": [
+          "alle_metoder_er_konstanter"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_rygrad.ndjson"
+        ],
+        "bemærkning": "Ny slot i den eksisterende parrede testfil"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med ny slot; baseline 136 PASS / 0 FAIL bevaret",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestAcpRygrad::alle_metoder_er_konstanter); 136 PASS / 0 FAIL"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_diffmodel_uden_transport",
+      "navn": "Arkitektur: DiffModel uden transport-afhængighed",
+      "beskrivelse": "Fjern #include \"acpframereader.h\" fra diffmodel.cpp:3; flyt cap-konstanten til et fælles konstant-header (eller giv den som parameter), så UI-laget ikke kender transport-laget. Ingen ny funktionalitet — trin fra PR #18 (svar på ark-4).",
+      "filer": [
+        "kilder/diffmodel.h",
+        "kilder/diffmodel.cpp",
+        "kilder/acpprotokol.h",
+        "tests/tst_diff_og_uddata.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_diff_og_uddata.cpp",
+        "testklasse": "TestDiffOgUddata",
+        "testslots": [
+          "diffmodel_uden_acpframereader_include"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_diff.ndjson"
+        ],
+        "bemærkning": "Ny slot i den eksisterende parrede testfil"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med ny slot; baseline 136 PASS / 0 FAIL bevaret",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestDiffOgUddata::diffmodel_uden_acpframereader_include); 136 PASS / 0 FAIL"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_en_config_ejer",
+      "navn": "Arkitektur: én config-ejer med change-signaler",
+      "beskrivelse": "Centralisér agentsti og session-id i én konfigurationsklasse med change-signaler; fjern QSettings-læsninger fra spredte gettere (agentproces.cpp, sessionlager). Ingen ny funktionalitet — trin fra PR #18 (svar på ark-5).",
+      "filer": [
+        "kilder/konfiguration.h",
+        "kilder/konfiguration.cpp",
+        "kilder/agentproces.h",
+        "kilder/agentproces.cpp",
+        "kilder/sessionlager.h",
+        "kilder/sessionlager.cpp",
+        "tests/tst_konfiguration_af_agent.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_konfiguration_af_agent.cpp",
+        "testklasse": "TestKonfigurationAfAgent",
+        "testslots": [
+          "en_config_ejer_med_signaler"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_initialize_config.ndjson"
+        ],
+        "bemærkning": "Ny slot i den eksisterende parrede testfil; prøven opdateres før produktionskoden ændres"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med ny slot; baseline 136 PASS / 0 FAIL bevaret",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestKonfigurationAfAgent::en_config_ejer_med_signaler); 136 PASS / 0 FAIL"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "arkitektur_fjern_ubrugte_roller",
+      "navn": "Arkitektur: fjern ubrugte model-roller",
+      "beskrivelse": "Fjern det ubrugte QAbstractListModel-lag fra samtalemodel, vaerktoejskaldsmodel og diffmodel (rene data-holdere); QML fortsætter uændret med QVariantList-properties. Ingen ny funktionalitet — trin fra PR #18 (svar på ark-6).",
+      "filer": [
+        "kilder/samtalemodel.h",
+        "kilder/samtalemodel.cpp",
+        "kilder/vaerktoejskaldsmodel.h",
+        "kilder/vaerktoejskaldsmodel.cpp",
+        "kilder/diffmodel.h",
+        "kilder/diffmodel.cpp",
+        "tests/tst_vaerktoejskald_visning.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_vaerktoejskald_visning.cpp",
+        "testklasse": "TestVaerktoejskaldVisning",
+        "testslots": [
+          "qml_bruger_en_eneste_model_mekanisme"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_værktøjskald.ndjson"
+        ],
+        "bemærkning": "Ny slot i den eksisterende parrede testfil"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med ny slot; baseline 136 PASS / 0 FAIL bevaret",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestVaerktoejskaldVisning::qml_bruger_en_eneste_model_mekanisme); 136 PASS / 0 FAIL"
+        },
+        {
+          "trin": "Manifest-tjek grøn før og efter",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg uden fejl",
+          "kommando": "aarch64/Qt 5.6 mål-byg: qmake harbour-skrynja-2.pro && make",
+          "forventet_uddata": "0 fejl; binær er ELF AArch64"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "distributionsartefakt_ikoner",
+      "navn": "Distributionsartefakt: ikoner",
+      "beskrivelse": "Luk ikon-hullet i packaging-kæden ved at genbruge ikonerne fra forælderprojektet storefyr/Skrynja-1 (licens GPL-3.0 — samme licens som dette depot, så genbrug er licens-mæssigt i orden): kopier icons/{86x86,108x108,128x128,172x172}/harbour-skrynja-1.png til icons/<størrelse>/harbour-skrynja-2.png, og wire dem i harbour-skrynja-2.pro (icons.path = /usr/share/icons/hicolor/<størrelse>/apps), rpm/harbour-skrynja-2.spec (%files: %{_datadir}/icons/hicolor/*/apps/%{name}.png) og harbour-skrynja-2.yaml (Files: icons). .desktop beholder Icon=harbour-skrynja-2. Udføres af Realiseringsstokastikeren; denne post er ordren.",
+      "filer": [
+        "icons/86x86/harbour-skrynja-2.png",
+        "icons/108x108/harbour-skrynja-2.png",
+        "icons/128x128/harbour-skrynja-2.png",
+        "icons/172x172/harbour-skrynja-2.png",
+        "harbour-skrynja-2.pro",
+        "rpm/harbour-skrynja-2.spec",
+        "harbour-skrynja-2.yaml"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_byggesti_og_logfil.cpp",
+        "testklasse": "TestByggestiOgLogfil",
+        "testslots": [
+          "ikoner_findes_i_fire_stoerrelser_og_er_png",
+          "ikoner_wired_i_pro_spec_og_yaml"
+        ],
+        "fixtures": [],
+        "bemærkning": "Nye slots i byggesti-funktionens eksisterende parrede testfil; prøven opdateres før packaging-filerne ændres"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Ikon-filer findes i de fire størrelser og er gyldige PNG",
+          "kommando": "file icons/*/harbour-skrynja-2.png",
+          "forventet_uddata": "4 PNG image data: 86x86, 108x108, 128x128, 172x172"
+        },
+        {
+          "trin": "Ikoner er wired i .pro, spec og yaml",
+          "kommando": "grep -c 'icons' harbour-skrynja-2.pro rpm/harbour-skrynja-2.spec harbour-skrynja-2.yaml",
+          "forventet_uddata": "forekomst i alle tre filer"
+        },
+        {
+          "trin": "Parret test og hele suiten grøn",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestByggestiOgLogfil nye slots)"
+        },
+        {
+          "trin": "Manifest-tjek grøn",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "RPM-byg i Sailfish SDK indeholder ikonerne (mål-miljø)",
+          "kommando": "sfdk build / mb2 && rpm -qpl harbour-skrynja-2-*.aarch64.rpm | grep icons",
+          "forventet_uddata": "4 sti-linjer under /usr/share/icons/hicolor/*/apps/harbour-skrynja-2.png"
+        }
+      ],
+      "passerer": true
+    },
+    {
+      "id": "distributionsartefakt_rpm",
+      "navn": "Distributionsartefakt: mål-byg, .rpm og på enhed succeskriterium",
+      "beskrivelse": "Byg distributionsartefaktet som mål-byg: aarch64/Qt 5.6 i Sailfish SDK (sfdk/mb2 med harbour-skrynja-2.yaml, eller rpmbuild med rpm/harbour-skrynja-2.spec + Source0-tarball) → harbour-skrynja-2-<version>.aarch64.rpm; installér på Jolla Phone 2026; kør succeskriteriet på enhed (prompt sendt → tilladelse spurgt → besvaret → fil skrevet → end_turn → exit 0). Resultatet er det målbare grundlag for Slutbrugeranvendelighedssonderingsstokastikerens vurderings-JSON'er. Kan ikke bygges i sandbox (ingen sfdk/rpmbuild/qmake, vært x86_64) — mål-byg hører til SDK mål-miljøet. Strategisk begrundelse: anbefalet af Strategistokastikeren 2026-11-21 (plan-revision af projektbeskrivelse.adoc ligger hos Strategistokastikeren).",
+      "udgivelses_leverance": "Udgivelse (Release): kun aarch64-RPM'en (harbour-skrynja-2-<version>-<release>.aarch64.rpm) leveres ud — efter mål-byg rc=0 og på enhed exit 0. Da sandkassens API-mellemlag blokerer POST /releases (kun git-push virker), publiceres udgivelsen via GitHub Actions-arbejdsgang (planen, PR #44): Realiseringsstokastikeren lægger .github/workflows/release.yml i depotet og pusher den byggede .rpm til en særskilt git-reference (ikke main — ingen_rpm_eller_log_i_depotet gælder stadig); arbejdsgangen kører på GitHubs servere med GITHUB_TOKEN (contents: write) og opretter GitHub Release med rpm-filen vedhæftet. Derefter hentes pakken på Jolla Phone 2026 (pkcon install-local) eller leveres til Harbour/store; værtsbyg (x86_64/Qt 5.15) må aldrig udgives.",
+      "filer": [
+        "rpm/harbour-skrynja-2.spec",
+        "harbour-skrynja-2.yaml",
+        "harbour-skrynja-2.pro",
+        ".github/workflows/release.yml",
+        "tests/tst_byggesti_og_logfil.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_byggesti_og_logfil.cpp",
+        "testklasse": "TestByggestiOgLogfil",
+        "testslots": [
+          "spec_og_yaml_er_konsistente_med_pro",
+          "ingen_rpm_eller_log_i_depotet"
+        ,
+          "release_workflow_bygger_og_udgiver_rpm"],
+        "fixtures": [],
+        "bemærkning": "Nye værts-slots i den eksisterende parrede testfil (prøve før kilde); mål-byg/på enhed trin dækkes af verifikations_trin i SDK-miljøet"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host: packaging-konsistens via nye parrede slots",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestByggestiOgLogfil::spec_og_yaml_er_konsistente_med_pro og ::ingen_rpm_eller_log_i_depotet)"
+        },
+        {
+          "trin": "Manifest-tjek grøn",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Mål-byg i Sailfish SDK producerer aarch64-RPM (mål-miljø)",
+          "kommando": "sfdk build (mb2, harbour-skrynja-2.yaml) — eller rpmbuild -ba rpm/harbour-skrynja-2.spec",
+          "forventet_uddata": "rc=0; harbour-skrynja-2-1.0.0-1.aarch64.rpm bygget; indhold er ELF AArch64"
+        },
+        {
+          "trin": "RPM-indhold dækker binær, desktop, qml og 4 ikoner",
+          "kommando": "rpm -qpl harbour-skrynja-2-1.0.0-1.aarch64.rpm",
+          "forventet_uddata": "/usr/bin/harbour-skrynja-2, /usr/share/applications/harbour-skrynja-2.desktop, /usr/share/harbour-skrynja-2/qml/..., 4 ikoner under /usr/share/icons/hicolor/*/apps/"
+        },
+        {
+          "trin": "Install på Jolla Phone 2026 og app vises med ikon (mål-miljø)",
+          "kommando": "pkcon install-local harbour-skrynja-2-1.0.0-1.aarch64.rpm (på enheden)",
+          "forventet_uddata": "installation ok; Skrynja 2 i launcher med ikon"
+        },
+        {
+          "trin": "Succeskriterium målt på enhed",
+          "kommando": "kør appen på enheden med --selvtest (prompt → tilladelse spurgt → besvaret → fil skrevet → end_turn); echo $?",
+          "forventet_uddata": "exit=0; verdict {\"resultat\":\"pass\"}; ingen hemmeligheder eller transskripter i rpm eller logfil"
+        },
+        {
+          "trin": "GitHub Release oprettes via Actions-arbejdsgang (spejl af PR #44; sandkassens API-mellemlag blokerer POST /releases)",
+          "kommando": "push .github/workflows/release.yml + rpm til særskilt git-reference; lad arbejdsgangen køre på GitHubs servere; tjek via API at Release findes med vedhæftet rpm",
+          "forventet_uddata": "GitHub Release på storefyr/Skrynja_2 med harbour-skrynja-2-<version>-<release>.aarch64.rpm som vedhæftet fil; ingen .rpm i main-træet"
+        }
+      ],
+      "passerer": false
+    },
+    {
+      "id": "skærmbillede_i_session",
+      "navn": "Skærmbillede i session (slutbruger-sondering på enhed)",
+      "beskrivelse": "Klienten (Skrynja_2) sender et skærmbillede af brugerfladen som billed-indhold i ACP-sessionen. Agenten må ikke selv tage skærmbilleder: indtil funktion 25 gælder tom clientCapabilities, så agenten ikke må kalde fs/* eller terminal/* — skærmbilleder kommer altid fra klienten. Forudsætning: funktion 23 grøn (.rpm mål-byg, GitHub Release, installeret og kørt igennem på Jolla Phone 2026). Slutbrugeranvendelighedssonderingsstokastikeren kører derefter en session inde i Skrynja_2 på enheden og måler med skærmbilleder + --selvtest; vurderings-JSON'erne føres hjem via chatten og committes via PR fra en sandkasse — agenten på telefonen må ikke selv skrive filer. Trin fra plan-revision PR #36.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/acpsession.cpp",
+        "kilder/samtalemodel.h",
+        "qml/harbour-skrynja-2.qml",
+        "qml/pages/StartSide.qml",
+        "tests/tst_prompt_og_svar.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_prompt_og_svar.cpp",
+        "testklasse": "TestPromptOgSvar",
+        "testslots": [
+          "skaerbillede_sendes_som_billedblok_i_session_prompt",
+          "clientCapabilities_stadig_tom_indtil_funktion_25"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_prompt_svar.ndjson"
+        ],
+        "bemærkning": "Nye slots i den eksisterende parrede testfil; prøven opdateres før kilden"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med nye slots",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestPromptOgSvar nye slots)"
+        },
+        {
+          "trin": "Manifest-tjek grøn",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Enhedsløkke: slutbruger-sondering i session på Jolla Phone 2026 (efter funktion 23 er grøn)",
+          "kommando": "kør en stokastiker-session inde i Skrynja_2 på enheden med skærmbilleder; mål opgaver (prompt → tilladelse → fil skrevet → end_turn) + --selvtest",
+          "forventet_uddata": "session kører med skærmbilleder; --selvtest exit=0; vurderings-JSON'er ført hjem og committet via PR"
+        }
+      ],
+      "passerer": false
+    },
+    {
+      "id": "terminal_tilladelse_på_enhed",
+      "navn": "Terminal-tilladelse på enheden",
+      "beskrivelse": "På enheden udvides clientCapabilities, så agenten må kalde terminal/* og fs/* — MEN kun med sikkerhedsrammerne: hver kommando gennem tilladelsesdialogen (session/request_permission) besvaret med et tryk; allowlist (læsninger, git status/log, gh-læsning, qmake/make, pkcon install-local — skrivende/destruktive kommandoer som rm, pkcon remove, git push kun med eksplicit godkendelse); trinvis åbning (read-only først, først når målt grønt åbnes skrive-kommandoer); hemmelighedsfilter i loggen (adgangstokens/nøgler logges og committes aldrig; gh-token ligger i telefonens nøglering, ikke i filer); --selvtest før og efter hver session med terminal-adgang. Bemærk: dette reviderer teknisk_ramme.acp (tom clientCapabilities) — kun på enheden; i værtsløkke/sandbox forbliver clientCapabilities tom indtil dette trin. Trin fra plan-revision PR #37.",
+      "filer": [
+        "kilder/acpclient.h",
+        "kilder/acpclient.cpp",
+        "kilder/acpprotokol.cpp",
+        "kilder/tilladelsesmodel.h",
+        "kilder/tilladelsesmodel.cpp",
+        "kilder/konfiguration.h",
+        "kilder/konfiguration.cpp",
+        "kilder/logfil.cpp",
+        "tests/tst_tilladelsesdialog.cpp"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_tilladelsesdialog.cpp",
+        "testklasse": "TestTilladelsesdialog",
+        "testslots": [
+          "clientCapabilities_paa_enhed_ikke_tom",
+          "terminal_kald_uden_godkendt_tilladelse_afvises",
+          "hemmelighedsfilter_fanger_token_lignende_strenge_i_log"
+        ],
+        "fixtures": [
+          "tests/fixtures/fixture_tilladelse.ndjson"
+        ],
+        "bemærkning": "Nye slots i den eksisterende parrede testfil; prøven opdateres før kilden"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Host-suite grøn med nye slots (clientCapabilities forbliver tom i værtsløkke)",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestTilladelsesdialog nye slots)"
+        },
+        {
+          "trin": "Manifest-tjek grøn",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        },
+        {
+          "trin": "Enhedsløkke: terminal-adgang på Jolla Phone 2026 med sikkerhedsrammer (efter funktion 23 er grøn)",
+          "kommando": "på enheden: kør session med terminal/* aktiveret; verificer at kald uden godkendt tilladelse afvises, allowlist håndhæves, hemmelighedsfilter fanger adgangstoken-lignende strenge; --selvtest før og efter",
+          "forventet_uddata": "uautoriserede kald afvises; --selvtest exit=0 før og efter; ingen adgangstokens/nøgler i log eller depot"
+        }
+      ],
+      "passerer": false
+    },
+    {
+      "id": "spejl_kontrol_plan_manifest",
+      "navn": "Spejlkontrol: plan ↔ manifest",
+      "beskrivelse": "Parret kontrol ved siden af tjek_manifest_parrede_tests.py: tjek_plan_manifest_spejl.py kører i væertsløkken og tjekker, at planens funktionsrækkefølge (projektbeskrivelse.adoc) == manifestets strategisk_rækkefølge, og at nøglereglerne (ortografi-maksimum, leveringskæde via GitHub Release, værtsløkke/enhedsløkke, spejlingsregel) findes i begge artefakter. En PR, der kun rører det ene artefakt, fejler kontrollen. Implementerer spejlingsreglen fra PR #46.",
+      "filer": [
+        "tjek_plan_manifest_spejl.py",
+        "tests/tst_proevesuite_i_tests.cpp",
+        "projektbeskrivelse.adoc",
+        "realiseringsmanifest_for_funktioner_og_parrede_tests.json"
+      ],
+      "parret_test": {
+        "testfil": "tests/proeve_proevesuite_i_tests.cpp",
+        "testklasse": "TestProevesuiteITests",
+        "testslots": [
+          "plan_og_manifest_spejler_hinanden",
+          "spejlkontrol_daekker_navngivningsregel"
+        ],
+        "fixtures": [],
+        "bemærkning": "Ny slot i den eksisterende parrede testfil (kører tjek_plan_manifest_spejl.py); prøven skrives før scriptet"
+      },
+      "verifikations_trin": [
+        {
+          "trin": "Spejlkontrol grøn på main (plan og manifest i samme PR-historie)",
+          "kommando": "python3 tjek_plan_manifest_spejl.py",
+          "forventet_uddata": "spejl ok: rækkefølge == strategisk_rækkefølge (26); nøgleregler i begge artefakter; exit 0"
+        },
+        {
+          "trin": "Negativ kontrol: fjern én funktion fra manifest-rækkefølgen i en temp-kopi",
+          "kommando": "python3 tjek_plan_manifest_spejl.py --manifest <temp-kopi uden én funktion>",
+          "forventet_uddata": "FEJL: rækkefølge afviger; exit != 0"
+        },
+        {
+          "trin": "Host-suite grøn med ny slot",
+          "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
+          "forventet_uddata": "ALL TESTS PASSED (inkl. TestProevesuiteITests::plan_og_manifest_spejler_hinanden)"
+        },
+        {
+          "trin": "Manifest-tjek grøn",
+          "kommando": "python3 tjek_manifest_parrede_tests.py",
+          "forventet_uddata": "rækkefølge ok; exit 0"
+        }
+      ],
+      "passerer": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Builder: qmake5
+PkgConfigBR: []
+PkgBR: []
+
+Files:
+  - harbour-skrynja-2.desktop
+  - qml
+  - icons

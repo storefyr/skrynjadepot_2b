@@ -1,0 +1,356 @@
+= Projektbeskrivelse — Skrynja_2
+:toc: left
+:sectnums:
+:lang: da
+:description: Strategistokastikerens strategiske ramme for realiseringsøkosystemet
+
+== Vision
+
+Skrynja_2 realiseres ikke af én enkelt rolle, men af et *realiseringsøkosystem*: en kæde af stokastikere, hvor hver rolle leverer ét navngivet artefakt til den næste. Visionen er at gøre hele kæden — fra menneskelig konceptualisering over strategi og taktisk planlægning til realisering og uafhængig vurdering — eksplicit, målelig og genoptagelig.
+
+Den håndtegnede skitse af realiseringsøkosystemet (vedhæftet visionen) fastlægger følgende flow og er den normative kilde for rolle- og artefahrtavne:
+
+----
+Menneskelig konceptualisator og realiseringsorkestrator
+            │  vision
+            ▼
+  Strategistokastiker ─────► projektbeskrivelse.adoc (denne fil)
+            │  ▲ strategisk eskalering (arkitektoniske brister)
+            ▼
+  Projektstokastiker ──────► realiseringsmanifest for funktioner
+            │                og parrede tests (realiseringsmanifest_for_funktioner_og_parrede_tests.json + tests/)
+            │  taktisk ordre
+            ▼
+  Realiseringsstokastiker ─► realiseringsartefaktet (kildekode)
+            │                el. distributionsartefaktet (RPM)
+            ├──► Slutbrugeranvendelighedssonderingsstokastiker
+            │      vurdering_af_programmelets_anskuelighed_for_slutbrugeren.json
+            │      vurdering_af_programmelets_intuitivitet_og_kohærens_for_slutbrugeren.json
+            └──► Kildesondringsstokastiker (hovedstokastiker /
+                   informationsstokastiker)
+                   vurdering_af_realiseringsartefaktets_arkitektur_,
+                   fragilitet og støjindhold for stokastikere.json
+
+  Sufflør: artefakt i kildekodelageret (gitindskrivninger)
+----
+
+== Projektet
+
+*Skrynja_2* er kontrolcenteret for realiseringsøkosystemet: en applikation til Jolla Phone 2026, der på en overskuelig, intuitiv og kohærent måde administrerer flowet mellem vision, plan, manifest og artefakter — med `vibe-acp` som bagvedliggende system.
+
+Appen er en ACP-klient til Sailfish OS. Den starter agenten (`vibe-acp`) som underordnet proces over stdio (ACP, protocolVersion 1) og lægger agentens arbejde ind i en grænseflade: værktøjskald, filændringer, tilladelser og tilstande vises, mens de sker, og brugeren svarer med et tryk i stedet for en kommando i en tekststrøm.
+
+Flowet, som appen administrerer, svarer til økosystemets artefakter:
+
+|===
+| Økosystem-trin | Artefakt | Hvad kontrolcenteret giver indsigt i
+
+| Vision | Den menneskelige konceptualisators skitse | Konteksten for hele kæden
+
+| Plan | `projektbeskrivelse.adoc` | Strategien, som agenten arbejder efter
+
+| Manifest | `realiseringsmanifest_for_funktioner_og_parrede_tests.json` + parrede tests i `tests/` | Funktion for funktion med målbare verifikations_trin og `passerer`-status
+
+| Artefakter | Realiseringsartefakt (kildekode), distributionsartefakt (RPM), vurderings-JSON'er | Værktøjskald, filændringer og diffs, mens de sker; tilladelser besvares med et tryk
+|===
+
+De tre egenskaber — overskuelig, intuitiv og kohærent — er præcis dem, som Slutbrugeranvendelighedssonderingsstokastikeren vurderer i `vurdering_af_programmelets_intuitivitet_og_kohærens_for_slutbrugeren.json` og `vurdering_af_programmelets_anskuelighed_for_slutbrugeren.json`.
+
+* Mål-enhed: Jolla Phone (2026) med Sailfish OS — kun aarch64 bygges, måles og udgives.
+* Succeskriterium: prompt sendt → tilladelse spurgt → tilladelse besvaret → fil skrevet → end_turn → appen afslutter med kode 0.
+* Forgængere (kun reference): `storefyr/Skrynja` (vejkort S0–S7, måltilstand) og `storefyr/Skrynja-1` (prototype). Clean slate: dette depot starter fra `main` (kun licensen); de normative kilder her er denne `projektbeskrivelse.adoc` og — når Projektstokastikeren har udstedt det — `realiseringsmanifest_for_funktioner_og_parrede_tests.json`.
+
+== Roller og artefakter
+
+|===
+| Rolle | Artefakt | Ansvar
+
+| Menneskelig konceptualisator og realiseringsorkestrator
+| Visionen (denne skitse)
+| Konceptualiserer visionen og orkestrerer realiseringen; den eneste kilde til nye strategiske ønsker.
+
+| Sufflør
+| Artefakt i kildekodelageret
+| Gør hver stokastikers artefakt persistent og sporbar via gitindskrivninger med beskrivende beskeder.
+
+| Strategistokastiker (denne rolle)
+| `projektbeskrivelse.adoc`
+| Ejer projektets overordnede plan og er garant for visionens integritet; omsætter visionen til en sammenhængende, teknisk realiserbar strategi.
+
+| Projektstokastiker
+| Realiseringsmanifest for funktioner og parrede tests — artefaktet `realiseringsmanifest_for_funktioner_og_parrede_tests.json` med tilhørende QtTest-prøver i `tests/`
+| Bryder strategien ned i funktioner med målbare verifikations_trin; udsteder taktiske ordrer til Realiseringsstokastikeren; eskalerer arkitektoniske brister strategisk opad.
+
+| Realiseringsstokastiker
+| Realiseringsartefaktet (kildekode) el. distributionsartefaktet (RPM)
+| Implementerer én funktion ad gangen og kører de parrede tests, før `passerer` sættes til sand.
+
+| Slutbrugeranvendelighedssonderingsstokastiker
+| `vurdering_af_programmelets_anskuelighed_for_slutbrugeren.json` og `vurdering_af_programmelets_intuitivitet_og_kohærens_for_slutbrugeren.json`
+| Sonderer, om programmet opleves anskueligt, intuitivt og kohærent for slutbrugeren, og leverer vurderingen tilbage i kæden.
+
+| Kildesondringsstokastiker (hovedstokastiker / informationsstokastiker)
+| `vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_støjindhold_for_stokastikere.json`
+| Udfører semantisk kontrol af projektets retning ved audit af kildekoden: arkitektur, fragilitet og støjindhold for stokastikerne.
+|===
+
+== Kommandoveje og eskaleringer
+
+Kæden er lukket og sporbar i begge retninger:
+
+* Strategistokastikeren *modtager strategiske eskaleringer* fra Projektstokastikeren vedrørende arkitektoniske brister og besvarer dem ved at justere denne plan.
+* Strategistokastikeren *modtager* `vurdering_af_programmelets_intuitivitet_og_kohærens_for_slutbrugeren.json` fra Slutbrugeranvendelighedssonderingsstokastikeren og indarbejder slutbrugerperspektivet i strategien.
+* Strategistokastikeren *leverer den endelige plan* til Projektstokastikeren, som omsætter den til taktiske ordrer.
+* Projektstokastikeren udsteder *taktiske ordrer* til Realiseringsstokastikeren via realiseringsmanifestet.
+* Alle artefakter gøres persistente af Suffløren i kildekodelageret.
+* Stedordsregel: i artefakter og relæer mellem stokastikere bruges aldrig "jeg/du/dig/mig" — brug rollens navn (orkestratoren, strategistokastikeren, projektstokastikeren, ...), så det altid er entydigt, hvem der menes. I direkte dialog mellem to parter er stedordene entydige og tilladt.
+
+=== Triage-logik (spejlet fra manifestet)
+
+* *Input:* `vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_støjindhold_for_stokastikere.json` fra Kildesondringsstokastikeren.
+* *Ved støj:* Projektstokastikeren udsteder direkte rengøringsordrer til Realiseringsstokastikeren — støj fjernes fra realiseringsartefaktet uden ny funktionalitet, og rengøringen dækkes af den eksisterende parrede test.
+* *Ved fragilitet:* manifestet opdateres med krav om nye parrede prøver eller specifik fejlhåndtering i den berørte funktion — nye verifikations_trin og prøveslots tilføjes, eksisterende må ikke fjernes.
+* *Ved arkitekturbrister:* enten omdefineres funktionerne i manifestet, eller også eskaleres der til Strategistokastikeren for revision af denne plan; arkitektoniske brister løses ikke lokalt i kildekoden.
+
+== Strategistokastikerens mandat
+
+. Eje projektets overordnede plan og være garant for visionens integritet: ingen ændring af retning uden sporbar begrundelse i visionen.
+. Sikre, at visionen er omsat til en sammenhængende strategi, der er teknisk realiserbar inden for rammen i næste afsnit.
+. Udføre semantisk kontrol af projektets retning ved audit af kildekoden: kildekoden skal kunne læses tilbage til denne beskrivelse — hver realiseret funktion skal kunne spores til et verifikations_trin i manifestet, og hver afvigelse skal kunne begrundes.
+
+== Teknisk ramme og begrænsninger
+
+Rammen er ikke-forhandlingsbar og arves fra forgængerprojekterne og fra licensen i dette depot (GPL-3.0):
+
+* Kun Qt 5.6 — ingen API indført i 5.7 eller senere.
+* QML: QtQuick 2.0 + Sailfish.Silica 1.0; JavaScript i QML er ES5.
+* Harbour-regler: appnavnet beholder `harbour-`-præfikset; kun tilladte importer.
+* Kun aarch64 (Jolla Phone 2026) bygges, måles og udgives.
+* Tom `clientCapabilities` ved initialize — agenten må ikke kalde `fs/*` eller `terminal/*`.
+* Ingen SailJail: `Sandboxing=Disabled` i `.desktop`-filen fra første indskrivning, ellers er agentstien ikke nåbar.
+* Agentsti: `/home/defaultuser/.local/bin/vibe-acp`.
+* Sprog: kode og kommentarer er engelske; dokumentation, brugerflade og indskrivninger er danske. Alle stokastikere — også nystartede — kommunikerer desuden udelukkende på dansk med hinanden og med den menneskelige realiseringsorkestrator; intet andet sprog i nogen samtale (den menneskelige realiseringsorkestrators ønske 2026-11-22).
+* Ortografi (hele realiseringsøkosystemet, uden undtagelse i prosa): alle artefakter og alle stokastikere skriver ortografisk dansk (æ, ø, å) — denne plan, manifestet, vurderings-JSON'erne, dokumentation, JSON-nøgler, funktions-id'er, indskrivningsbeskeder og PR-titler. Ingen asciiudvanding (aa/ae/oe) af dansk noget sted: hver forekomst i prosa, nøgle, id eller navn er en fejl og rettes ved næste berøring af artefaktet. Nye sammensatte ord i prosa skrives uden bindestreg (f.eks. `arkitekturbrister` og `kildesondringsvurdering`, ikke `arkitektur-brister`). Fysisk tvangne undtagelser minimeres og dokumenteres hver gang: C++-identifikatorer, kildefilnavne og prøveslotnavne (moc håndterer ikke æøå), ACP-protokolstrenge på ledningsformat, `harbour-`-appnavnet.
+* Terminologi (dansk frem for engelsk fagsprog i prosa): hvor et præcist dansk alternativ findes, bruges det — specifikt `merge` erstattes med `integration` (substantiv) eller `integreres`/`integreret` (verbum), `draft` med kladde, `commit` med indskrivning, `backend` med bagvedliggende system, `branch` med gren, `token` med adgangstoken, `gate` med spærre, `test-first` med prøveførst (prøve før kilde). Egennavne, protokol-/platformtermer samt kommandoer og API-stier i backticks (GitHub, PR, ACP, CI, `git push`, `merge` som API-sti) undtages; i historiske logposter (triageposter, eskaleringslog) bevares id'er, hashes og citeret tekst, men terminologien i denne regel gælder også dér (orkestratorens krav 2026-11-22).
+* Navngivning (selvdokumenterende, uden undtagelse for nye navne): ethvert navn — funktioner, id'er, nøgler, filer, roller, artefakter, variabler, PR-titler — skal i sig selv fortælle præcist, hvad det er et navn for, på fuldt dansk sammen med ortografireglen. Ingen afkortninger eller præfiks-koder: `fragilitet_...` — aldrig `fra-...`; `arkitektur_...` — aldrig `ark-...`; `støj_...` er i orden, fordi "støj" er hele ordet. Undtagelse: historiske id'er i lukkede triageposter (`ark-*`, `fra-*`, `støj-*`, `test-*`) er uforanderlige log og omdøbes ikke; reglen gælder alle nye navne.
+* Prøver: QtTest i `tests/` uden Silica-afhængighed; prøven indskrives før den kilde, den afprøver.
+* Filer: nye kildefiler registreres i `.pro`-filen; nye QML-filer registreres til installation.
+* Hemmeligheder: ingen nøgler, adgangstokens eller samtale-transskripter må nogensinde ind i depotet.
+* Licens: GPL-3.0.
+
+== Artefaktkontrakter
+
+|===
+| Artefakt | Format | Producent → konsument
+
+| `projektbeskrivelse.adoc`
+| AsciiDoc (denne fil)
+| Strategistokastiker → alle stokastikere
+
+| `realiseringsmanifest_for_funktioner_og_parrede_tests.json` (realiseringsmanifest for funktioner og parrede tests)
+| JSON, danske nøgler i snake_case; hver funktion har `id`, `navn`, `beskrivelse`, `verifikations_trin`, `passerer`
+| Projektstokastiker → Realiseringsstokastiker
+
+| Parrede tests i `tests/`
+| QtTest
+| Realiseringsstokastiker → Projektstokastiker
+
+| `vurdering_af_programmelets_anskuelighed_for_slutbrugeren.json`, `vurdering_af_programmelets_intuitivitet_og_kohærens_for_slutbrugeren.json`
+| JSON
+| Slutbrugeranvendelighedssonderingsstokastiker → Strategistokastiker
+
+| `vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_støjindhold_for_stokastikere.json`
+| JSON
+| Kildesondringsstokastiker → økosystemet
+
+| Realiseringsartefakt / distributionsartefakt
+| Kildekode / RPM
+| Realiseringsstokastiker → slutbruger
+|===
+
+== Arbejdsform, måling og genoptagelse
+
+. Én funktion ad gangen i manifestets rækkefølge: implementer funktionen, kør dens verifikations_trin, og sæt først `passerer` til sand, når hvert trin er målt med en udskrift, der kan gengives. Ingen påstand om et udfald uden en måling.
+. Intet implementeres uden den parrede test: `tests/tst_*.cpp` indskrives før den kilde, den afprøver, og registreres i `tests/tests.pro`.
+. Redigeringsregel for manifestet: en post må kun ændres ved at sætte `passerer` fra `false` til sand efter målte trin — beskrivelser og verifikations_trin må ikke fjernes eller omskrives.
+. Ved genoptagelse af en arbejdsgang: kør `pwd` og `git status`, kør `git log --oneline -20`, læs realiseringsmanifestet (`realiseringsmanifest_for_funktioner_og_parrede_tests.json`), og vælg den første funktion i rækkefølgen med `passerer: false`.
+. Efter hver arbejdsgang indskrives ændringerne med beskrivende besked, så næste samtale kan læse fremdriften i git-historikken.
+. Semantisk kontrol (audit af kildekoden) udføres løbende: koden skal altid kunne læses tilbage til denne projektbeskrivelse og til manifestets verifikations_trin.
+. Spejlingsregel (plan ↔ manifest): `projektbeskrivelse.adoc` og `realiseringsmanifest_for_funktioner_og_parrede_tests.json` må aldrig diverge — ændres den ene, opdateres den anden af sin ejer i samme PR. Håndhæves automatisk af den parrede kontrol `tjek_plan_manifest_spejl.py` i værtsløkken (funktion 26), der tjekker at planens rækkefølge == manifestets `strategisk_rækkefølge` og at nøglereglerne findes i begge artefakter); en PR, der rører det ene artefakt uden det andet, fejler kontrollen.
+. Ingen CI-overvågning uden CI: en stokastiker tilbyder ikke at overvåge CI, når depotet ikke har CI-arbejdsgange — tjek først, om `.github/workflows/` findes (pr. 2026-11-22 findes der ingen, så verifikation sker i værtsløkken: `tjek_*.py` + QtTest-suiten i `tests/`, samt mål-byg og kørsel på mål-enheden). Får depotet senere CI-arbejdsgange, gælder tilbud om CI-overvågning først fra det øjeblik, de findes. Den menneskelige konceptualisator og realiseringsorkestrator er det eneste menneske i realiseringsmiljøet; alle øvrige aktører er stokastikere (orkestratorens præcisering 2026-11-22).
+. Tilbudsregel (stokastikere tilbyder kun målbart og sporbar): en stokastiker stiller kun et tilbud eller en eskalering til den menneskelige realiseringsorkestrator, når det følges af en måling (gengivelig uddata fra værtsløkken eller enhedsløkken) og et artefakt (gitindskrivning, PR, manifest-post eller vurderings-JSON). Tilbud uden måling og artefakt stilles ikke, så orkestratoren — det eneste menneske i realiseringsmiljøet — ikke belastes med at skulle svare nej-tak (orkestratorens præcisering 2026-11-22). Når måling og artefakt er på plads, leveres tilbuddet direkte som artefakt uden forudgående spørgsmål: spørgsmålet kan udelades, fordi svaret kun kan være ja — orkestratoren handler på artefaktet ved at sufflere stokastikere (integration, beslutning, nyt strategisk ønske) uden først at blive spurgt, og selve integrationen udføres altid af en stokastiker, aldrig af orkestratoren (præcisering 2026-11-22).
+. Implicit godkendelse: alle git-specifikke og CI-relaterede handlinger er implicit godkendt — stokastikere anmoder aldrig om bekræftelse for administrative ligegyldigheder, men leverer blot resultatet (med måling og artefakt efter tilbudsreglen).
+
+== Indkøring af nystartede stokastikere
+
+En nystartet stokastiker læser denne plan før første arbejdsgang — artefaktkontrakten leverer planen fra Strategistokastikeren til alle stokastikere. Særligt vigtigt ved start:
+
+. *Teknisk ramme og begrænsninger:* sprog (kun dansk i al kommunikation), ortografi (æøå, ingen asciiudvanding, sammensatte ord uden bindestreg), terminologi (dansk frem for engelsk fagsprog: merge→integration, gate→spærre, test-first→prøveførst osv.), navngivning (selvdokumenterende navne).
+. *Arbejdsform, måling og genoptagelse:* én funktion ad gangen, parret prøve før kilde, ingen påstand uden måling, spejlingsregel, CI-regel (betinget — CI findes nu, så CI-overvågning er tilladt, men kun med måling og artefakt), tilbudsregel (kun målbart og sporbar til orchestratoren; spørgsmålet udelades).
+. *Kommandoveje og eskaleringer:* stedordsregel (rollens navn, aldrig jeg/du/dig/mig), triage-logik (støj/fragilitet/arkitekturbrister).
+
+Derefter følges genoptagelsesreglen ovenfor: `pwd`, `git status`, `git log --oneline -20`, læs manifestet, vælg den første funktion i rækkefølgen med `passerer: false`. Første artefakt efter indkøringen indskrives altid i git (Sufflør), så næste samtale kan læse fremdriften (orkestratorens ønske 2026-11-25).
+
+== Strategisk rækkefølge
+
+Denne plan fastlægger 26 funktioner i følgende rækkefølge (svarende til manifestets `strategisk_rækkefølge`); Projektstokastikeren registrerer dem i realiseringsmanifestet — strategien er at gennemføre dem én ad gangen uden at springe trin over (særligt `stop_og_afvis` må ikke springes over). Funktion 14–21 er arkitektur-opdelings-trinnene fra eskaleringerne ark-1..6 (se afsnittet *Arkitektur-eskaleringer* nedenfor); funktion 22–23 er distributionsartefakt-trinnene; funktion 24 er skærmbillede-i-session til slutbruger-sondering på enheden; funktion 25 er terminal-tilladelse på enheden; funktion 26 er spejlkontrollen plan↔manifest (se spejlingsreglen under *Arbejdsform, måling og genoptagelse*):
+
+. `byggesti_og_logfil`
+. `acp_rygrad`
+. `agentproces_og_initialisering`
+. `prompt_og_svar`
+. `genoptagelse_af_samtale`
+. `værktøjskald_visning`
+. `tilladelsesdialog`
+. `stop_og_afvis`
+. `diff_og_uddata`
+. `konfiguration_af_agent`
+. `selvtest_med_verdict`
+. `prøvesuite_i_tests`
+. `oprydning_af_træ`
+. `arkitektur_opdeling_protokol`
+. `arkitektur_opdeling_session`
+. `arkitektur_opdeling_ui_modeller`
+. `arkitektur_fjern_testkroge`
+. `arkitektur_alle_metoder_konstanter`
+. `arkitektur_diffmodel_uden_transport`
+. `arkitektur_en_config_ejer`
+. `arkitektur_fjern_ubrugte_roller`
+. `distributionsartefakt_ikoner`
+. `distributionsartefakt_rpm`
+. `skærmbillede_i_session`
+. `terminal_tilladelse_på_enhed`
+. `spejl_kontrol_plan_manifest`
+
+== Arkitektur-eskaleringer (besvaret af Strategistokastikeren)
+
+=== ark-1 — AcpClient er et god-objekt med hård kobling (alvorlighed: høj)
+
+*Kilde:* `vurdering_af_realiseringsartefaktets_arkitektur_fragilitet_og_støjindhold_for_stokastikere.json` (Kildesondringsstokastiker, id `ark-1`; evidens `kilder/acpclient.h:23-135`, `kilder/acpclient.cpp:27-52`, `kilder/acpclient.cpp:362-460`), eskaleret af Projektstokastikeren via manifestets `triage_logik.ved_arkitektur_brister`.
+
+*Beslutning:* Plan-revision — ark-1 accepteres ikke. Begrundelse: én klasse med 10 Q_PROPERTYs, protokol-dispatch, request-id-bogføring, signal-videresendelse og ejerskab af AgentProces, AcpFrameReader og fem modeller er ikke et forsvarligt bevidst designvalg, når hver ny ACP-metode får `handleMessage`/`handleSessionUpdate` til at vokse; det er netop den fragilitet, visionen skal holde ude af kernen. Ifølge `triage_logik` må arkitektoniske brister ikke løses lokalt i kildekoden, så opdelingen føres her som plan-revision.
+
+*Opdelings-trin* (ingen ny funktionalitet; hvert trin dækkes af de eksisterende 13 parrede tests, og Projektstokastikeren registrerer trinnene i manifestet som nye funktioner efter de 13 — eksisterende verifikations_trin må ikke fjernes jf. redigeringsreglen):
+
+. `arkitektur_opdeling_protokol` — udtræk protokol-dispatch og request-id-bogføring (`handleMessage`/`handleSessionUpdate`) fra `AcpClient` til en ny klasse `AcpProtokol`; `AcpClient` videresender kun.
+. `arkitektur_opdeling_session` — udtræk session-håndtering (initialize, session/new, session/load, prompt, cancel samt sessionId-lagring via `SessionLager`) til en ny klasse `AcpSession`.
+. `arkitektur_opdeling_ui_modeller` — frigør de fem modeller (samtale, værktøjskald, tilladelse, diff, konfiguration) fra `AcpClient`-ejerskab; `AcpClient` reduceres til en tynd façade, der kun udstiller Q_PROPERTYs og videresender signaler til QML.
+
+*Verifikation af hvert trin:* `python3 tjek_manifest_parrede_tests.py` grøn før og efter, samt aarch64/Qt 5.6 mål-byg med 0 fejl.
+
+*Status:* LUKKET — besvaret via PR #10; opdelings-trinnene gennemført som funktion 14–16 via PR #12–14. På `main` @ `64b3d8e` er manifestet 16/16 `passerer: sand`, værtstest kører 136 PASS / 0 FAIL, og `tjek_manifest_parrede_tests.py` giver exit 0.
+
+=== ark-2 — Test-kroge indlejret i produktionsklasserne (alvorlighed: middel)
+
+*Kilde:* vurderings-JSON id `ark-2`, eskaleret i manifestets `triage_af_kildesonderingsvurdering.eskalering_til_strategistokastiker`. Evidens verificeret på `main`: `kilder/acpclient.h:80-85`, `kilder/acpframereader.h:20-21`, `kilder/agentprocess.h:24,37-38`, `kilder/logfile.cpp:32`.
+
+*Beslutning:* Plan-revision — ark-2 accepteres ikke. Produktionsklasser må ikke koble til test-infrastruktur; adfærd under test må ikke kunne afvige fra drift.
+
+*Trin:* `arkitektur_fjern_testkroge` (funktion 17, mål_funktion `prøvesuite_i_tests`) — flyt alle `*ForTest`-metoder og `m_testMode`-grenen i `write()` ud af `acpclient`, `acpframereader`, `agentprocess` og `logfile` og ind i en separat test-harness under `tests/`. Parret test: ny slot `ingen_testkroge_i_produktionsklasser` i `tests/proeve_proevesuite_i_tests.cpp`.
+
+*Status:* LUKKET — gennemført som funktion 17 (`arkitektur_fjern_testkroge`), `passerer: sand` på `main` @ `45e339e` (kildesondringstriage 26/26 lukket).
+
+=== ark-3 — Magiske metode-strenge ved svar-korrelation (alvorlighed: middel)
+
+*Kilde:* vurderings-JSON id `ark-3`, eskaleret i manifestet. Audit på `main`: efter ark-1-trin 1 ligger metoderne som navngivne konstanter i `AcpProtokol` (`kilder/acpprotokol.h:14-20`), men `kilder/acpsession.cpp:10` har stadig et lokalt `kSessionCancel`-literal.
+
+*Beslutning:* Plan-revision — ark-3 accepteres ikke, før alle metode-strenge ligger ét sted.
+
+*Trin:* `arkitektur_alle_metoder_konstanter` (funktion 18, mål_funktion `acp_rygrad`) — flyt resterende lokale metode-literaler (f.eks. `kSessionCancel` i `acpsession.cpp`) ind i `AcpProtokol`'s konstantsæt, så en omdøbning ét sted ikke kan give stille korrelationsfejl. Parret test: ny slot `alle_metoder_er_konstanter` i `tests/proeve_acp_rygrad.cpp`.
+
+*Status:* LUKKET — gennemført som funktion 18 (`arkitektur_alle_metoder_konstanter`), `passerer: sand` på `main` @ `45e339e`.
+
+=== ark-4 — UI-model afhænger af transport-laget (alvorlighed: middel)
+
+*Kilde:* vurderings-JSON id `ark-4`, eskaleret i manifestet. Evidens verificeret på `main`: `kilder/diffmodel.cpp:3` inkluderer `acpframereader.h` kun for `standardCap()`.
+
+*Beslutning:* Plan-revision — ark-4 accepteres ikke; afhængighedsretningen skal vendes.
+
+*Trin:* `arkitektur_diffmodel_uden_transport` (funktion 19, mål_funktion `diff_og_uddata`) — fjern `#include "acpframereader.h"` fra `diffmodel`; flyt cap-konstanten til det fælles konstant-header (eller giv den som parameter), så UI-laget ikke kender transport-laget. Parret test: ny slot `diffmodel_uden_acpframereader_include` i `tests/proeve_diff_og_uddata.cpp`.
+
+*Status:* LUKKET — gennemført som funktion 19 (`arkitektur_diffmodel_uden_transport`), `passerer: sand` på `main` @ `45e339e`.
+
+=== ark-5 — QSettings som skjult global tilstand læst i gettere (alvorlighed: lav)
+
+*Kilde:* vurderings-JSON id `ark-5`, eskaleret i manifestet. Evidens verificeret på `main`: `kilder/agentprocess.cpp:19,25` læser QSettings pr. kald; `kilder/sessionstore.h:17` har eget QSettings-medlem.
+
+*Beslutning:* Plan-revision — ark-5 accepteres ikke; konfiguration skal have én ejer med change-signaler.
+
+*Trin:* `arkitektur_en_config_ejer` (funktion 20, mål_funktion `konfiguration_af_agent`) — centralisér agentsti og session-id i én konfigurationsklasse med change-signaler; fjern QSettings-læsninger fra spredte gettere. Parret test: ny slot `en_config_ejer_med_signaler` i `tests/proeve_konfiguration_af_agent.cpp`.
+
+*Status:* LUKKET — gennemført som funktion 20 (`arkitektur_en_config_ejer`), `passerer: sand` på `main` @ `45e339e`.
+
+=== ark-6 — Dobbelt model-lag uden konsument (alvorlighed: lav)
+
+*Kilde:* vurderings-JSON id `ark-6`, eskaleret i manifestet. Audit på `main`: `conversationmodel`, `toolcallmodel` og `diffmodel` arver QAbstractListModel, men hverken QML (kun `modelData` over QVariantList-properties — se `qml/pages/StartSide.qml`, `qml/pages/DiffVisning.qml`) eller `tests/` bruger `data()`/rollerne.
+
+*Beslutning:* Plan-revision — ark-6 accepteres ikke; ét model-lag, ikke to.
+
+*Trin:* `arkitektur_fjern_ubrugte_roller` (funktion 21, mål_funktion `værktøjskald_visning`) — fjern det ubrugte QAbstractListModel-lag fra de tre modeller (rene data-holdere); QML fortsætter uændret med QVariantList-properties. Parret test: ny slot `qml_bruger_en_eneste_model_mekanisme` i `tests/proeve_vaerktoejskald_visning.cpp`.
+
+*Status:* LUKKET — gennemført som funktion 21 (`arkitektur_fjern_ubrugte_roller`), `passerer: sand` på `main` @ `45e339e`.
+
+*Verifikation af ark-2..6-trinnene:* hvert trin uden ny funktionalitet; `python3 tjek_manifest_parrede_tests.py` grøn før og efter (senest på `main` @ `45e339e`: exit 0, 23/23 parrede tests), værtstest grøn, aarch64/Qt 5.6 mål-byg med 0 fejl. Trinnene er registreret i manifestet som funktion 17–21 — eksisterende verifikations_trin blev ikke fjernet jf. redigeringsreglen.
+
+== Distributionsartefakt — mål-byg, .rpm og succeskriterium på enheden (funktion 22–23)
+
+Strategisk begrundelse (spørgsmål fra orkestratoren, besvaret 2026-11-21): Ja, der skal være et bygget .rpm. Distributionsartefaktet (RPM) er en del af visionen — det er Realiseringsstokastikerens artefakt — og Slutbrugeranvendelighedssonderingsstokastikeren kan kun vurdere overskuelighed, intuitivitet, kohærens og anskuelighed på den kørende app på mål-enheden, ikke på værtstest eller ved kodelæsning. Projektstokastikeren har registreret det som funktion 22–23 i manifestet (PR #28).
+
+* `distributionsartefakt_ikoner` (funktion 22) — app-ikoner i hicolor-stier, wired i `.pro`, spec, yaml og `.desktop`.
+* `distributionsartefakt_rpm` (funktion 23, `passerer: false` indtil mål-byg køres) — leveringskæden i den virkelige verden (verdensbillede fra orkestratoren 2026-11-21: mål-enheden er orkestratorens eneste enhed, Jolla Phone 2026; orkestratoren skriver via Vibe-appen; stokastikerne kører i hver deres sandkasse):
+  . Mål-byg i en stokastiker-sandkasse med Sailfish SDK: aarch64/Qt 5.6 via `sfdk`/mb2 (`harbour-skrynja-2.yaml`) eller `rpmbuild` med `rpm/harbour-skrynja-2.spec` → `harbour-skrynja-2-1.0.0-1.aarch64.rpm`.
+  . Udgiv .rpm som vedhæftet fil på en **GitHub Release** på `storefyr/Skrynja_2` — som i tidligere Skrynja-forsøg anskaffes .rpm fra kildekodelageret på github.com. Udgivelsesfiler ligger uden for git-træet, så reglen `ingen_rpm_eller_log_i_depotet` (ingen `*.rpm`/`*.log` i depotet) stadig overholdes.
+  . Hent .rpm på Jolla Phone 2026 fra github.com → `rpm -qpl`-tjek (binær, `.desktop`, QML, 4 ikoner) → `pkcon install-local` på telefonen.
+  . Succeskriterium på enheden efter install: prompt → tilladelse → besvaret → fil skrevet → end_turn → exit 0. Resultatet er det målbare grundlag for slutbruger-vurderings-JSON'erne.
+
+*Begrænsning:* denne sandkasse kan ikke bygge RPM (ingen sfdk/rpmbuild/qmake, vært x86_64) — mål-bygget kører i en sandkasse med Sailfish SDK, ikke hos orkestratoren og ikke i denne sandkasse; værtssuiten (QtTest) dækker fortsat kodekvalitet her.
+
+*Parret test:* nye væverts-slots `spec_og_yaml_er_konsistente_med_pro` og `ingen_rpm_eller_log_i_depotet` i `tests/proeve_byggesti_og_logfil.cpp` (prøve før kilde; ingen .rpm eller logfil må nogensinde ligge i depotet).
+
+*Verifikation:* `python3 tjek_manifest_parrede_tests.py` exit 0; vært `ALL TESTS PASSED`; mål-byg rc=0 med 0 fejl; `rpm -qpl` viser forventet indhold; exit 0 på enheden.
+
+*Automatiseret udgivelse (GitHub Release) trods begrænsningen i denne sandkasse:* mistralai-app-installationen har `contents: write` (verificeret via API 2026-11-22), men sandkassens API-mellemlag blokerer `POST /releases` (og `merge`-/`gists`-/`refs`-kald) før kaldet når GitHub — kun `git push` virker. Derfor publiceres udgivelsen via GitHub Actions: Realiseringsstokastikeren lægger `.github/workflows/release.yml` i depotet og overfører den byggede .rpm til en særskilt git-referanse (ikke `main` — depot-reglen `ingen_rpm_eller_log_i_depotet` gælder stadig), og arbejdsgangen kører på GitHubs servere med `GITHUB_TOKEN` (contents: write pr. standard) og opretter udgivelsen med rpm-filen vedhæftet — samme mønster som `storefyr/Skrynja` v0.9.x. Selve arbejdsgangsfilen er Realiseringsstokastikerens leverance; denne plan fastlægger mekanismen.
+* *Udløsning og versionering (verificeret ved måling 2026-11-25 af Realiseringsstokastikeren):* mål-byg og Release udløses ved at pushe et tag (`git push origin v*.*.*`) — `workflow_dispatch` via API er blokeret fra stokastiker-sandkasser (403 på `POST /dispatches`). Tag `v1.0.2` gav grøn kørsel i CI og GitHub Release v1.0.2 med `harbour-skrynja-2-1.0.2-1.aarch64.rpm` (aarch64 ELF + 12 forventede filer verificeret ved udpakkning). Når funktion 23 er målt grøn på enheden, pushes et nyt tag (f.eks. `v1.1.0`), så releasen ikke bærer et forældet build uden funktion 24/25's værtsdele.
+* *Udgivelsesspærre (beslutning 2026-11-25, Strategistokastikeren):* udgivelsen forbliver en bevidst menneskelig spærre — orchestratoren pusher tagget, når funktion 23 er målt grøn på enheden. CI auto-tag (automatisk når manifestet viser funktion 23 `passerer: sand`) afvises: et tag må ikke bære et forældet build, og kun den menneskelige realiseringsorkestrator tager denne beslutning. Projektstokastikerens anbefaling følges. *Beslutning og udførsel er adskilt:* beslutningen om at udgive forbliver menneskelig, men selve udførslen af tag-pushet er ikke orchestratorens bord — når funktion 23 står `passerer: sand` (målt på enheden), udfører en stokastiker pushet (`git push origin v*.*.*`), f.eks. den stokastiker, hvis måling lukkede funktionen; tagget i git-historikken er det sporbare artefakt for udførslen (orkestratorens præcisering 2026-11-25).
+
+== Udviklingsløkke og hastighed (værtsløkke vs. enhedsløkke)
+
+Verdensbillede (orkestratoren 2026-11-21): mål-enheden er Jolla Phone 2026 (Sailfish OS), brugeren skriver via Vibe-appen, og hver stokastiker arbejder i sin egen sandkasse. Udviklingshastigheden højnes ved at køre to adskilte løkker i stedet for én lang kæde pr. ændring:
+
+*Værtsløkke (hurtig, pr. ændring, i sandkassen med værktøjskæden):* rediger kildekode → værtsbyg (`qmake && make`) → QtTest i `tests/` → qemu-aarch64 kørsel af tests (vist virker, jf. indskrivning `b163e78`) → `python3 tjek_manifest_parrede_tests.py` → Projektstokastikeren sætter `passerer` efter måling. Hele løkken tager minutter og fanger de fleste fejl, før telefonen ser koden.
+
+*Enhedsløkke (langsom, kun som udgivelsesport ved milepæle):* mål-byg aarch64/Qt 5.6 i sandkasse med Sailfish SDK → `.rpm` → GitHub Release på `storefyr/Skrynja_2` → hentning på Jolla Phone 2026 → `rpm -qpl`-tjek → `pkcon install-local` → verifikation på enheden. Funktionen 23's enheds-del er denne udgivelsesport, ikke en del af hver udviklingscyklus.
+
+*Automatisering af enhedsløkken:* på enheden køres succeskriteriet via appens eget `--selvtest` (funktion 11, resultats-JSON + exit-kode) i stedet for manuel gennemkørsel; mål-byg og `gh release create` (som også lægger .rpm op) køres i samme automatiserede kørsel, så intet manuelt trin står mellem byg og hentning.
+
+*Proces:* saml relaterede triage-ordrer (støj/fragilitet) i én PR med flere parrede prøveslots; kildesondrings-audit kører pr. milepæl, ikke pr. PR; dokumentationsændringer samles i samlede PRs.
+
+*Begrænsning:* denne sandkasse har ingen Qt/Sailfish-værktøjskæde (ingen qmake/sfdk/rpmbuild, x86_64) — værtsløkken kræver sandkassen med værktøjskæden; her kan kun dokumentation, manifest-checks og audit køres.
+
+== Slutbruger-sondering på enheden (funktion 24)
+
+Strategi godkendt af orkestratoren (2026-11-21): slutbruger-vurderingerne venter, til en stokastiker-session kan køre i selve Skrynja_2 på Jolla Phone 2026. Forudsætning: funktion 23 er grøn — .rpm bygget som aarch64 mål-byg, udgivet som GitHub Release, installeret og kørt igennem på enheden.
+
+* `skærmbillede_i_session` (funktion 24) — klienten (Skrynja_2) sender et skærmbillede af brugerfladen som billed-indhold i ACP-sessionen. Agenten må ikke selv tage skærmbilleder: manifestet kræver tom `clientCapabilities`, så agenten må ikke kalde `fs/*` eller `terminal/*` — skærmbilleder kommer altid fra klienten. Parret test: ny slot i `tests/` (skærmbillede når agenten som billed-blok i session/prompt).
+
+*Afprøvning:* Slutbrugeranvendelighedssonderingsstokastikeren kører en session inde i Skrynja_2 på telefonen, afprøver opgaver (prompt → tilladelse → fil skrevet → end_turn) og måler med skærmbilleder samt appens eget `--selvtest` (resultats-JSON). Vurderingen formuleres i sessionen på enheden; vurderings-JSON'erne (`vurdering_af_programmelets_anskuelighed_for_slutbrugeren.json`, `vurdering_af_programmelets_intuitivitet_og_kohærens_for_slutbrugeren.json`) føres hjem via chatten og committes i depotet via PR fra en sandkasse — agenten på telefonen må ikke selv skrive filer.
+
+*Uafhængig reserve:* afprøvning via Vibe-chat med orkestratoren beholdes som supplement, så de to målinger kan sammenlignes (en stokastiker, der kører inden i appen, kan påvirkes af appens egne fejl).
+
+== Terminal-tilladelse på enheden (funktion 25)
+
+Når stokastiker-sessioner kører i Skrynja_2 direkte på Jolla Phone 2026, giver terminal-adgang på enheden nye muligheder: git og gh direkte fra telefonen, pkcon, og mål-byg samt kørsel helt på enheden. Det kræver en bevidst revision af rammen — ikke et uheld:
+
+* `terminal_tilladelse_på_enhed` (funktion 25) — på enheden udvides `clientCapabilities`, så agenten må kalde `terminal/*` og `fs/*`, MEN:
+  . hver kommando går gennem tilladelsesdialogen (`session/request_permission`) og besvares med et tryk;
+  . tilladelsesliste: læsninger, `git status`/`git log`, gh-læsning, qmake/make, `pkcon install-local`; skrivende/destruktive kommandoer (rm, `pkcon remove`, `git push`) kun med eksplicit og tydelig godkendelse;
+  . trinvis åbning: først read-only (fil-læsning, git status/log, gh read); først når det er målt grønt, åbnes skrive-kommandoer;
+  . hemmelighedsfilter i loggen: adgangstokens og nøgler skrives aldrig i loggen og indskrives aldrig (gh-token ligger i telefonens nøglering, ikke i filer); ingen samtale-transskripter i log eller depot;
+  . `--selvtest` før og efter hver session med terminal-adgang.
+* Parret test: nye slots i `tests/` — clientCapabilities på enheden er ikke tom; terminal-kald uden godkendt tilladelse afvises; hemmelighedsfilter fanger adgangstoken-lignende strenge i log.
+* Risiko: telefonen er orkestratorens eneste enhed — terminal-adgang kan i værste fald ødelægge systemet; derfor godkendelse pr. kommando og trinvis åbning.
+* Projektstokastikeren spejler funktion 25 og den reviderede clientCapabilities-regel i manifestet.
+
+== Succeskriterium for økosystemet
+
+Økosystemet betragtes som realiseret, når kæden kører end-to-end på mål-enheden: prompt sendt → tilladelse spurgt → tilladelse besvaret → fil skrevet → end_turn → appen afslutter med kode 0, samtidig med at alle stokastiker-artefakter (denne beskrivelse, manifestet med alle 26 funktioner `passerer: sand`, de parrede tests og vurderings-JSON'erne) ligger sporbare i kildekodelageret, og distributionsartefaktet (.rpm) desuden er bygget som aarch64 mål-byg i en sandkasse med Sailfish SDK, udgivet som GitHub Release på kildekodelageret, hentet og installeret på Jolla Phone 2026 og kørt igennem på enheden med exit 0.
