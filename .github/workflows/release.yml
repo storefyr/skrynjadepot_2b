@@ -1,0 +1,103 @@
+name: Målbyg og udgivelse af aarch64-RPM
+
+# Distributionsartefakt for harbour-skrynja-2: mål-byg (aarch64, Qt 5.6)
+# i Sailfish SDK kører på GitHubs runners — aldrig på mål-enheden.
+# Ved push af tag v*.*.* (eller manuel kørsel) bygges RPM'en, værtsløkken
+# kører først, og der oprettes en GitHub Release med RPM'en vedhæftet.
+# RPM'en lægges aldrig i git-træet — kun som release-asset.
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SAILFISH_RELEASE: '4.5.0.18'
+
+jobs:
+  vaertstest:
+    name: Værtsløkke — QtTest-suite og spejlkontrol
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Installer Qt5 og Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qtdeclarative5-dev python3
+
+      - name: Byg og kør parrede prøvesuite
+        working-directory: tests
+        run: |
+          qmake tests.pro
+          make
+          ./proeve_skrynja_2
+
+      - name: Kør spejlkontrol mellem plan og manifest
+        run: python3 tjek_plan_manifest_spejl.py
+
+  maalbyg-rpm:
+    name: Målbyg aarch64-RPM i Sailfish SDK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout med fuld historik
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Udled udgivelsesversion fra tag
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            VERSION="0.0.0"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Bygger version: $VERSION"
+
+      - name: Sæt version i RPM-spec
+        run: |
+          sed -i "s/^Version:.*/Version: ${{ steps.version.outputs.version }}/" rpm/harbour-skrynja-2.spec
+          grep "^Version:" rpm/harbour-skrynja-2.spec
+
+      - name: Byg mål-RPM (aarch64) i Sailfish SDK via docker
+        uses: R1tschY/sailfish-build-rpm@v1
+        with:
+          arch: aarch64
+          release: ${{ env.SAILFISH_RELEASE }}
+          fix-version: false
+
+      - name: Vis byggede pakker
+        run: ls -lh RPMS/
+
+      - name: Upload RPM som workflow-artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: mål-rpm
+          path: RPMS/*.rpm
+
+  udgiv-release:
+    name: Opret GitHub Release med vedhæftet RPM
+    needs:
+      - vaertstest
+      - maalbyg-rpm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Hent RPM-artefakt
+        uses: actions/download-artifact@v4
+        with:
+          name: mål-rpm
+
+      - name: Opret GitHub Release med RPM vedhæftet
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: '*.rpm'
