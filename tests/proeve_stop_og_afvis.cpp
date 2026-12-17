@@ -92,7 +92,7 @@ void TestStopOgAfvis::ingen_haengende_proces_efter_stop()
 
 void TestStopOgAfvis::stop_og_afvis_er_obligatorisk_i_raekkefoelge()
 {
-    QJsonObject manifest = testJsonObj(testReadSource("realiseringsmanifest_for_funktioner_og_parrede_tests.json"));
+    QJsonObject manifest = testJsonObj(testReadSource("realiseringsmanifest_for_funktioner_og_parrede_tests.json").toUtf8());
     QJsonArray raekkefoelge = manifest.value("strategisk_rækkefølge").toArray();
     QVERIFY2(raekkefoelge.contains("stop_og_afvis"), "stop_og_afvis mangler i manifestets rækkefølge");
     QVERIFY2(raekkefoelge.last().toString() != "stop_og_afvis", "stop_og_afvis må ikke være sidst — ikke sprunget over");
