@@ -801,7 +801,7 @@
           "set_config_option_payload",
           "agentsti_override_fra_settings",
           "standard_agentsti_er_vibe_acp",
-          "clientCapabilities_fortsat_tom",
+          "clientCapabilities_fs_tilladt_terminal_spaerret",
           "set_config_option_debounced"
         ],
         "fixtures": [
@@ -1425,7 +1425,7 @@
         "testklasse": "TestPromptOgSvar",
         "testslots": [
           "skaerbillede_sendes_som_billedblok_i_session_prompt",
-          "clientCapabilities_stadig_tom_indtil_funktion_25"
+          "clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25"
         ],
         "fixtures": [
           "tests/fixtures/fixture_prompt_svar.ndjson"

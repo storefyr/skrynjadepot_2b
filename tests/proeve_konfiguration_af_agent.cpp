@@ -23,7 +23,7 @@ private slots:
     void set_config_option_payload();
     void agentsti_override_fra_settings();
     void standard_agentsti_er_vibe_acp();
-    void clientCapabilities_fortsat_tom();
+    void clientCapabilities_fs_tilladt_terminal_spaerret();
     void set_config_option_debounced();
     void en_config_ejer_med_signaler();
 private:
@@ -90,13 +90,13 @@ void TestKonfigurationAfAgent::standard_agentsti_er_vibe_acp()
     QCOMPARE(testStandardAgentsti(), QString("/home/defaultuser/.local/bin/vibe-acp"));
 }
 
-void TestKonfigurationAfAgent::clientCapabilities_fortsat_tom()
+void TestKonfigurationAfAgent::clientCapabilities_fs_tilladt_terminal_spaerret()
 {
     TestClient client;
     injectTestModels(&client, this);
-    QJsonValue cap = testInitializeParams(client).value("clientCapabilities");
-    QVERIFY(cap.isObject());
-    QVERIFY(cap.toObject().isEmpty());
+    QJsonObject cap = testInitializeParams(client).value("clientCapabilities").toObject();
+    QCOMPARE(cap.value("fs").toObject().value("available").toBool(), true);
+    QVERIFY(!cap.contains("terminal"));
 }
 
 void TestKonfigurationAfAgent::set_config_option_debounced()

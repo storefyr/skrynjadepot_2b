@@ -53,7 +53,8 @@ void TestArkitekturOpdelingSession::acp_session_haandterer_initialize_new_load_p
     QCOMPARE(testJsonObj(initReq).value("method").toString(), QString("initialize"));
     QJsonObject initParams = testJsonObj(initReq).value("params").toObject();
     QCOMPARE(initParams.value("protocolVersion").toInt(), 1);
-    QVERIFY(initParams.value("clientCapabilities").toObject().isEmpty());
+    QCOMPARE(initParams.value("clientCapabilities").toObject().value("fs").toObject().value("available").toBool(), true);
+    QVERIFY(!initParams.value("clientCapabilities").toObject().contains("terminal"));
 
     session.sendSessionNew("/tmp/arbejde");
     QCOMPARE(outSpy.count(), 2);

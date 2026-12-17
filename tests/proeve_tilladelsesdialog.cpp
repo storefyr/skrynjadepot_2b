@@ -170,7 +170,9 @@ void TestTilladelsesdialog::clientCapabilities_paa_enhed_ikke_tom()
     {
         TestClient client;
         injectTestModels(&client, this);
-        QVERIFY(testInitializeParams(client).value("clientCapabilities").toObject().isEmpty());
+        QJsonObject cap0 = testInitializeParams(client).value("clientCapabilities").toObject();
+        QCOMPARE(cap0.value("fs").toObject().value("available").toBool(), true);
+        QVERIFY(!cap0.contains("terminal"));
     }
     s.setValue("terminal/aktiv", true);
     s.sync();
@@ -179,7 +181,8 @@ void TestTilladelsesdialog::clientCapabilities_paa_enhed_ikke_tom()
         injectTestModels(&client, this);
         QJsonObject cap = testInitializeParams(client).value("clientCapabilities").toObject();
         QVERIFY2(!cap.isEmpty(), "clientCapabilities skal være ikke-tom når terminal/aktiv er sat (på enheden)");
-        QVERIFY2(cap.contains("terminal") || cap.contains("fs"), "clientCapabilities skal indeholde terminal/fs på enheden");
+        QVERIFY2(cap.contains("terminal"), "clientCapabilities skal indeholde terminal når terminal/aktiv er sat");
+        QVERIFY2(cap.value("fs").toObject().value("available").toBool(), "fs skal være tilgængelig");
     }
     s.remove("terminal/aktiv");
     s.sync();

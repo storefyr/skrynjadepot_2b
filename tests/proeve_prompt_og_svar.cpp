@@ -21,7 +21,7 @@ private slots:
     void end_turn_afslutter_runde();
     void messageSent_kun_ved_faktisk_skrevet();
     void skraerbillede_sendes_som_billedblok_i_session_prompt();
-    void clientCapabilities_stadig_tom_indtil_funktion_25();
+    void clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25();
 private:
 };
 
@@ -181,16 +181,16 @@ void TestPromptOgSvar::skraerbillede_sendes_som_billedblok_i_session_prompt()
     QVERIFY(client.conversationModel()->lastText().size() > 0);
 }
 
-void TestPromptOgSvar::clientCapabilities_stadig_tom_indtil_funktion_25()
+void TestPromptOgSvar::clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25()
 {
     QSettings s;
     s.remove("terminal/aktiv");
     s.sync();
     TestClient client;
     injectTestModels(&client, this);
-    QJsonValue cap = testInitializeParams(client).value("clientCapabilities");
-    QVERIFY(cap.isObject());
-    QVERIFY2(cap.toObject().isEmpty(), "clientCapabilities skal være tom i værtsløkken indtil funktion 25");
+    QJsonObject cap = testInitializeParams(client).value("clientCapabilities").toObject();
+    QCOMPARE(cap.value("fs").toObject().value("available").toBool(), true);
+    QVERIFY2(!cap.contains("terminal"), "terminal skal være spærret indtil funktion 25");
 }
 
 #include "proeve_prompt_og_svar.moc"
