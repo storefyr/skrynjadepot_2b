@@ -74,7 +74,7 @@ void SelfTest::onSessionCreated(const QString& sessionId)
 {
     Q_UNUSED(sessionId);
     m_client->setConfigOption("mode", QString("ask"));
-    m_client->setConfigOption("thinking", QString("low"));
+    m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
     m_client->sendSessionPrompt(m_prompt);
 }
 
