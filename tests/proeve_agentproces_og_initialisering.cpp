@@ -16,7 +16,7 @@ private slots:
     void initTestCase();
     void standard_agentsti_er_vibe_acp();
     void initialize_payload_protocolversion_1();
-    void initialize_payload_tom_clientCapabilities();
+    void initialize_payload_fs_tilladt_terminal_spaerret();
     void initialize_svar_parses_og_giver_config_options();
     void startfejl_giver_lastError_uden_haeng();
 };
@@ -44,13 +44,13 @@ void TestAgentprocesOgInitialisering::initialize_payload_protocolversion_1()
     QCOMPARE(obj.value("params").toObject().value("protocolVersion").toInt(), 1);
 }
 
-void TestAgentprocesOgInitialisering::initialize_payload_tom_clientCapabilities()
+void TestAgentprocesOgInitialisering::initialize_payload_fs_tilladt_terminal_spaerret()
 {
     TestClient client;
     injectTestModels(&client, this);
-    QJsonValue cap = testInitializeParams(client).value("clientCapabilities");
-    QVERIFY(cap.isObject());
-    QVERIFY(cap.toObject().isEmpty());
+    QJsonObject cap = testInitializeParams(client).value("clientCapabilities").toObject();
+    QCOMPARE(cap.value("fs").toObject().value("available").toBool(), true);
+    QVERIFY(!cap.contains("terminal"));
 }
 
 void TestAgentprocesOgInitialisering::initialize_svar_parses_og_giver_config_options()

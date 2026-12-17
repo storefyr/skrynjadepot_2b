@@ -507,7 +507,7 @@
         "testslots": [
           "standard_agentsti_er_vibe_acp",
           "initialize_payload_protocolversion_1",
-          "initialize_payload_tom_clientCapabilities",
+          "initialize_payload_fs_tilladt_terminal_spaerret",
           "initialize_svar_parses_og_giver_config_options",
           "startfejl_giver_lastError_uden_haeng"
         ],

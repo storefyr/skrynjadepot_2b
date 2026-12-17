@@ -39,13 +39,11 @@ void AcpSession::initialize()
     QJsonObject params;
     params.insert("protocolVersion", 1);
     QJsonObject capabilities;
+    QJsonObject fs;
+    fs.insert("available", true);
+    capabilities.insert("fs", fs);
     if (Konfiguration::instance()->terminalAktivPaaEnhed()) {
-        QJsonObject terminal;
-        terminal.insert("available", true);
-        capabilities.insert("terminal", terminal);
-        QJsonObject fs;
-        fs.insert("available", true);
-        capabilities.insert("fs", fs);
+        capabilities.insert("terminal", true);
     }
     params.insert("clientCapabilities", capabilities);
     QJsonObject clientInfo;
