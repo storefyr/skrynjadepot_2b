@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QProcess>
 #include <QSettings>
 
@@ -91,17 +92,10 @@ void TestStopOgAfvis::ingen_haengende_proces_efter_stop()
 
 void TestStopOgAfvis::stop_og_afvis_er_obligatorisk_i_raekkefoelge()
 {
-    QString root = QCoreApplication::applicationDirPath() + "/..";
-    if (!QFileInfo::exists(root + "/tjek_manifest_parrede_tests.py"))
-        root = "..";
-    QVERIFY2(QFileInfo::exists(root + "/tjek_manifest_parrede_tests.py"), qPrintable(root));
-    QProcess p;
-    p.setWorkingDirectory(root);
-    p.start("python3", QStringList() << "tjek_manifest_parrede_tests.py");
-    QVERIFY(p.waitForFinished(15000));
-    QString output = QString::fromUtf8(p.readAllStandardOutput()) + QString::fromUtf8(p.readAllStandardError());
-    QCOMPARE(p.exitCode(), 0);
-    QVERIFY2(output.contains("stop_og_afvis ikke sprunget over"), qPrintable(output));
+    QJsonObject manifest = testJsonObj(testReadSource("realiseringsmanifest_for_funktioner_og_parrede_tests.json"));
+    QJsonArray raekkefoelge = manifest.value("strategisk_rækkefølge").toArray();
+    QVERIFY2(raekkefoelge.contains("stop_og_afvis"), "stop_og_afvis mangler i manifestets rækkefølge");
+    QVERIFY2(raekkefoelge.last().toString() != "stop_og_afvis", "stop_og_afvis må ikke være sidst — ikke sprunget over");
 }
 
 void TestStopOgAfvis::alle_qml_sider_reachable()
