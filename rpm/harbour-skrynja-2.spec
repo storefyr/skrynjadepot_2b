@@ -3,7 +3,7 @@ Summary: Kontrolcenter for realiseringsøkosystemet
 Version: 1.0.0
 Release: 1
 License: GPL-3.0
-URL: https://github.com/storefyr/Skrynja_2
+URL: https://github.com/storefyr/skrynjadepot_2b
 Source0: %{name}-%{version}.tar.gz
 BuildRequires: pkgconfig(Qt5Core)
 BuildRequires: pkgconfig(Qt5Gui)
