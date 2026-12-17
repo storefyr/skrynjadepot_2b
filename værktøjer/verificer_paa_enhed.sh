@@ -31,15 +31,19 @@ echo "$INDHOLD" | grep -q "^/usr/bin/harbour-skrynja-2$" || { echo "FEJL: binær
 echo "$INDHOLD" | grep -q "icons/hicolor" || { echo "FEJL: ikoner mangler i RPM"; exit 1; }
 echo "RPM-indhold OK"
 
-devel-su pkcon install-local "$RPM"
-PKCON_RC=$?
-if [ "$PKCON_RC" -ne 0 ]; then
-    echo "pkcon fejlede (exit $PKCON_RC) — prøver igen"
+if rpm -q "harbour-skrynja-2-${VERSION}-1.aarch64" >/dev/null 2>&1; then
+    echo "Version $VERSION allerede installeret — springer pkcon over"
+else
     devel-su pkcon install-local "$RPM"
     PKCON_RC=$?
+    if [ "$PKCON_RC" -ne 0 ]; then
+        echo "pkcon fejlede (exit $PKCON_RC) — prøver igen"
+        devel-su pkcon install-local "$RPM"
+        PKCON_RC=$?
+    fi
+    echo "pkcon exit=$PKCON_RC"
+    rpm -q "harbour-skrynja-2-${VERSION}-1.aarch64" >/dev/null 2>&1 || { echo "FEJL: version $VERSION ikke installeret efter pkcon"; exit 1; }
 fi
-echo "pkcon exit=$PKCON_RC"
-rpm -q "harbour-skrynja-2-${VERSION}-1.aarch64" >/dev/null 2>&1 || { echo "FEJL: version $VERSION ikke installeret efter pkcon"; exit 1; }
 
 if [ ! -x "$APP_BIN" ]; then APP_BIN="$(command -v harbour-skrynja-2)"; fi
 [ -n "$APP_BIN" ] || { echo "FEJL: binær ikke fundet"; exit 1; }
