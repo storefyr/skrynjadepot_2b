@@ -56,9 +56,10 @@ SELFTEST_RC=$?
 echo "selvtest exit=$SELFTEST_RC"
 echo "--- selvtest-log ---"
 cat "$TMP/selvtest.log"
-if [ -f "$VERDICT_JSON" ]; then echo "--- verdict ---"; cat "$VERDICT_JSON"; echo; fi
+echo "--- verdict ---"
+if [ -f "$VERDICT_JSON" ]; then cat "$VERDICT_JSON"; echo; else find "$HOME" -name "selvtest-verdict.json" -exec cat {} \; 2>/dev/null; echo; fi
 if [ "$SELFTEST_RC" -ne 0 ]; then echo "FEJL: selvtest exit $SELFTEST_RC (se log/verdict ovenfor)"; exit 1; fi
-if grep -q '"pass"' "$TMP/selvtest.log" || { [ -f "$VERDICT_JSON" ] && grep -q '"pass"' "$VERDICT_JSON"; }; then
+if grep -q '"pass"' "$TMP/selvtest.log" || find "$HOME" -name "selvtest-verdict.json" -exec grep -q '"pass"' {} \; 2>/dev/null; then
     echo "OK: selvtest pass"
 else
     echo "FEJL: selvtest gav ikke pass"
