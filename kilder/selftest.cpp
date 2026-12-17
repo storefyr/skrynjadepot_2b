@@ -87,12 +87,20 @@ void SelfTest::onPermissionRequested()
 {
     QVariantMap pending = m_client->pendingPermission();
     QVariantList options = pending.value("options").toList();
-    if (!options.isEmpty()) {
-        QString optionId = options.at(0).toMap().value("optionId").toString();
-        if (m_client->answerPermission(optionId)
-            || m_client->answerPermissionSelvtest(optionId))
-            m_permissionAnswered = true;
+    QString optionId;
+    for (int i = 0; i < options.size(); ++i) {
+        QString id = options.at(i).toMap().value("optionId").toString();
+        if (id.contains("allow")) {
+            optionId = id;
+            break;
+        }
     }
+    if (optionId.isEmpty() && !options.isEmpty())
+        optionId = options.at(0).toMap().value("optionId").toString();
+    if (!optionId.isEmpty()
+        && (m_client->answerPermission(optionId)
+            || m_client->answerPermissionSelvtest(optionId)))
+        m_permissionAnswered = true;
 }
 
 void SelfTest::onDiffsChanged()
