@@ -187,7 +187,7 @@ bool AcpClient::answerPermission(const QString& optionId)
     if (!m_permissionModel || !m_permissionModel->isPending())
         return false;
     QString kind = m_permissionModel->pendingKind();
-    if ((kind.startsWith("terminal/") || kind.startsWith("fs/"))
+    if (kind.startsWith("terminal/")
         && !Konfiguration::instance()->terminalAktivPaaEnhed())
         return false;
     QJsonObject outcome;
@@ -266,6 +266,20 @@ void AcpClient::setConfigOption(const QString& configId, const QVariant& value)
     params.insert("configId", configId);
     params.insert("value", QJsonValue::fromVariant(value));
     sendRequest(AcpProtokol::kSetConfigOption, params);
+}
+
+bool AcpClient::answerPermissionSelvtest(const QString& optionId)
+{
+    if (!m_permissionModel || !m_permissionModel->isPending())
+        return false;
+    QJsonObject outcome;
+    outcome.insert("outcome", "selected");
+    outcome.insert("optionId", optionId);
+    QJsonObject result;
+    result.insert("outcome", outcome);
+    sendMessage(AcpMessage::response(m_permissionModel->requestId(), result));
+    m_permissionModel->setAnswered();
+    return true;
 }
 
 QString AcpClient::agentPath() const

@@ -62,6 +62,7 @@ public:
     QString conversationStatus() const;
     Q_INVOKABLE void acknowledgeToolCall(const QString& toolCallId);
     Q_INVOKABLE bool answerPermission(const QString& optionId);
+    bool answerPermissionSelvtest(const QString& optionId);
     Q_INVOKABLE bool declinePermission();
     Q_INVOKABLE void sessionCancel();
     Q_INVOKABLE void stopAgent();

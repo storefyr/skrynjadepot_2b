@@ -89,7 +89,8 @@ void SelfTest::onPermissionRequested()
     QVariantList options = pending.value("options").toList();
     if (!options.isEmpty()) {
         QString optionId = options.at(0).toMap().value("optionId").toString();
-        if (m_client->answerPermission(optionId))
+        if (m_client->answerPermission(optionId)
+            || m_client->answerPermissionSelvtest(optionId))
             m_permissionAnswered = true;
     }
 }
