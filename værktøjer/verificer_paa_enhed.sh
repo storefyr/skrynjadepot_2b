@@ -37,13 +37,17 @@ rpm -q harbour-skrynja-2 >/dev/null 2>&1 || { echo "FEJL: pakken er ikke install
 
 if [ ! -x "$APP_BIN" ]; then APP_BIN="$(command -v harbour-skrynja-2)"; fi
 [ -n "$APP_BIN" ] || { echo "FEJL: binær ikke fundet"; exit 1; }
-VERDICT_JSON="$HOME/.local/share/harbour/harbour-skrynja-2/selftest-verdict.json"
+VERDICT_DIR="$HOME/.local/share/harbour/harbour-skrynja-2"
+mkdir -p "$VERDICT_DIR"
+VERDICT_JSON="$VERDICT_DIR/selftest-verdict.json"
 rm -f "$VERDICT_JSON"
-"$APP_BIN" --selvtest >/dev/null 2>&1
+"$APP_BIN" --selvtest >"$TMP/selvtest.log" 2>&1
 SELFTEST_RC=$?
 echo "selvtest exit=$SELFTEST_RC"
-if [ -f "$VERDICT_JSON" ]; then cat "$VERDICT_JSON"; echo; fi
-if [ "$SELFTEST_RC" -ne 0 ]; then echo "FEJL: selvtest exit $SELFTEST_RC (se verdict ovenfor)"; exit 1; fi
+echo "--- selvtest-log ---"
+cat "$TMP/selvtest.log"
+if [ -f "$VERDICT_JSON" ]; then echo "--- verdict ---"; cat "$VERDICT_JSON"; echo; fi
+if [ "$SELFTEST_RC" -ne 0 ]; then echo "FEJL: selvtest exit $SELFTEST_RC (se log/verdict ovenfor)"; exit 1; fi
 grep -q '"pass"' "$VERDICT_JSON" 2>/dev/null || { echo "FEJL: verdict gav ikke pass"; exit 1; }
 
 if git rev-parse --git-dir >/dev/null 2>&1; then
