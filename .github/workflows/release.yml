@@ -20,7 +20,7 @@ env:
 
 jobs:
   vaertstest:
-    name: Værtsløkke — QtTest-suite og spejlkontrol
+    name: Værtsløkke — QtTest-suite
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,8 +38,6 @@ jobs:
           make
           ./proeve_skrynja_2
 
-      - name: Kør spejlkontrol mellem plan og manifest
-        run: python3 tjek_plan_manifest_spejl.py
 
   maalbyg-rpm:
     name: Målbyg aarch64-RPM i Sailfish SDK

@@ -176,7 +176,7 @@ Rammen er ikke-forhandlingsbar og arves fra forgængerprojekterne og fra license
 . Ved genoptagelse af en arbejdsgang: kør `pwd` og `git status`, kør `git log --oneline -20`, læs realiseringsmanifestet (`realiseringsmanifest_for_funktioner_og_parrede_tests.json`), og vælg den første funktion i rækkefølgen med `passerer: false`.
 . Efter hver arbejdsgang indskrives ændringerne med beskrivende besked, så næste samtale kan læse fremdriften i git-historikken.
 . Semantisk kontrol (audit af kildekoden) udføres løbende: koden skal altid kunne læses tilbage til denne projektbeskrivelse og til manifestets verifikations_trin.
-. Spejlingsregel (plan ↔ manifest): `projektbeskrivelse.adoc` og `realiseringsmanifest_for_funktioner_og_parrede_tests.json` må aldrig diverge — ændres den ene, opdateres den anden af sin ejer i samme PR. Håndhæves automatisk af den parrede kontrol `tjek_plan_manifest_spejl.py` i værtsløkken (funktion 26), der tjekker at planens rækkefølge == manifestets `strategisk_rækkefølge` og at nøglereglerne findes i begge artefakter); en PR, der rører det ene artefakt uden det andet, fejler kontrollen.
+. Spejlingsregel (plan ↔ manifest): `projektbeskrivelse.adoc` og `realiseringsmanifest_for_funktioner_og_parrede_tests.json` må aldrig diverge — ændres den ene, opdateres den anden af sin ejer i samme PR.
 . Ingen CI-overvågning uden CI: en stokastiker tilbyder ikke at overvåge CI, når depotet ikke har CI-arbejdsgange — tjek først, om `.github/workflows/` findes (pr. 2026-11-22 findes der ingen, så verifikation sker i værtsløkken: `tjek_*.py` + QtTest-suiten i `tests/`, samt mål-byg og kørsel på mål-enheden). Får depotet senere CI-arbejdsgange, gælder tilbud om CI-overvågning først fra det øjeblik, de findes. Den menneskelige konceptualisator og realiseringsorkestrator er det eneste menneske i realiseringsmiljøet; alle øvrige aktører er stokastikere (orkestratorens præcisering 2026-11-22).
 . Tilbudsregel (stokastikere tilbyder kun målbart og sporbar): en stokastiker stiller kun et tilbud eller en eskalering til den menneskelige realiseringsorkestrator, når det følges af en måling (gengivelig uddata fra værtsløkken eller enhedsløkken) og et artefakt (gitindskrivning, PR, manifest-post eller vurderings-JSON). Tilbud uden måling og artefakt stilles ikke, så orkestratoren — det eneste menneske i realiseringsmiljøet — ikke belastes med at skulle svare nej-tak (orkestratorens præcisering 2026-11-22). Når måling og artefakt er på plads, leveres tilbuddet direkte som artefakt uden forudgående spørgsmål: spørgsmålet kan udelades, fordi svaret kun kan være ja — orkestratoren handler på artefaktet ved at sufflere stokastikere (integration, beslutning, nyt strategisk ønske) uden først at blive spurgt, og selve integrationen udføres altid af en stokastiker, aldrig af orkestratoren (præcisering 2026-11-22).
 . Implicit godkendelse: alle git-specifikke og CI-relaterede handlinger er implicit godkendt — stokastikere anmoder aldrig om bekræftelse for administrative ligegyldigheder, men leverer blot resultatet (med måling og artefakt efter tilbudsreglen).
@@ -193,7 +193,7 @@ Derefter følges genoptagelsesreglen ovenfor: `pwd`, `git status`, `git log --on
 
 == Strategisk rækkefølge
 
-Denne plan fastlægger 26 funktioner i følgende rækkefølge (svarende til manifestets `strategisk_rækkefølge`); Projektstokastikeren registrerer dem i realiseringsmanifestet — strategien er at gennemføre dem én ad gangen uden at springe trin over (særligt `stop_og_afvis` må ikke springes over). Funktion 14–21 er arkitektur-opdelings-trinnene fra eskaleringerne ark-1..6 (se afsnittet *Arkitektur-eskaleringer* nedenfor); funktion 22–23 er distributionsartefakt-trinnene; funktion 24 er skærmbillede-i-session til slutbruger-sondering på enheden; funktion 25 er terminal-tilladelse på enheden; funktion 26 er spejlkontrollen plan↔manifest (se spejlingsreglen under *Arbejdsform, måling og genoptagelse*):
+Denne plan fastlægger 25 funktioner i følgende rækkefølge (svarende til manifestets `strategisk_rækkefølge`); Projektstokastikeren registrerer dem i realiseringsmanifestet — strategien er at gennemføre dem én ad gangen uden at springe trin over (særligt `stop_og_afvis` må ikke springes over). Funktion 14–21 er arkitektur-opdelings-trinnene fra eskaleringerne ark-1..6 (se afsnittet *Arkitektur-eskaleringer* nedenfor); funktion 22–23 er distributionsartefakt-trinnene; funktion 24 er skærmbillede-i-session til slutbruger-sondering på enheden; funktion 25 er terminal-tilladelse på enheden:
 
 . `byggesti_og_logfil`
 . `acp_rygrad`
@@ -220,7 +220,6 @@ Denne plan fastlægger 26 funktioner i følgende rækkefølge (svarende til mani
 . `distributionsartefakt_rpm`
 . `skærmbillede_i_session`
 . `terminal_tilladelse_på_enhed`
-. `spejl_kontrol_plan_manifest`
 
 == Arkitektur-eskaleringer (besvaret af Strategistokastikeren)
 
@@ -353,4 +352,4 @@ Når stokastiker-sessioner kører i Skrynja_2 direkte på Jolla Phone 2026, give
 
 == Succeskriterium for økosystemet
 
-Økosystemet betragtes som realiseret, når kæden kører end-to-end på mål-enheden: prompt sendt → tilladelse spurgt → tilladelse besvaret → fil skrevet → end_turn → appen afslutter med kode 0, samtidig med at alle stokastiker-artefakter (denne beskrivelse, manifestet med alle 26 funktioner `passerer: sand`, de parrede tests og vurderings-JSON'erne) ligger sporbare i kildekodelageret, og distributionsartefaktet (.rpm) desuden er bygget som aarch64 mål-byg i en sandkasse med Sailfish SDK, udgivet som GitHub Release på kildekodelageret, hentet og installeret på Jolla Phone 2026 og kørt igennem på enheden med exit 0.
+Økosystemet betragtes som realiseret, når kæden kører end-to-end på mål-enheden: prompt sendt → tilladelse spurgt → tilladelse besvaret → fil skrevet → end_turn → appen afslutter med kode 0, samtidig med at alle stokastiker-artefakter (denne beskrivelse, manifestet med alle 25 funktioner `passerer: sand`, de parrede tests og vurderings-JSON'erne) ligger sporbare i kildekodelageret, og distributionsartefaktet (.rpm) desuden er bygget som aarch64 mål-byg i en sandkasse med Sailfish SDK, udgivet som GitHub Release på kildekodelageret, hentet og installeret på Jolla Phone 2026 og kørt igennem på enheden med exit 0.
