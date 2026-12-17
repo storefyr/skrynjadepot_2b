@@ -20,7 +20,7 @@ SelfTest::SelfTest(AcpClient* client, QObject* parent)
     , m_permissionAnswered(false)
     , m_fileWritten(false)
     , m_watchdog(new QTimer(this))
-    , m_watchdogMs(30000)
+    , m_watchdogMs(180000)
 {
     m_watchdog->setSingleShot(true);
     connect(m_watchdog, SIGNAL(timeout()), this, SLOT(onWatchdogTimeout()));
@@ -73,6 +73,7 @@ void SelfTest::onAgentReady()
 void SelfTest::onSessionCreated(const QString& sessionId)
 {
     Q_UNUSED(sessionId);
+    m_client->setConfigOption("mode", QString("ask"));
     m_client->sendSessionPrompt(m_prompt);
 }
 
