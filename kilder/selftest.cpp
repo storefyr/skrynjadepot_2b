@@ -20,7 +20,7 @@ SelfTest::SelfTest(AcpClient* client, QObject* parent)
     , m_permissionAnswered(false)
     , m_fileWritten(false)
     , m_watchdog(new QTimer(this))
-    , m_watchdogMs(300000)
+    , m_watchdogMs(110000)
 {
     m_watchdog->setSingleShot(true);
     connect(m_watchdog, SIGNAL(timeout()), this, SLOT(onWatchdogTimeout()));
