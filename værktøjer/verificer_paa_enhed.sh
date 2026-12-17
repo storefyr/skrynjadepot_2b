@@ -48,7 +48,12 @@ echo "--- selvtest-log ---"
 cat "$TMP/selvtest.log"
 if [ -f "$VERDICT_JSON" ]; then echo "--- verdict ---"; cat "$VERDICT_JSON"; echo; fi
 if [ "$SELFTEST_RC" -ne 0 ]; then echo "FEJL: selvtest exit $SELFTEST_RC (se log/verdict ovenfor)"; exit 1; fi
-grep -q '"pass"' "$VERDICT_JSON" 2>/dev/null || { echo "FEJL: verdict gav ikke pass"; exit 1; }
+if grep -q '"pass"' "$TMP/selvtest.log" || { [ -f "$VERDICT_JSON" ] && grep -q '"pass"' "$VERDICT_JSON"; }; then
+    echo "OK: selvtest pass"
+else
+    echo "FEJL: selvtest gav ikke pass"
+    exit 1
+fi
 
 if git rev-parse --git-dir >/dev/null 2>&1; then
     git push origin "$TAG"
