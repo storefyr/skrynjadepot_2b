@@ -87,6 +87,7 @@ signals:
     void agentError(const QString& error);
     void initializeResponse(const QJsonObject& result);
     void sessionCreated(const QString& sessionId);
+    void configOptionResponded(QJsonObject result);
     void roundFinished();
     void historyChanged();
     void toolCallsChanged();

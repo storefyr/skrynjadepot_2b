@@ -51,6 +51,8 @@ void TestSelvtestMedVerdict::runChainToSession(TestClient& client)
     QJsonObject sessionResult;
     sessionResult.insert("sessionId", "s");
     client.feedBytesForTest(testResponseJson(newId, sessionResult) + "\n");
+    qint64 cfgId = testIdOf(client.lastSentForTest());
+    client.feedBytesForTest(testResponseJson(cfgId, QJsonObject()) + "\n");
 }
 
 void TestSelvtestMedVerdict::verdict_pass_ved_end_turn_og_exit_0()

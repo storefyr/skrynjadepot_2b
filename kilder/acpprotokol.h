@@ -43,6 +43,7 @@ signals:
     void sessionLoadFailed();
     void sessionEstablished(const QString& sessionId, bool restored);
     void promptResponded(const QString& stopReason);
+    void configOptionResponded(QJsonObject result);
     void permissionRequestReceived(qint64 requestId, const QJsonObject& params);
     void agentMessageChunk(const QString& text);
     void toolCallAdded(const QString& toolCallId, const QString& title, const QString& status);

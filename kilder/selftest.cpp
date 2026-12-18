@@ -33,6 +33,7 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     m_verdictPath = verdictPath;
     connect(m_client, SIGNAL(agentReady()), this, SLOT(onAgentReady()));
     connect(m_client, SIGNAL(sessionCreated(QString)), this, SLOT(onSessionCreated(QString)));
+    connect(m_client, SIGNAL(configOptionResponded(QJsonObject)), this, SLOT(onConfigOptionResponded(QJsonObject)));
     connect(m_client, SIGNAL(permissionRequested()), this, SLOT(onPermissionRequested()));
     connect(m_client, SIGNAL(roundFinished()), this, SLOT(onRoundFinished()));
     connect(m_client, SIGNAL(agentError(QString)), this, SLOT(onAgentError(QString)));
@@ -78,6 +79,12 @@ void SelfTest::onSessionCreated(const QString& sessionId)
     Q_UNUSED(sessionId);
     LogFile::instance()->writeLine("selvtest: session oprettet");
     m_client->setConfigOption("mode", QString("ask"));
+}
+
+void SelfTest::onConfigOptionResponded(QJsonObject)
+{
+    if (m_promptSent)
+        return;
     m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
     m_client->sendSessionPrompt(m_prompt);
 }

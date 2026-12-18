@@ -79,6 +79,8 @@ void AcpProtokol::handleMessage(const AcpMessage& message)
             emit sessionEstablished(result.value("sessionId").toString(), method == kSessionLoad);
         } else if (method == kSessionPrompt) {
             emit promptResponded(result.value("stopReason").toString());
+        } else if (method == kSetConfigOption) {
+            emit configOptionResponded(result);
         }
     } else if (message.type() == AcpMessage::Notification) {
         handleNotification(message);

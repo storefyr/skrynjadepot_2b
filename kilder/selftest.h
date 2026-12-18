@@ -25,6 +25,7 @@ signals:
 private slots:
     void onAgentReady();
     void onSessionCreated(const QString& sessionId);
+    void onConfigOptionResponded(QJsonObject result);
     void onPermissionRequested();
     void onRoundFinished();
     void onAgentError(const QString& error);
