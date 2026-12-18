@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
         QObject::connect(&selfTest, &SelfTest::finished, &app, [](int kode) {
             QCoreApplication::exit(kode);
         });
-        selfTest.start("selvtest: skriv en fil og afslut runden", verdictPath);
+        selfTest.start("selvtest: skriv filen selvtest.txt i hjemmemappen og afslut runden", verdictPath);
         return app.exec();
     }
 

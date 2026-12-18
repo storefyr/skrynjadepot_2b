@@ -118,6 +118,8 @@ void SelfTest::onDiffsChanged()
 void SelfTest::onRoundFinished()
 {
     LogFile::instance()->writeLine("selvtest: runde færdig");
+    if (QFileInfo::exists(QDir::homePath() + "/selvtest.txt"))
+        m_fileWritten = true;
     if (m_promptSent && m_permissionAnswered && m_fileWritten)
         finish(true, "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget");
     else
