@@ -10,6 +10,7 @@
 #include <QVariantMap>
 
 #include "acpclient.h"
+#include "logfile.h"
 #include "diffmodel.h"
 
 SelfTest::SelfTest(AcpClient* client, QObject* parent)
@@ -67,12 +68,14 @@ QString SelfTest::verdictPath() const
 
 void SelfTest::onAgentReady()
 {
+    LogFile::instance()->writeLine("selvtest: agent klar");
     m_client->startSession();
 }
 
 void SelfTest::onSessionCreated(const QString& sessionId)
 {
     Q_UNUSED(sessionId);
+    LogFile::instance()->writeLine("selvtest: session oprettet");
     m_client->setConfigOption("mode", QString("ask"));
     m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
     m_client->sendSessionPrompt(m_prompt);
@@ -86,6 +89,7 @@ void SelfTest::onMessageSent(const QByteArray& line)
 
 void SelfTest::onPermissionRequested()
 {
+    LogFile::instance()->writeLine("selvtest: tilladelse anmodet");
     QVariantMap pending = m_client->pendingPermission();
     QVariantList options = pending.value("options").toList();
     QString optionId;
@@ -112,6 +116,7 @@ void SelfTest::onDiffsChanged()
 
 void SelfTest::onRoundFinished()
 {
+    LogFile::instance()->writeLine("selvtest: runde færdig");
     if (m_promptSent && m_permissionAnswered && m_fileWritten)
         finish(true, "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget");
     else
@@ -121,6 +126,7 @@ void SelfTest::onRoundFinished()
 
 void SelfTest::onAgentError(const QString& error)
 {
+    LogFile::instance()->writeLine("selvtest: agentfejl: " + error);
     finish(false, "startfejl/agentfejl: " + error);
 }
 
