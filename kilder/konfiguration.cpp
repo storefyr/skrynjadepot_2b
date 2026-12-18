@@ -38,6 +38,11 @@ QString Konfiguration::sessionId() const
     return settings.value("session/id").toString();
 }
 
+void Konfiguration::clearSessionId()
+{
+    setSessionId(QString());
+}
+
 void Konfiguration::setSessionId(const QString& id)
 {
     if (sessionId() == id)

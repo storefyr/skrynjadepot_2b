@@ -53,6 +53,11 @@ void AcpSession::initialize()
     sendRequest(AcpProtokol::kInitialize, params);
 }
 
+void AcpSession::clearStoredSession()
+{
+    m_store->clear();
+}
+
 void AcpSession::startSession()
 {
     if (m_store->hasSessionId())

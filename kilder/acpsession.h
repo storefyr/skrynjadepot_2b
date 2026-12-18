@@ -23,6 +23,7 @@ public:
 
     void initialize();
     void startSession();
+    void clearStoredSession();
     void sendSessionNew(const QString& cwd);
     void sendSessionLoad(const QString& sessionId);
     void sendSessionPrompt(const QString& prompt);

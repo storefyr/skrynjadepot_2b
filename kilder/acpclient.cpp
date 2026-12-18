@@ -268,6 +268,12 @@ void AcpClient::setConfigOption(const QString& configId, const QVariant& value)
     sendRequest(AcpProtokol::kSetConfigOption, params);
 }
 
+void AcpClient::clearStoredSessionForSelvtest()
+{
+    if (m_session)
+        m_session->clearStoredSession();
+}
+
 bool AcpClient::answerPermissionSelvtest(const QString& optionId)
 {
     if (!m_permissionModel || !m_permissionModel->isPending())

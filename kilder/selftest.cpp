@@ -40,6 +40,7 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     connect(m_client, SIGNAL(messageSent(QByteArray)), this, SLOT(onMessageSent(QByteArray)));
     connect(m_client, SIGNAL(diffsChanged()), this, SLOT(onDiffsChanged()));
     m_watchdog->start(m_watchdogMs);
+    m_client->clearStoredSessionForSelvtest();
     m_client->startAgent();
 }
 

@@ -15,6 +15,7 @@ public:
 
     QString sessionId() const;
     void setSessionId(const QString& id);
+    void clearSessionId();
     bool hasSessionId() const;
 
     bool terminalAktivPaaEnhed() const;

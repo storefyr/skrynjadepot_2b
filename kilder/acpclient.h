@@ -61,6 +61,7 @@ public:
     int conversationRound() const;
     QString conversationStatus() const;
     Q_INVOKABLE void acknowledgeToolCall(const QString& toolCallId);
+    void clearStoredSessionForSelvtest();
     Q_INVOKABLE bool answerPermission(const QString& optionId);
     bool answerPermissionSelvtest(const QString& optionId);
     Q_INVOKABLE bool declinePermission();
