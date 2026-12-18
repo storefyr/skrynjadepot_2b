@@ -84,6 +84,7 @@ void SelfTest::onSessionCreated(const QString& sessionId)
 
 void SelfTest::onMessageSent(const QByteArray& line)
 {
+    LogFile::instance()->writeLine("selvtest: sendt: " + QString::fromUtf8(line.left(140)));
     if (line.contains("\"session/prompt\""))
         m_promptSent = true;
 }
