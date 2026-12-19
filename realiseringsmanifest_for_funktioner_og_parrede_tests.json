@@ -410,9 +410,9 @@
           "logfil_appender_uden_at_overskrive",
           "logfil_roerer_ikke_transskripter",
           "manglende_qml_giver_ikke_exit_0",
-          "startAgent_fejl_signaleres"
-        ,
-          "verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n"],
+          "startAgent_fejl_signaleres",
+          "verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n"
+        ],
         "fixtures": [],
         "bemærkning": "QtTest uden Silica (QT += core testlib); prøven indskrives før src/logfil.cpp og registreres i tests/tests.pro"
       },
@@ -884,9 +884,9 @@
           "suite_omfatter_alle_13_testklasser",
           "manifest_har_13_parrede_tests",
           "ingen_global_settings_mutation_i_tests",
-          "meta_test_afledt_af_manifest_ikke_hardkodet"
-        ,
-          "ingen_afkortede_tst_filnavne_i_tests"],
+          "meta_test_afledt_af_manifest_ikke_hardkodet",
+          "ingen_afkortede_tst_filnavne_i_tests"
+        ],
         "fixtures": [],
         "bemærkning": "Meta-prøve: læser manifestet og tests.pro og tjekker parringen 1:1"
       },
@@ -1362,9 +1362,9 @@
         "testklasse": "TestByggestiOgLogfil",
         "testslots": [
           "spec_og_yaml_er_konsistente_med_pro",
-          "ingen_rpm_eller_log_i_depotet"
-        ,
-          "release_workflow_bygger_og_udgiver_rpm"],
+          "ingen_rpm_eller_log_i_depotet",
+          "release_workflow_bygger_og_udgiver_rpm"
+        ],
         "fixtures": [],
         "bemærkning": "Nye værts-slots i den eksisterende parrede testfil (prøve før kilde); mål-byg/på enhed trin dækkes af verifikations_trin i SDK-miljøet"
       },
@@ -1405,7 +1405,8 @@
           "forventet_uddata": "GitHub Release på storefyr/skrynjadepot_2b med harbour-skrynja-2-<version>-<release>.aarch64.rpm som vedhæftet fil; ingen .rpm i main-træet"
         }
       ],
-      "passerer": false
+      "passerer": true,
+      "maaling_on_enhed": "2026-12-19T14:31:13Z Jolla Phone 2026, tag v1.0.20: verificer_paa_enhed.sh exit=0; selvtest verdict {\"resultat\":\"pass\",\"årsag\":\"prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget\"}"
     },
     {
       "id": "skærmbillede_i_session",
@@ -1497,5 +1498,6 @@
         }
       ],
       "passerer": false
-    }  ]
+    }
+  ]
 }
