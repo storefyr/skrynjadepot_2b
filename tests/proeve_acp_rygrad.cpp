@@ -40,6 +40,7 @@ private slots:
     void acp_sessionoptagelse_import_sanerer_og_beholder_signaler();
     void acp_optagelse_skriver_enhedsfixture_uden_private_data();
     void acp_optagelse_skrivefejl_returnerer_false();
+    void acp_optagelse_har_komplet_qvariant_type();
 private:
     QString logFil(const QString& navn);
 };
@@ -592,6 +593,13 @@ void TestAcpRygrad::acp_optagelse_skrivefejl_returnerer_false()
     AcpOptagelse optagelse("/definitivt/ikke/eksisterende/acp/optagelse.json",
                            "syntetisk", "ikke en enhedsoptagelse");
     QVERIFY(!optagelse.skriv());
+}
+
+void TestAcpRygrad::acp_optagelse_har_komplet_qvariant_type()
+{
+    QString kilde = testReadSource("kilder/acpoptagelse.cpp");
+    QVERIFY2(kilde.contains("#include <QVariant>"),
+             "QVariant skal inkluderes direkte for Qt 5.6-målbyg");
 }
 
 #include "proeve_acp_rygrad.moc"

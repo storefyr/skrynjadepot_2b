@@ -7,5 +7,6 @@ Denne markør og .github/workflows/midlertidig_acp_enheds_rpm_20261219.yml er mi
 Artefakt: MIDLERTIDIG-acp-enheds-rpm
 Artefaktlevetid: 1 dag
 Midlertidig RPM-version: 99.0.0
+Andet byggeforsøg: Qt 5.6-regressionkontrollen for direkte QVariant-include er tilføjet, og den målte kompilfejl er rettet.
 
 Efter installation på Jolla Phone 2026 køres programmellet med --selvtest --optag-acp. Kun den sanerede acp_enhedsoptagelse.json overføres derefter til tests/fixtures/acp_sessioner/ efter manuel kontrol.

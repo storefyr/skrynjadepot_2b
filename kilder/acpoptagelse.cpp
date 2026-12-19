@@ -7,6 +7,7 @@
 #include <QSaveFile>
 #include <QSet>
 #include <QSysInfo>
+#include <QVariant>
 
 #include "acpmessage.h"
 #include "acpprotokol.h"
