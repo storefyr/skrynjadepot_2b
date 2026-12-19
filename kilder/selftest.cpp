@@ -137,12 +137,16 @@ void SelfTest::onRoundFinished()
 
 void SelfTest::onAgentError(const QString& error)
 {
+    if (m_verdictWritten)
+        return;
     LogFile::instance()->writeLine("selvtest: agentfejl: " + error);
     finish(false, "startfejl/agentfejl: " + error);
 }
 
 void SelfTest::onAgentDied(int kode)
 {
+    if (m_verdictWritten)
+        return;
     finish(false, QString("agentdød (exit %1)").arg(kode));
 }
 
