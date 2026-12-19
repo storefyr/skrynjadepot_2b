@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_FOR_GH_ACTIONS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

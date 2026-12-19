@@ -287,6 +287,7 @@ void TestByggestiOgLogfil::acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_rele
     QVERIFY2(wf.contains("acp_dialekt_seneste_agent"), "job for seneste agent mangler");
     QVERIFY2(wf.contains("acp_dialekt_enhedsoptagelser"), "job for enhedsoptagelser mangler");
     QVERIFY2(wf.contains("uv tool install \"mistral-vibe@latest\""), "seneste agent skal installeres uden versionsfiksering");
+    QVERIFY2(wf.contains("MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_FOR_GH_ACTIONS }}"), "den oprettede depothemmelighed skal mappes til prøvescriptets miljøvariabel");
     QVERIFY2(wf.contains("kør_acp_dialektprøve.py"), "den faste ACP-kæde skal køres gennem appens klasser");
     QVERIFY2(wf.contains("tjek_acp_enhedsoptagelser.py"), "enhedsdækning skal kontrolleres særskilt");
     QString afhaengigheder = "needs:\n      - byggevaertstest\n      - acp_dialekt_seneste_agent\n      - acp_dialekt_enhedsoptagelser";

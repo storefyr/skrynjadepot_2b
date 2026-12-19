@@ -36,6 +36,9 @@ Prøveførstindskrivninger i arbejdsgangen er `8dce5a5`, `bd2edd0` og `69308f2`.
 * Endelig suite efter realiseringsindskrivning `04de452`: `ALL TESTS PASSED`, exit 0 og rent git-træ. Alle 16 testklasser var grønne.
 * `python3 værktøjer/tjek_acp_enhedsoptagelser.py`: exit 1 med `ACP_ENHEDSDÆKNING_FEJL`, fordi ingen rigtige enhedsoptagelser findes. Dette er en tilsigtet og åben spærre, ikke en godkendt tilstand.
 * `gh run list --repo storefyr/skrynjadepot_2b` virkede efter `c30e103` og returnerede kørselsstatus uden 403.
+* CI-kørsel `50499905898` for PR #2: byggeværtsprøvesuiten grøn; enhedsjobbet rødt som forventet; agentjobbet stoppet før håndtrykket fordi den daværende hemmelighed `MISTRAL_API_KEY` var tom. Målbyg og release blev sprunget over.
+* To forsøg på at genkøre agentjob `155821242848` blev afvist af GitHub med `job 155821242848 cannot be rerun`. Ingen ny prompt blev startet ved disse forsøg.
+* Den nye depothemmelighed `MISTRAL_API_FOR_GH_ACTIONS` er valgt og mappet til miljøvariablen `MISTRAL_API_KEY`. CI-godkendelse af denne kobling afventer en ny workflow-måling.
 
 == Åben blokering og næste arbejdsgang
 
@@ -46,7 +49,7 @@ Der fandtes ingen mapper `~/.vibe/logs/session/unified` i sandkassen, og depotet
 . Kontrollér den sanerede JSON manuelt før indskrivning. Rigtige samtaletekster, hemmeligheder, private stier og rå sessionsidentifikatorer må ikke komme i depotet. Bevar `oprindelse: enhed` og `maskinel: Jolla Phone 2026` kun når kilden faktisk er enheden.
 . Kør `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` og `python3 værktøjer/tjek_acp_enhedsoptagelser.py`. Begge skal være grønne. Opdatér derefter status i plan, manifest og denne indskrivning i samme PR.
 
-`MISTRAL_API_KEY` skal findes som Actions-hemmelighed for jobbet med rigtig agent. Hemmelighedsværdier kan aldrig aflæses via API; kun metadata og status kan aflæses. `actions: read` fra `c30e103` skal bevares. Hvis 403 fortsat opstår, kontrolleres repo-indstillingen Settings → Actions → General → Workflow permissions; forgængeren angiver read/write som løsning. Indstillingen er ikke ændret i denne arbejdsgang.
+Depothemmeligheden `MISTRAL_API_FOR_GH_ACTIONS` mappes til miljøvariablen `MISTRAL_API_KEY` for jobbet med rigtig agent. Hemmelighedsværdier kan aldrig aflæses via API; kun metadata og status kan aflæses. `actions: read` fra `c30e103` skal bevares. Hvis 403 fortsat opstår, kontrolleres repo-indstillingen Settings → Actions → General → Workflow permissions; forgængeren angiver read/write som løsning. Indstillingen er ikke ændret i denne arbejdsgang.
 
 == Arvede driftsregler
 
