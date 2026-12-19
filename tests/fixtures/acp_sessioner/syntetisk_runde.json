@@ -1,0 +1,36 @@
+{
+  "oprindelse": "syntetisk",
+  "maskinel": "ikke en enhedsoptagelse",
+  "agent_version": "lokal-prøve",
+  "beskrivelse": "Syntetisk referencerunde uden rigtige samtaledata; opfylder ikke kravet om enhedsdækning.",
+  "klientforespørgsler": [
+    {"id": 1, "metode": "initialize"},
+    {"id": 2, "metode": "session/new"},
+    {"id": 3, "metode": "session/set_config_option"},
+    {"id": 4, "metode": "session/prompt"}
+  ],
+  "forventede_signaler": {
+    "initializeResponded": 1,
+    "sessionEstablished": 1,
+    "configOptionResponded": 1,
+    "permissionRequestReceived": 1,
+    "agentMessageChunk": 1,
+    "promptResponded": 1,
+    "roundEnded": 1
+  },
+  "chunks": [
+    [
+      {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": 1, "agentInfo": {"name": "lokal-prøve", "version": "lokal-prøve"}}}
+    ],
+    [
+      {"jsonrpc": "2.0", "id": 2, "result": {"sessionId": "syntetisk-session", "configOptions": []}},
+      {"jsonrpc": "2.0", "id": 10001, "method": "session/request_permission", "params": {"sessionId": "syntetisk-session", "options": [{"optionId": "reject", "kind": "reject_once"}]}}
+    ],
+    [
+      {"jsonrpc": "2.0", "id": 3, "result": {"configOptions": [{"id": "mode", "currentValue": "ask", "type": "select", "options": []}]}},
+      {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "syntetisk-session", "update": {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "[SYNTETISK]"}}}},
+      {"jsonrpc": "2.0", "id": 4, "result": {"stopReason": "end_turn"}},
+      {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": "syntetisk-session", "update": {"sessionUpdate": "turn_end"}}}
+    ]
+  ]
+}

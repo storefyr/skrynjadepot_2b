@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
@@ -32,6 +33,7 @@ private slots:
     void afskaaren_hale_logges();
     void besked_id_korrelation_mod_fixture_wireformat();
     void alle_metoder_er_konstanter();
+    void acp_sessionoptagelser_giver_forventede_signaler();
 private:
     QString logFil(const QString& navn);
 };
@@ -299,6 +301,79 @@ void TestAcpRygrad::alle_metoder_er_konstanter()
         if (besked.type() == AcpMessage::Request || besked.type() == AcpMessage::Notification)
             QVERIFY2(kendte.contains(besked.method()),
                      qPrintable("ukendt metode i fixture: " + besked.method()));
+    }
+}
+
+void TestAcpRygrad::acp_sessionoptagelser_giver_forventede_signaler()
+{
+    QDir mappe(testRepoRoot() + "/tests/fixtures/acp_sessioner");
+    QStringList filer = mappe.entryList(QStringList() << "*.json", QDir::Files, QDir::Name);
+    QVERIFY2(!filer.isEmpty(), "ingen ACP-sessionfixtures findes");
+    for (int f = 0; f < filer.size(); ++f) {
+        QFile fil(mappe.filePath(filer.at(f)));
+        QVERIFY2(fil.open(QIODevice::ReadOnly), qPrintable(filer.at(f)));
+        QJsonObject fixture = QJsonDocument::fromJson(fil.readAll()).object();
+        QString oprindelse = fixture.value("oprindelse").toString();
+        QVERIFY2(oprindelse == "syntetisk" || oprindelse == "sandkasse" || oprindelse == "enhed",
+                 qPrintable("manglende oprindelse i " + filer.at(f)));
+        if (oprindelse == "enhed")
+            QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
+
+        AcpProtokol protokol;
+        QJsonArray forespørgsler = fixture.value("klientforespørgsler").toArray();
+        for (int i = 0; i < forespørgsler.size(); ++i) {
+            QJsonObject forespørgsel = forespørgsler.at(i).toObject();
+            qint64 forventetId = forespørgsel.value("id").toVariant().toLongLong();
+            QCOMPARE(protokol.registerRequest(forespørgsel.value("metode").toString()), forventetId);
+        }
+
+        QSignalSpy initialiseret(&protokol, SIGNAL(initializeResponded(QJsonObject)));
+        QSignalSpy session(&protokol, SIGNAL(sessionEstablished(QString,bool)));
+        QSignalSpy konfiguration(&protokol, SIGNAL(configOptionResponded(QJsonObject)));
+        QSignalSpy tilladelse(&protokol, SIGNAL(permissionRequestReceived(qint64,QJsonObject)));
+        QSignalSpy tekst(&protokol, SIGNAL(agentMessageChunk(QString)));
+        QSignalSpy prompt(&protokol, SIGNAL(promptResponded(QString)));
+        QSignalSpy runde(&protokol, SIGNAL(roundEnded()));
+        QStringList parsefejl;
+        TestFrameReader reader;
+        QObject::connect(&reader, &AcpFrameReader::messageReady, [&](const QByteArray& line) {
+            bool ok = false;
+            AcpMessage besked = AcpMessage::fraJson(line, &ok);
+            if (!ok) {
+                parsefejl.append(QString::fromUtf8(line.left(80)));
+                return;
+            }
+            protokol.handleMessage(besked);
+        });
+
+        QJsonArray chunks = fixture.value("chunks").toArray();
+        QVERIFY2(!chunks.isEmpty(), qPrintable("ingen chunks i " + filer.at(f)));
+        for (int c = 0; c < chunks.size(); ++c) {
+            QByteArray data;
+            QJsonArray beskeder = chunks.at(c).toArray();
+            for (int m = 0; m < beskeder.size(); ++m)
+                data.append(QJsonDocument(beskeder.at(m).toObject()).toJson(QJsonDocument::Compact) + "\n");
+            for (int pos = 0; pos < data.size(); pos += 3)
+                reader.feedBytesForTest(data.mid(pos, 3));
+        }
+        QVERIFY2(parsefejl.isEmpty(), qPrintable(parsefejl.join(", ")));
+
+        QMap<QString, int> faktisk;
+        faktisk.insert("initializeResponded", initialiseret.count());
+        faktisk.insert("sessionEstablished", session.count());
+        faktisk.insert("configOptionResponded", konfiguration.count());
+        faktisk.insert("permissionRequestReceived", tilladelse.count());
+        faktisk.insert("agentMessageChunk", tekst.count());
+        faktisk.insert("promptResponded", prompt.count());
+        faktisk.insert("roundEnded", runde.count());
+        QJsonObject forventet = fixture.value("forventede_signaler").toObject();
+        QCOMPARE(faktisk.size(), forventet.size());
+        for (QMap<QString, int>::const_iterator it = faktisk.constBegin(); it != faktisk.constEnd(); ++it)
+            QCOMPARE(it.value(), forventet.value(it.key()).toInt());
+        if (session.count() > 0)
+            QVERIFY(!session.at(0).at(0).toString().isEmpty());
+        if (prompt.count() > 0)
+            QVERIFY(!prompt.at(0).at(0).toString().isEmpty());
     }
 }
 
