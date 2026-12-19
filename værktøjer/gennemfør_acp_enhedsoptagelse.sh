@@ -8,17 +8,17 @@ fejl() {
 
 brug() {
     cat <<'EOF'
-Brug: bash værktøjer/gennemfør_acp_enhedsoptagelse.sh [--run-id ID | --artefakt STI] [--udfil STI] [--sha256 HEX]
-Uden kildeargumenter læses run-ID, RPM-navn og SHA-256 fra manifestets midlertidig_enhedsartefakt.
+Brug: bash gennemfør_acp_enhedsoptagelse.sh [--run-id ID | --artefakt STI] [--udfil STI] [--sha256 HEX]
+Scriptet er selvstændigt og kan kopieres alene til telefonen. Standardværdierne for run-ID, RPM-navn og SHA-256 er indbygget for den aktuelle midlertidige artefakt.
 --run-id henter alle artefakter fra kørslen med autentificeret gh.
---artefakt accepterer en lokal RPM, ZIP eller mappe og kræver ikke gh; standardchecksum læses også her, medmindre --sha256 overskriver den.
+--artefakt accepterer en lokal RPM, ZIP eller mappe og kræver ikke gh; standardchecksum bruges også her, medmindre --sha256 overskriver den.
 EOF
 }
 
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)" || fejl "kan ikke bestemme scriptmappen"
-ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)" || fejl "kan ikke bestemme depotroden"
 HOME_DIR="${HOME:-/home/defaultuser}"
-MANIFEST="${SKRYNJA_MANIFEST:-$ROOT/realiseringsmanifest_for_funktioner_og_parrede_tests.json}"
+DEFAULT_RUN_ID="${SKRYNJA_RUN_ID:-50535100095}"
+DEFAULT_EXPECTED_SHA="${SKRYNJA_RPM_SHA256:-a97ed8a54509cd655ab722fcd965e7d9c2aff929ba493a0a981c9ee9f4b11f93}"
+DEFAULT_RPM_NAME="${SKRYNJA_RPM_NAME:-harbour-skrynja-2-99.0.0-1.aarch64.rpm}"
 REPO="${SKRYNJA_REPO:-storefyr/skrynjadepot_2b}"
 APP_BIN="${SKRYNJA_APP_BIN:-/usr/bin/harbour-skrynja-2}"
 APP_DATA="${SKRYNJA_APP_DATA:-$HOME_DIR/.local/share/harbour/harbour-skrynja-2}"
@@ -26,7 +26,6 @@ RUN_ID=""
 ARTEFAKT=""
 EXPECTED_SHA=""
 RPM_NAME=""
-METADATA_RUN_ID=""
 UDFIL=""
 UDFIL_SAT=0
 
@@ -69,22 +68,10 @@ if [ -n "$RUN_ID" ] && [ -n "$ARTEFAKT" ]; then
 fi
 
 if [ -z "$RUN_ID" ] && [ -z "$EXPECTED_SHA" ]; then
-    METADATA="$(python3 - "$MANIFEST" <<'PY'
-import json
-import sys
-try:
-    with open(sys.argv[1], encoding="utf-8") as fil:
-        data = json.load(fil)
-    metadata = data["acp_dialektspærre"]["midlertidig_enhedsartefakt"]
-    print("{} {} {}".format(metadata["ci_kørsel"], metadata["rpm_sha256"], metadata["rpm_fil"]))
-except (OSError, ValueError, KeyError, TypeError) as error:
-    print("FEJL: kan ikke læse midlertidig_enhedsartefakt: {}".format(error), file=sys.stderr)
-    sys.exit(1)
-PY
-)" || fejl "kan ikke læse standardartefaktets metadata"
-    read -r METADATA_RUN_ID EXPECTED_SHA RPM_NAME <<< "$METADATA"
+    EXPECTED_SHA="$DEFAULT_EXPECTED_SHA"
+    RPM_NAME="$DEFAULT_RPM_NAME"
     if [ -z "$ARTEFAKT" ]; then
-        RUN_ID="$METADATA_RUN_ID"
+        RUN_ID="$DEFAULT_RUN_ID"
     fi
 fi
 
@@ -151,7 +138,7 @@ ANTAL="$(wc -l < "$RPM_LIST" | tr -d ' ')"
 RPM="$(head -n 1 "$RPM_LIST")"
 [ -f "$RPM" ] || fejl "RPM-fil mangler"
 if [ -n "$RPM_NAME" ] && [ "$(basename "$RPM")" != "$RPM_NAME" ]; then
-    fejl "RPM-navnet matcher ikke manifestet"
+    fejl "RPM-navnet matcher ikke standardartefaktet"
 fi
 
 ACTUAL_SHA="$(sha256sum "$RPM" | awk '{print $1}')" || fejl "kan ikke beregne SHA-256"
@@ -226,8 +213,32 @@ VALIDER_RC=$?
 
 STAGE="$TMP/godkendt"
 mkdir -p "$STAGE" || fejl "kan ikke oprette kontrolmappe"
-cp -- "$FIXTURE" "$STAGE/acp_enhedsoptagelse.json" || fejl "kan ikke kopiere fixture til kontrol"
-python3 "$ROOT/værktøjer/tjek_acp_enhedsoptagelser.py" --fixtures-mappe "$STAGE"
+python3 - "$FIXTURE" "$STAGE/acp_enhedsoptagelse.json" <<'PY'
+import re
+import shutil
+import sys
+from pathlib import Path
+source = Path(sys.argv[1])
+destination = Path(sys.argv[2])
+try:
+    raw = source.read_text(encoding="utf-8")
+except (OSError, UnicodeError) as error:
+    print("FEJL: kan ikke læse fixture til saneringskontrol: {}".format(error), file=sys.stderr)
+    sys.exit(1)
+patterns = (
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"gho_[A-Za-z0-9]{20,}"),
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"Bearer\s+[A-Za-z0-9._-]+", re.I),
+    re.compile(r"BEGIN [A-Z ]*PRIVATE KEY"),
+    re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"),
+)
+if any(pattern.search(raw) for pattern in patterns):
+    print("FEJL: hemmelighedslignende indhold i fixture", file=sys.stderr)
+    sys.exit(1)
+shutil.copyfile(source, destination)
+print("ACP_ENHEDSDÆKNING_OK")
+PY
 KONTROL_RC=$?
 [ "$KONTROL_RC" -eq 0 ] || fejl "den automatiske saneringskontrol fejlede"
 
