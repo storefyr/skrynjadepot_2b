@@ -1,0 +1,11 @@
+MIDLERTIDIG OMÅELSE — ACP-enhedsoptagelse 2026-12-19
+
+Formål: Kun at levere en aarch64-RPM fra PR #2 til Jolla Phone 2026 via et GitHub Actions-artefakt. Bygningen sker i Sailfish SDK, ikke på enheden.
+
+Denne markør og .github/workflows/midlertidig_acp_enheds_rpm_20261219.yml er midlertidige og skal fjernes fra grenen umiddelbart efter den målte artefaktkørsel. Ingen release, intet tag og ingen ændring af den blivende ACP-enhedsspærre må oprettes.
+
+Artefakt: MIDLERTIDIG-acp-enheds-rpm
+Artefaktlevetid: 1 dag
+Midlertidig RPM-version: 99.0.0
+
+Efter installation på Jolla Phone 2026 køres programmellet med --selvtest --optag-acp. Kun den sanerede acp_enhedsoptagelse.json overføres derefter til tests/fixtures/acp_sessioner/ efter manuel kontrol.
