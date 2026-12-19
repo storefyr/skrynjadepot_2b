@@ -123,6 +123,10 @@ Den midlertidige workflow `.github/workflows/midlertidig_acp_enheds_rpm_20261219
 
 Dette var en midlertidig overførselsomgåelse, ikke en release og ikke en opfyldelse af ACP-kravet. `acp_dialekt_enhedsoptagelser` skal forblive **Fejl**, og målbyg samt release skal forblive spærret, indtil en saneret optagelse fra Jolla Phone 2026 er overført og kontrolleret. Syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.
 
+=== Målt PR-kørsel efter oprydning
+
+* CI-kørsel `50535551702` for oprydningsindskrivning `440d47784a957db6d8cd25651abe733b0f2d8424` målte byggeværtsprøvesuiten **success** med `ALL TESTS PASSED` for alle 16 testklasser, herunder `acp_optagelse_har_komplet_qvariant_type`. Jobbet med seneste agent målte **success** med `vibe-acp 3.2.7`, `ACP_DIALEKT_OK` og `ACP_GENOPTAGELSE_OK session/load=OK`. Enhedsjobbet målte **failure** som tilsigtet med `ACP_ENHEDSDÆKNING_FEJL`; målbyg og release målte **skipped**. Den lokale sandkasse havde ikke `qmake`, så værtssuiten er verificeret i CI frem for at blive påstået kørt lokalt.
+
 === Næste skridt for orkestratoren
 
 . Åbn CI-kørsel `50535100095` i GitHub-webinterfacet med en konto, der har adgang til depotet. Hent artefaktet `MIDLERTIDIG-acp-enheds-rpm` før dets éndagslevetid udløber, og pak ZIP-filen ud. Kontrollér filnavn og SHA-256 mod tallene ovenfor.
