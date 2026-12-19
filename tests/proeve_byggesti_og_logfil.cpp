@@ -29,6 +29,7 @@ private slots:
     void release_workflow_bygger_og_udgiver_rpm();
     void acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_release();
     void verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n();
+    void acp_enhedsautomatisering_koerer_parrede_shellproever();
 private:
     QString readLines(int& count);
     QString m_path;
@@ -400,6 +401,16 @@ exit 0
     QVERIFY2(!kald.contains("api.github.com"), qPrintable("simuleret kørsel ramte api.github.com: " + kald));
     QVERIFY2(kald.contains("releases/latest"), qPrintable("seneste tag skal løses via releases/latest-redirect: " + kald));
     QVERIFY2(kald.contains("releases/download/v1.0.2/harbour-skrynja-2-1.0.2-1.aarch64.rpm"), qPrintable("asset skal hentes via direkte download-URL: " + kald));
+}
+
+void TestByggestiOgLogfil::acp_enhedsautomatisering_koerer_parrede_shellproever()
+{
+    QProcess process;
+    process.setWorkingDirectory(testRepoRoot());
+    process.start("python3", QStringList() << "tests/proeve_acp_enhedsautomatisering.py");
+    QVERIFY2(process.waitForFinished(60000), "ACP-enhedsautomatisering hang");
+    QByteArray output = process.readAllStandardOutput() + process.readAllStandardError();
+    QVERIFY2(process.exitCode() == 0, qPrintable(QString::fromUtf8(output)));
 }
 
 #include "proeve_byggesti_og_logfil.moc"
