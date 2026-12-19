@@ -357,6 +357,7 @@ void AcpClient::receiveLine(const QByteArray& line)
     bool ok = false;
     AcpMessage message = AcpMessage::fraJson(line, &ok);
     if (ok) {
+        LogFile::instance()->writeDiagnose("modtaget: " + QString::fromUtf8(line.left(200)));
         m_protokol->handleMessage(message);
     } else {
         LogFile::instance()->writeLine(QString("kasseret hale (ugyldig json): %1 bytes").arg(line.size()));
@@ -365,6 +366,7 @@ void AcpClient::receiveLine(const QByteArray& line)
 
 void AcpClient::onMessageOut(const AcpMessage& message)
 {
+    LogFile::instance()->writeDiagnose("sendt: " + QString::fromUtf8(message.tilJson().left(200)));
     sendMessage(message);
 }
 

@@ -12,6 +12,9 @@ public:
 
     QString logPath() const;
     bool writeLine(const QString& event);
+    bool writeDiagnose(const QString& event);
+    static void setDiagnose(bool aktiv);
+    static bool diagnose();
     void setLogPath(const QString& path);
 
 private:

@@ -14,6 +14,25 @@ LogFile* LogFile::instance()
     return &g_instans;
 }
 
+static bool g_diagnose = false;
+
+void LogFile::setDiagnose(bool aktiv)
+{
+    g_diagnose = aktiv;
+}
+
+bool LogFile::diagnose()
+{
+    return g_diagnose;
+}
+
+bool LogFile::writeDiagnose(const QString& event)
+{
+    if (!g_diagnose)
+        return false;
+    return writeLine("diagnose: " + event);
+}
+
 LogFile::LogFile(QObject* parent)
     : QObject(parent)
     , m_customPath(false)
