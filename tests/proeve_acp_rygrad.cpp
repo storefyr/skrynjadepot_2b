@@ -6,7 +6,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QProcess>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 
 #include "acpclient.h"
 #include "acpmessage.h"
@@ -34,6 +36,7 @@ private slots:
     void besked_id_korrelation_mod_fixture_wireformat();
     void alle_metoder_er_konstanter();
     void acp_sessionoptagelser_giver_forventede_signaler();
+    void acp_sessionoptagelse_import_sanerer_og_beholder_signaler();
 private:
     QString logFil(const QString& navn);
 };
@@ -375,6 +378,69 @@ void TestAcpRygrad::acp_sessionoptagelser_giver_forventede_signaler()
         if (prompt.count() > 0)
             QVERIFY(!prompt.at(0).at(0).toString().isEmpty());
     }
+}
+
+void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
+{
+    QTemporaryDir midlertidig;
+    QVERIFY(midlertidig.isValid());
+    QString chunksMappe = midlertidig.filePath("chunks");
+    QVERIFY(QDir().mkpath(chunksMappe));
+    QString hemmelig = "ghp_" + QString(32, 'A');
+    QByteArray json = R"JSON([
+      {"jsonrpc":"2.0","id":7,"method":"initialize","params":{"clientInfo":{"name":"prøve"}}},
+      {"jsonrpc":"2.0","id":7,"result":{"protocolVersion":1}},
+      {"jsonrpc":"2.0","id":8,"method":"session/new","params":{"cwd":"/home/defaultuser/privat"}},
+      {"jsonrpc":"2.0","id":8,"result":{"sessionId":"rå-session"}},
+      {"jsonrpc":"2.0","id":9,"method":"session/set_config_option","params":{"sessionId":"rå-session","configId":"mode","value":"ask"}},
+      {"jsonrpc":"2.0","id":9,"result":{"configOptions":[]}},
+      {"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"rå-session","options":[{"optionId":"allow","title":"UDSKIFT_HEMMELIGHED"}]}},
+      {"jsonrpc":"2.0","id":10,"method":"session/prompt","params":{"sessionId":"rå-session","prompt":[{"type":"text","text":"hemmelig prompt"}]}},
+      {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hemmeligt svar"}}}},
+      {"jsonrpc":"2.0","id":10,"result":{"stopReason":"end_turn"}},
+      {"jsonrpc":"2.0","method":"end_turn","params":{}}
+    ])JSON";
+    json.replace("UDSKIFT_HEMMELIGHED", hemmelig.toUtf8());
+    QFile input(chunksMappe + "/000001.json");
+    QVERIFY(input.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    input.write(json);
+    input.close();
+
+    QString udfil = midlertidig.filePath("optagelse.json");
+    QProcess import;
+    import.start("python3", QStringList()
+                 << testRepoRoot() + "/værktøjer/indlæs_acp_sessionoptagelse.py"
+                 << "--chunks-mappe" << chunksMappe
+                 << "--udfil" << udfil
+                 << "--oprindelse" << "enhed"
+                 << "--agent-version" << "3.2.7");
+    QVERIFY2(import.waitForFinished(15000), "import hang");
+    QCOMPARE(import.exitCode(), 0);
+    QFile output(udfil);
+    QVERIFY(output.open(QIODevice::ReadOnly));
+    QByteArray raw = output.readAll();
+    QVERIFY(!raw.contains(hemmelig.toUtf8()));
+    QVERIFY(!raw.contains("hemmelig prompt"));
+    QVERIFY(!raw.contains("hemmeligt svar"));
+    QVERIFY(!raw.contains("rå-session"));
+    QVERIFY(!raw.contains("/home/defaultuser/privat"));
+    QJsonObject fixture = QJsonDocument::fromJson(raw).object();
+    QCOMPARE(fixture.value("oprindelse").toString(), QString("enhed"));
+    QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
+    QCOMPARE(fixture.value("klientforespørgsler").toArray().size(), 4);
+    QVERIFY(!fixture.value("chunks").toArray().isEmpty());
+    QJsonObject signaler = fixture.value("forventede_signaler").toObject();
+    QCOMPARE(signaler.value("sessionEstablished").toInt(), 1);
+    QCOMPARE(signaler.value("permissionRequestReceived").toInt(), 1);
+    QCOMPARE(signaler.value("promptResponded").toInt(), 1);
+    QCOMPARE(signaler.value("roundEnded").toInt(), 1);
+
+    QProcess daekning;
+    daekning.start("python3", QStringList()
+                   << testRepoRoot() + "/værktøjer/tjek_acp_enhedsoptagelser.py"
+                   << "--fixtures-mappe" << midlertidig.path());
+    QVERIFY2(daekning.waitForFinished(15000), "dækningskontrol hang");
+    QCOMPARE(daekning.exitCode(), 0);
 }
 
 #include "proeve_acp_rygrad.moc"
