@@ -19,6 +19,7 @@ SOURCES += \
     $$ACP_SOURCE_DIR/acpprotokol.cpp \
     $$ACP_SOURCE_DIR/acpsession.cpp \
     $$ACP_SOURCE_DIR/acpclient.cpp \
+    $$ACP_SOURCE_DIR/acpoptagelse.cpp \
     $$ACP_SOURCE_DIR/conversationmodel.cpp \
     $$ACP_SOURCE_DIR/sessionstore.cpp \
     $$ACP_SOURCE_DIR/toolcallmodel.cpp \
@@ -35,6 +36,7 @@ HEADERS += \
     $$ACP_SOURCE_DIR/acpprotokol.h \
     $$ACP_SOURCE_DIR/acpsession.h \
     $$ACP_SOURCE_DIR/acpclient.h \
+    $$ACP_SOURCE_DIR/acpoptagelse.h \
     $$ACP_SOURCE_DIR/conversationmodel.h \
     $$ACP_SOURCE_DIR/sessionstore.h \
     $$ACP_SOURCE_DIR/toolcallmodel.h \

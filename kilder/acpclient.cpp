@@ -8,6 +8,7 @@
 #include <QProcess>
 
 #include "acpframereader.h"
+#include "acpoptagelse.h"
 #include "acpprotokol.h"
 #include "konfiguration.h"
 #include "acpsession.h"
@@ -28,6 +29,7 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     : QObject(parent)
     , m_process(new AgentProcess(this))
     , m_reader(reader ? reader : new AcpFrameReader(m_process->process(), this))
+    , m_optagelse(0)
     , m_udEnhed(udEnhed)
     , m_protokol(new AcpProtokol(this))
     , m_session(new AcpSession(m_protokol, this))
@@ -62,6 +64,7 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
 
 AcpClient::~AcpClient()
 {
+    stopAcpOptagelse();
     m_process->stopAgent();
 }
 
@@ -111,6 +114,23 @@ bool AcpClient::startAgent()
     }
     sendInitialize();
     return true;
+}
+
+bool AcpClient::startAcpOptagelse(const QString& udfil)
+{
+    if (m_optagelse || udfil.isEmpty())
+        return false;
+    m_optagelse = new AcpOptagelse(udfil, this);
+    return true;
+}
+
+bool AcpClient::stopAcpOptagelse()
+{
+    if (!m_optagelse)
+        return true;
+    bool ok = m_optagelse->skriv();
+    m_optagelse = 0;
+    return ok;
 }
 
 void AcpClient::sendInitialize()
@@ -340,14 +360,16 @@ qint64 AcpClient::sendRequest(const QString& method, const QJsonObject& params)
 
 void AcpClient::sendMessage(const AcpMessage& message)
 {
-    write(message.tilJson() + "\n");
+    write(message.tilJson() + "\n", message);
 }
 
-void AcpClient::write(const QByteArray& line)
+void AcpClient::write(const QByteArray& line, const AcpMessage& message)
 {
     QIODevice* ud = m_udEnhed ? m_udEnhed : m_process->process();
     if (ud && ud->isOpen()) {
         ud->write(line);
+        if (m_optagelse)
+            m_optagelse->optagUdsendt(message);
         emit messageSent(line);
     }
 }
@@ -357,6 +379,8 @@ void AcpClient::receiveLine(const QByteArray& line)
     bool ok = false;
     AcpMessage message = AcpMessage::fraJson(line, &ok);
     if (ok) {
+        if (m_optagelse)
+            m_optagelse->optagModtaget(message);
         LogFile::instance()->writeDiagnose("modtaget: " + QString::fromUtf8(line.left(200)));
         m_protokol->handleMessage(message);
     } else {

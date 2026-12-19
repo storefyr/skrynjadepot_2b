@@ -16,6 +16,8 @@
 SelfTest::SelfTest(AcpClient* client, QObject* parent)
     : QObject(parent)
     , m_client(client)
+    , m_optagAcpStartet(false)
+    , m_optagAcpSkrevet(false)
     , m_verdictWritten(false)
     , m_promptSent(false)
     , m_permissionAnswered(false)
@@ -25,6 +27,11 @@ SelfTest::SelfTest(AcpClient* client, QObject* parent)
 {
     m_watchdog->setSingleShot(true);
     connect(m_watchdog, SIGNAL(timeout()), this, SLOT(onWatchdogTimeout()));
+}
+
+void SelfTest::setOptagAcp(const QString& udfil)
+{
+    m_optagAcpUdfil = udfil;
 }
 
 void SelfTest::start(const QString& prompt, const QString& verdictPath)
@@ -41,6 +48,13 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     connect(m_client, SIGNAL(messageSent(QByteArray)), this, SLOT(onMessageSent(QByteArray)));
     connect(m_client, SIGNAL(diffsChanged()), this, SLOT(onDiffsChanged()));
     m_watchdog->start(m_watchdogMs);
+    if (!m_optagAcpUdfil.isEmpty()) {
+        m_optagAcpStartet = m_client->startAcpOptagelse(m_optagAcpUdfil);
+        if (!m_optagAcpStartet) {
+            finish(false, "ACP-optagelse kunne ikke startes");
+            return;
+        }
+    }
     m_client->clearStoredSessionForSelvtest();
     m_client->startAgent();
 }
@@ -126,6 +140,8 @@ void SelfTest::onDiffsChanged()
 void SelfTest::onRoundFinished()
 {
     LogFile::instance()->writeLine("selvtest: runde færdig");
+    if (!m_optagAcpUdfil.isEmpty() && m_client->stopReason().isEmpty())
+        return;
     if (QFileInfo::exists(QDir::homePath() + "/selvtest.txt"))
         m_fileWritten = true;
     if (m_promptSent && m_permissionAnswered && m_fileWritten)
@@ -154,10 +170,21 @@ void SelfTest::finish(bool pass, const QString& reason)
 {
     if (m_verdictWritten)
         return;
+    bool resultat = pass;
+    QString aarsag = reason;
+    if (!m_optagAcpUdfil.isEmpty()) {
+        if (m_optagAcpStartet)
+            m_optagAcpSkrevet = m_client->stopAcpOptagelse();
+        if (!m_optagAcpSkrevet) {
+            resultat = false;
+            aarsag += "; ACP-optagelse kunne ikke skrives";
+        }
+        LogFile::instance()->writeLine("ACP-optagelse: " + m_optagAcpUdfil);
+    }
     m_watchdog->stop();
-    writeVerdict(pass, reason);
+    writeVerdict(resultat, aarsag);
     m_client->stopAgent();
-    emit finished(pass ? 0 : 1);
+    emit finished(resultat ? 0 : 1);
 }
 
 void SelfTest::writeVerdict(bool pass, const QString& reason)
@@ -169,6 +196,10 @@ void SelfTest::writeVerdict(bool pass, const QString& reason)
     o.insert("resultat", pass ? QString("pass") : QString("fail"));
     o.insert("årsag", reason);
     o.insert("tidsstempel", QDateTime::currentDateTime().toString(Qt::ISODate));
+    if (!m_optagAcpUdfil.isEmpty()) {
+        o.insert("acp_optagelse", m_optagAcpUdfil);
+        o.insert("acp_optagelse_skrevet", m_optagAcpSkrevet);
+    }
     QDir().mkpath(QFileInfo(m_verdictPath).absolutePath());
     QFile f(m_verdictPath);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {

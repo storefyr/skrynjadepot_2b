@@ -11,6 +11,7 @@
 #include <QTemporaryDir>
 
 #include "acpclient.h"
+#include "acpoptagelse.h"
 #include "acpmessage.h"
 #include "acpframereader.h"
 #include "acpprotokol.h"
@@ -37,6 +38,8 @@ private slots:
     void alle_metoder_er_konstanter();
     void acp_sessionoptagelser_giver_forventede_signaler();
     void acp_sessionoptagelse_import_sanerer_og_beholder_signaler();
+    void acp_optagelse_skriver_enhedsfixture_uden_private_data();
+    void acp_optagelse_skrivefejl_returnerer_false();
 private:
     QString logFil(const QString& navn);
 };
@@ -323,11 +326,11 @@ void TestAcpRygrad::acp_sessionoptagelser_giver_forventede_signaler()
             QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
 
         AcpProtokol protokol;
-        QJsonArray forespørgsler = fixture.value("klientforespørgsler").toArray();
-        for (int i = 0; i < forespørgsler.size(); ++i) {
-            QJsonObject forespørgsel = forespørgsler.at(i).toObject();
-            qint64 forventetId = forespørgsel.value("id").toVariant().toLongLong();
-            QCOMPARE(protokol.registerRequest(forespørgsel.value("metode").toString()), forventetId);
+        QJsonArray forespoergsler = fixture.value("klientforespørgsler").toArray();
+        for (int i = 0; i < forespoergsler.size(); ++i) {
+            QJsonObject forespoergsel = forespoergsler.at(i).toObject();
+            qint64 forventetId = forespoergsel.value("id").toVariant().toLongLong();
+            QCOMPARE(protokol.registerRequest(forespoergsel.value("metode").toString()), forventetId);
         }
 
         QSignalSpy initialiseret(&protokol, SIGNAL(initializeResponded(QJsonObject)));
@@ -441,6 +444,154 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
                    << "--fixtures-mappe" << midlertidig.path());
     QVERIFY2(daekning.waitForFinished(15000), "dækningskontrol hang");
     QCOMPARE(daekning.exitCode(), 0);
+}
+
+void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_private_data()
+{
+    QTemporaryDir midlertidig;
+    QVERIFY(midlertidig.isValid());
+    QString sti = midlertidig.filePath("enhedsoptagelse.json");
+    QString hemmelig = "ghp_" + QString(32, 'A');
+    AcpOptagelse optagelse(sti, "enhed", "Jolla Phone 2026");
+
+    QJsonObject initParams;
+    QJsonObject clientInfo;
+    clientInfo.insert("name", "privat-klient");
+    initParams.insert("clientInfo", clientInfo);
+    optagelse.optagUdsendt(AcpMessage::request(1, AcpProtokol::kInitialize, initParams));
+    QJsonObject initResult;
+    initResult.insert("protocolVersion", 1);
+    QJsonObject agentInfo;
+    agentInfo.insert("name", "privat-agent");
+    agentInfo.insert("version", "3.2.7");
+    initResult.insert("agentInfo", agentInfo);
+    optagelse.optagModtaget(AcpMessage::response(1, initResult));
+
+    QJsonObject newParams;
+    newParams.insert("cwd", "/home/defaultuser/privat");
+    optagelse.optagUdsendt(AcpMessage::request(2, AcpProtokol::kSessionNew, newParams));
+    QJsonObject newResult;
+    newResult.insert("sessionId", "rå-session");
+    optagelse.optagModtaget(AcpMessage::response(2, newResult));
+
+    QJsonObject configParams;
+    configParams.insert("configId", "mode");
+    configParams.insert("value", "ask");
+    optagelse.optagUdsendt(AcpMessage::request(3, AcpProtokol::kSetConfigOption, configParams));
+    QJsonObject configResult;
+    configResult.insert("configOptions", QJsonArray());
+    optagelse.optagModtaget(AcpMessage::response(3, configResult));
+
+    QJsonObject permissionParams;
+    permissionParams.insert("sessionId", "rå-session");
+    QJsonArray options;
+    QJsonObject option;
+    option.insert("optionId", "allow");
+    option.insert("title", hemmelig);
+    option.insert("path", "/home/defaultuser/privat/fil");
+    options.append(option);
+    permissionParams.insert("options", options);
+    optagelse.optagModtaget(AcpMessage::request(42, AcpProtokol::kRequestPermission, permissionParams));
+    QJsonObject outcome;
+    outcome.insert("outcome", "selected");
+    outcome.insert("optionId", "allow");
+    QJsonObject permissionResult;
+    permissionResult.insert("outcome", outcome);
+    optagelse.optagUdsendt(AcpMessage::response(42, permissionResult));
+
+    QJsonObject promptParams;
+    QJsonArray prompt;
+    QJsonObject text;
+    text.insert("type", "text");
+    text.insert("text", "hemmelig prompt");
+    prompt.append(text);
+    promptParams.insert("prompt", prompt);
+    optagelse.optagUdsendt(AcpMessage::request(4, AcpProtokol::kSessionPrompt, promptParams));
+    QJsonObject content;
+    content.insert("type", "text");
+    content.insert("text", "hemmeligt svar");
+    QJsonObject update;
+    update.insert("sessionUpdate", "agent_message_chunk");
+    update.insert("content", content);
+    QJsonObject updateParams;
+    updateParams.insert("update", update);
+    optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kSessionUpdate, updateParams));
+    optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kEndTurn, QJsonObject()));
+    QJsonObject stop;
+    stop.insert("stopReason", "end_turn");
+    optagelse.optagModtaget(AcpMessage::response(4, stop));
+    QVERIFY(optagelse.skriv());
+
+    QFile fil(sti);
+    QVERIFY(fil.open(QIODevice::ReadOnly));
+    QByteArray raw = fil.readAll();
+    QVERIFY(!raw.contains(hemmelig.toUtf8()));
+    QVERIFY(!raw.contains("hemmelig prompt"));
+    QVERIFY(!raw.contains("hemmeligt svar"));
+    QVERIFY(!raw.contains("rå-session"));
+    QVERIFY(!raw.contains("/home/defaultuser/privat"));
+    QVERIFY(!raw.contains("privat-klient"));
+    QJsonObject fixture = QJsonDocument::fromJson(raw).object();
+    QCOMPARE(fixture.value("oprindelse").toString(), QString("enhed"));
+    QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
+    QCOMPARE(fixture.value("agent_version").toString(), QString("3.2.7"));
+    QJsonArray forespoergsler = fixture.value("klientforespørgsler").toArray();
+    QCOMPARE(forespoergsler.size(), 4);
+
+    AcpProtokol protokol;
+    for (int i = 0; i < forespoergsler.size(); ++i) {
+        QJsonObject forespoergsel = forespoergsler.at(i).toObject();
+        QCOMPARE(protokol.registerRequest(forespoergsel.value("metode").toString()),
+                 forespoergsel.value("id").toVariant().toLongLong());
+    }
+    QSignalSpy session(&protokol, SIGNAL(sessionEstablished(QString,bool)));
+    QSignalSpy permission(&protokol, SIGNAL(permissionRequestReceived(qint64,QJsonObject)));
+    QSignalSpy promptResponded(&protokol, SIGNAL(promptResponded(QString)));
+    QSignalSpy roundEnded(&protokol, SIGNAL(roundEnded()));
+    TestFrameReader reader;
+    QStringList parsefejl;
+    QObject::connect(&reader, &AcpFrameReader::messageReady, [&](const QByteArray& line) {
+        bool ok = false;
+        AcpMessage besked = AcpMessage::fraJson(line, &ok);
+        if (!ok) {
+            parsefejl.append(QString::fromUtf8(line.left(80)));
+            return;
+        }
+        protokol.handleMessage(besked);
+    });
+    QJsonArray chunks = fixture.value("chunks").toArray();
+    for (int c = 0; c < chunks.size(); ++c) {
+        QByteArray data;
+        QJsonArray beskeder = chunks.at(c).toArray();
+        for (int m = 0; m < beskeder.size(); ++m)
+            data.append(QJsonDocument(beskeder.at(m).toObject()).toJson(QJsonDocument::Compact) + "\n");
+        for (int pos = 0; pos < data.size(); pos += 2)
+            reader.feedBytesForTest(data.mid(pos, 2));
+    }
+    QVERIFY(parsefejl.isEmpty());
+    QJsonObject signaler = fixture.value("forventede_signaler").toObject();
+    QCOMPARE(session.count(), signaler.value("sessionEstablished").toInt());
+    QCOMPARE(permission.count(), signaler.value("permissionRequestReceived").toInt());
+    QCOMPARE(promptResponded.count(), signaler.value("promptResponded").toInt());
+    QCOMPARE(roundEnded.count(), signaler.value("roundEnded").toInt());
+    QCOMPARE(session.count(), 1);
+    QCOMPARE(permission.count(), 1);
+    QCOMPARE(promptResponded.count(), 1);
+    QCOMPARE(roundEnded.count(), 1);
+
+    QProcess daekning;
+    daekning.start("python3", QStringList()
+                   << testRepoRoot() + "/værktøjer/tjek_acp_enhedsoptagelser.py"
+                   << "--fixtures-mappe" << midlertidig.path());
+    QVERIFY(daekning.waitForFinished(15000));
+    QCOMPARE(daekning.exitCode(), 0);
+}
+
+void TestAcpRygrad::acp_optagelse_skrivefejl_returnerer_false()
+{
+    AcpOptagelse optagelse("/definitivt/ikke/eksisterende/acp/optagelse.json",
+                           "syntetisk", "ikke en enhedsoptagelse");
+    QVERIFY(!optagelse.skriv());
 }
 
 #include "proeve_acp_rygrad.moc"

@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
+#include <QSysInfo>
 
 #include "acpclient.h"
 #include "selftest.h"
@@ -21,8 +22,10 @@ private slots:
     void verdict_ved_startfejl();
     void verdict_fil_skrives_og_laeses_tilbage();
     void watchdog_udloeser_verdict_fail_ved_haeng();
+    void optag_acp_skriver_sanitiseret_fixture_ved_selvtest();
 private:
     QString verdictPath() const;
+    QString optagelsePath() const;
     void runChainToSession(TestClient& client);
 };
 
@@ -37,6 +40,11 @@ void TestSelvtestMedVerdict::initTestCase()
 QString TestSelvtestMedVerdict::verdictPath() const
 {
     return QDir::tempPath() + "/skrynja-tst-selvtest/verdict.json";
+}
+
+QString TestSelvtestMedVerdict::optagelsePath() const
+{
+    return QDir::tempPath() + "/skrynja-tst-selvtest/acp-optagelse.json";
 }
 
 void TestSelvtestMedVerdict::runChainToSession(TestClient& client)
@@ -188,6 +196,49 @@ void TestSelvtestMedVerdict::watchdog_udloeser_verdict_fail_ved_haeng()
     QCOMPARE(finished.at(0).at(0).toInt(), 1);
     QVERIFY(selfTest.verdictWritten());
     QCOMPARE(selfTest.verdict().value("resultat").toString(), QString("fail"));
+}
+
+void TestSelvtestMedVerdict::optag_acp_skriver_sanitiseret_fixture_ved_selvtest()
+{
+    QFile::remove(verdictPath());
+    QFile::remove(optagelsePath());
+    TestClient client;
+    injectTestModels(&client, this);
+    client.setTestMode(true);
+    TestSelfTest selfTest(&client);
+    selfTest.setOptagAcp(optagelsePath());
+    QSignalSpy finished(&selfTest, SIGNAL(finished(int)));
+    selfTest.start("selvtest-prompt", verdictPath());
+    runChainToSession(client);
+    qint64 promptId = testIdOf(client.lastSentForTest());
+    client.feedBytesForTest(testReadFixture("fixture_tilladelse_og_svar.ndjson"));
+    client.feedBytesForTest(testReadFixture("fixture_end_turn.ndjson"));
+    QCOMPARE(finished.count(), 0);
+
+    QJsonObject stop;
+    stop.insert("stopReason", "end_turn");
+    client.feedBytesForTest(testResponseJson(promptId, stop) + "\n");
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toInt(), 0);
+    QVERIFY(selfTest.verdict().value("acp_optagelse_skrevet").toBool());
+    QCOMPARE(selfTest.verdict().value("acp_optagelse").toString(), optagelsePath());
+
+    QFile fil(optagelsePath());
+    QVERIFY(fil.open(QIODevice::ReadOnly));
+    QByteArray raw = fil.readAll();
+    QVERIFY(!raw.contains("selvtest.txt"));
+    QVERIFY(!raw.contains("Skriv fil"));
+    QVERIFY(!raw.contains("skrevet af selvtest"));
+    QVERIFY(!raw.contains("færdig"));
+    QJsonObject fixture = QJsonDocument::fromJson(raw).object();
+    QString forventetOprindelse = QSysInfo::currentCpuArchitecture() == "aarch64" ? "enhed" : "sandkasse";
+    QCOMPARE(fixture.value("oprindelse").toString(), forventetOprindelse);
+    QVERIFY(!fixture.value("chunks").toArray().isEmpty());
+    QJsonObject signaler = fixture.value("forventede_signaler").toObject();
+    QCOMPARE(signaler.value("sessionEstablished").toInt(), 1);
+    QCOMPARE(signaler.value("permissionRequestReceived").toInt(), 1);
+    QCOMPARE(signaler.value("promptResponded").toInt(), 1);
+    QCOMPARE(signaler.value("roundEnded").toInt(), 1);
 }
 
 #include "proeve_selvtest_med_verdict.moc"
