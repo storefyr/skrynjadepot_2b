@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "delvist realiseret — appintegreret ACP-optagelse er målt grøn i byggeværtsprøvesuiten 2026-12-19; enhedsoptagelse fra Jolla Phone 2026 mangler stadig; depothemmeligheden er målt grøn i CI-kørsel 50520512831",
+    "status": "delvist realiseret — appintegreret ACP-optagelse er målt grøn i byggeværtsprøvesuiten 2026-12-19; en midlertidig aarch64-RPM er leveret som Actions-artefakt fra CI-kørsel 50535100095 uden release eller tag; enhedsoptagelse fra Jolla Phone 2026 mangler stadig; depothemmeligheden er målt grøn i CI-kørsel 50520512831",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -45,11 +45,26 @@
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "blokeret — appintegreret optagelse er realiseret og målt grøn på byggeværten, men ingen optagelse er endnu kørt på Jolla Phone 2026; syntetisk_runde.json opfylder ikke kravet",
+      "status": "blokeret — appintegreret optagelse er realiseret og målt grøn på byggeværten, og en midlertidig aarch64-RPM er leveret som Actions-artefakt fra CI-kørsel 50535100095; ingen optagelse er endnu kørt på Jolla Phone 2026, og syntetisk_runde.json opfylder ikke kravet",
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
       "primær_import": "Kør appen på Jolla Phone 2026 med --selvtest --optag-acp; AcpOptagelse optager faktisk ACP-trafik, sanerer før skrivning og skriver acp_enhedsoptagelse.json i app-data-mappen med oprindelse: enhed og maskinel: Jolla Phone 2026 (aarch64). Overfør kun denne ene fil til tests/fixtures/acp_sessioner/ og kontrollér den manuelt før indskrivning. --optag-acp uden --selvtest afvises med exit 2; uden aarch64 mærkes optagelsen oprindelse: sandkasse.",
       "sekundær_import": "python3 værktøjer/indlæs_acp_sessionoptagelse.py --chunks-mappe <chunks> --udfil tests/fixtures/acp_sessioner/<session>.json --oprindelse enhed --agent-version <version> (beholdes til ældre chunk-optagelser)",
       "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
+    },
+    "midlertidig_enhedsartefakt": {
+      "status": "MIDLERTIDIG OMÅELSE — artefakt målt og CI-omgåelse fjernet; enhedsoptagelse mangler stadig",
+      "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
+      "ci_kørsel": "50535100095",
+      "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/50535100095",
+      "artefakt_id": "17327988893",
+      "artefakt_navn": "MIDLERTIDIG-acp-enheds-rpm",
+      "rpm_fil": "harbour-skrynja-2-99.0.0-1.aarch64.rpm",
+      "rpm_sha256": "a97ed8a54509cd655ab722fcd965e7d9c2aff929ba493a0a981c9ee9f4b11f93",
+      "artefaktlevetid_dage": 1,
+      "release_eller_tag": false,
+      "byggested": "GitHub Actions med Sailfish SDK; ikke Jolla Phone 2026",
+      "fjernelse": "Den midlertidige workflow og markør er fjernet fra grenen; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
+      "næste_skridt": "Hent artefaktet før udløb, installér RPM på Jolla Phone 2026, kør --selvtest --optag-acp og overfør kun den manuelt kontrollerede acp_enhedsoptagelse.json til tests/fixtures/acp_sessioner/"
     },
     "ci": {
       "workflow": ".github/workflows/release.yml",

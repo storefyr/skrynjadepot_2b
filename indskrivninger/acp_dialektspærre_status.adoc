@@ -91,7 +91,7 @@ Prøveførstforløb i denne arbejdsgang: commit `a75dc45` (`Prøve: appintegrere
 
 Enhedsdelen er stadig ikke opfyldt. CI-jobbet `acp_dialekt_enhedsoptagelser` skal forblive rødt, indtil følgende er gjort:
 
-. Byg og installér appen fra denne gren på Jolla Phone 2026.
+. Byg appen fra denne gren i Sailfish SDK via GitHub Actions. Hent den dokumenterede RPM som Actions-artefakt; bygning må ikke foregå på Jolla Phone 2026. Installér derefter RPM'en på enheden.
 . Kør appen med `--selvtest --optag-acp` på enheden. Selvtesten gennemfører en rigtig ACP-runde mod den konfigurerede agent; optagelsen skrives som `acp_enhedsoptagelse.json` i app-data-mappen sammen med verdict og log. Verdictfeltet `acp_optagelse_skrevet` skal være `true`.
 . Overfør kun `acp_enhedsoptagelse.json` fra enheden til `tests/fixtures/acp_sessioner/` i depotet. Kontrollér filen manuelt før indskrivning: den skal være sanereret, have `oprindelse: enhed` og `maskinel: Jolla Phone 2026`, og må ikke indeholde rigtige samtaletekster, hemmeligheder, private stier eller rå sessionsidentifikatorer.
 . Kør `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` og `python3 værktøjer/tjek_acp_enhedsoptagelser.py`. Begge skal være grønne. Opdatér derefter status i plan, manifest og denne indskrivning i samme PR.
@@ -102,3 +102,31 @@ En rigtig agentprompt i CI eller på enheden kræver udtrykkelig godkendelse umi
 === Målt CI-resultat for indskrivning fbb0a21
 
 * CI-kørsel `50529059103` for PR #2 efter push af `a75dc45` og `fbb0a21`: byggeværtsprøvesuiten **success** med `ALL TESTS PASSED` for alle 16 testklasser, herunder de nye optagelsesprøver. Jobbet med seneste agent **success** med `vibe-acp 3.2.7`, `ACP_DIALEKT_OK stopReason=end_turn` og `ACP_GENOPTAGELSE_OK session/load=OK`. Enhedsjobbet **failure** som tilsigtet med `ACP_ENHEDSDÆKNING_FEJL`, fordi ingen sanerede optagelser fra Jolla Phone 2026 endnu findes. Målbyg og release **skipped**. Den betalte agentprompt i dette job er godkendt under orkestratorens stående fuldmagt af 2026-12-19.
+
+== Arbejdsgang 2026-12-19: MIDLERTIDIG RPM-artefakt til enhedsoptagelse
+
+Denne sektion er skrevet af stokastisk symbolsyntetisator nummer 03 og er den aktuelle overlevering for PR #2 på grenen `vibe/acp-dialektspærre-3b42dd`. Orkestratoren har præciseret, at Jolla Phone 2026 ikke er egnet til at bygge programmel, og at der ikke findes anden maskinel. Bygning skal derfor ske i GitHub Actions med Sailfish SDK; enheden bruges kun til installation, kørsel og verifikation.
+
+=== Midlertidig omgåelse og målt forløb
+
+Orkestratoren accepterer midlertidige omgåelser, når de forbliver udtrykkeligt mærket som **MIDLERTIDIGE**. Derfor blev en særskilt workflow og markør indskrevet i `8f838ce` udelukkende for at bygge PR-grenen og uploade en RPM som Actionsartefakt. Der blev ikke oprettet release eller tag, og den blivende `.github/workflows/release.yml` blev ikke ændret.
+
+* Første midlertidige kørsel `50534842100` for `8f838ce8d1ac184e3ffb59386b1d40b7d3c3459b` sluttede med **failure** i Sailfish SDK. Den konkrete fejl var `invalid use of incomplete type 'class QVariant'` i `kilder/acpoptagelse.cpp:168` under Qt 5.6. Artefaktupload blev ikke kørt.
+* Regressionkontrollen `acp_optagelse_har_komplet_qvariant_type` blev tilføjet i `tests/proeve_acp_rygrad.cpp`; den målte statisk rød før rettelsen. `kilder/acpoptagelse.cpp` fik derefter den direkte include `#include <QVariant>`. Rettelsen og et nyt midlertidigt byggeoplæg blev indskrevet i `7c8e09f`.
+* Den anden midlertidige kørsel `50535100095` for kilde `7c8e09fa68a28c55f183deb7ad66851681bc5ee6` sluttede med **success**. Sailfish SDK byggede `harbour-skrynja-2-99.0.0-1.aarch64.rpm`, og uploadtrinnet blev gennemført.
+* Artefakt `MIDLERTIDIG-acp-enheds-rpm`, artefakt-ID `17327988893`, blev hentet til en entydig midlertidig kontrolmappe og verificeret med `file` som `RPM v3.0 bin AArch64`. RPM'ens SHA-256 er `a97ed8a54509cd655ab722fcd965e7d9c2aff929ba493a0a981c9ee9f4b11f93`. Den konfigurerede artefaktlevetid er én dag.
+* Kørslen kan åbnes på `https://github.com/storefyr/skrynjadepot_2b/actions/runs/50535100095`. Artefaktet er ikke installeret eller kørt på Jolla Phone 2026 fra sandkassen.
+
+=== Fjernelse og blivende spærre
+
+Den midlertidige workflow `.github/workflows/midlertidig_acp_enheds_rpm_20261219.yml` og markøren `midlertidig_acp_enheds_rpm_20261219.marker` er fjernet i samme indskrivning som dette afsnit. De findes kun i git-historikken og i denne beskrivelse. Et udløbet artefakt må ikke genskabes uden en ny udtrykkeligt dokumenteret midlertidig kørsel.
+
+Dette var en midlertidig overførselsomgåelse, ikke en release og ikke en opfyldelse af ACP-kravet. `acp_dialekt_enhedsoptagelser` skal forblive **Fejl**, og målbyg samt release skal forblive spærret, indtil en saneret optagelse fra Jolla Phone 2026 er overført og kontrolleret. Syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.
+
+=== Næste skridt for orkestratoren
+
+. Åbn CI-kørsel `50535100095` i GitHub-webinterfacet med en konto, der har adgang til depotet. Hent artefaktet `MIDLERTIDIG-acp-enheds-rpm` før dets éndagslevetid udløber, og pak ZIP-filen ud. Kontrollér filnavn og SHA-256 mod tallene ovenfor.
+. Overfør kun RPM-filen til Jolla Phone 2026 og installér den med `devel-su pkcon install-local <sti>/harbour-skrynja-2-99.0.0-1.aarch64.rpm`. Kør devel-su-kommandoer én ad gangen. Kommandoen `timeout` findes ikke på Sailfish OS.
+. Kør `/usr/bin/harbour-skrynja-2 --selvtest --optag-acp` på enheden. Selvtesten gennemfører en rigtig ACP-runde og kan medføre betaling under orkestratorens stående fuldmagt. Kontrollér at verdict har `resultat: pass` og `acp_optagelse_skrevet: true`.
+. Kontrollér at `acp_enhedsoptagelse.json` i app-data-mappen har `oprindelse: enhed` og `maskinel: Jolla Phone 2026`. Overfør kun denne JSON-fil til `tests/fixtures/acp_sessioner/` efter manuel kontrol af saneringen. Rigtige samtaletekster, hemmeligheder, private stier og rå sessionsidentifikatorer må ikke indskrives.
+. Kør `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` og `python3 værktøjer/tjek_acp_enhedsoptagelser.py`. Begge skal være grønne, før status i plan, manifest og denne indskrivning ændres. Den eksterne importvej beholdes til ældre optagelser; direkte push fra telefonen udsættes stadig til funktion 25.
