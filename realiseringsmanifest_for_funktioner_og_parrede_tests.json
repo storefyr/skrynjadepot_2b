@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "delvist realiseret — enhedsoptagelser og CI-godkendelse af depothemmeligheden mangler",
+    "status": "delvist realiseret — enhedsoptagelser mangler; depothemmeligheden er målt grøn i CI-kørsel 50520512831",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",

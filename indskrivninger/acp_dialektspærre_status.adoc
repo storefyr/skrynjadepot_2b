@@ -38,7 +38,7 @@ Prøveførstindskrivninger i arbejdsgangen er `8dce5a5`, `bd2edd0` og `69308f2`.
 * `gh run list --repo storefyr/skrynjadepot_2b` virkede efter `c30e103` og returnerede kørselsstatus uden 403.
 * CI-kørsel `50499905898` for PR #2: byggeværtsprøvesuiten grøn; enhedsjobbet rødt som forventet; agentjobbet stoppet før håndtrykket fordi den daværende hemmelighed `MISTRAL_API_KEY` var tom. Målbyg og release blev sprunget over.
 * To forsøg på at genkøre agentjob `155821242848` blev afvist af GitHub med `job 155821242848 cannot be rerun`. Ingen ny prompt blev startet ved disse forsøg.
-* Den nye depothemmelighed `MISTRAL_API_FOR_GH_ACTIONS` er valgt og mappet til miljøvariablen `MISTRAL_API_KEY`. CI-godkendelse af denne kobling afventer en ny workflow-måling.
+* Den nye depothemmelighed `MISTRAL_API_FOR_GH_ACTIONS` er mappet til miljøvariablen `MISTRAL_API_KEY`. CI-kørsel `50520512831` efter indskrivning `90c5250` målte koblingen grøn end-to-end: `ACP_DIALEKT_OK stopReason=end_turn` og `ACP_GENOPTAGELSE_OK session/load=OK` med `vibe-acp 3.2.7`. Byggeværtsprøvesuiten var også grøn. Kun enhedsjobbet var rødt, og målbyg samt release blev sprunget over.
 
 == Åben blokering og næste arbejdsgang
 
