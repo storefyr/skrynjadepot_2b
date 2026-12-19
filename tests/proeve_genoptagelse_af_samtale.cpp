@@ -63,6 +63,7 @@ void TestGenoptagelseAfSamtale::load_med_gemt_session_id()
     QJsonObject o = testJsonObj(client.lastSentForTest());
     QCOMPARE(o.value("method").toString(), QString("session/load"));
     QCOMPARE(o.value("params").toObject().value("sessionId").toString(), QString("sess-gammel"));
+    QCOMPARE(o.value("params").toObject().value("cwd").toString(), QDir::homePath());
 }
 
 void TestGenoptagelseAfSamtale::fallback_til_new_ved_load_fejl()

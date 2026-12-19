@@ -68,6 +68,7 @@ void AcpSession::startSession()
 
 void AcpSession::sendSessionNew(const QString& cwd)
 {
+    m_cwd = cwd;
     QJsonObject params;
     params.insert("cwd", cwd);
     params.insert("mcpServers", QJsonArray());
@@ -78,6 +79,7 @@ void AcpSession::sendSessionLoad(const QString& sessionId)
 {
     QJsonObject params;
     params.insert("sessionId", sessionId);
+    params.insert("cwd", m_cwd.isEmpty() ? QDir::homePath() : m_cwd);
     params.insert("mcpServers", QJsonArray());
     sendRequest(AcpProtokol::kSessionLoad, params);
 }

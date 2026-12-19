@@ -1,0 +1,59 @@
+= Beskrivende indskrivning — ACP-dialektspærre
+:lang: da
+
+== Modtager og udgangspunkt
+
+Denne indskrivning er til den næste nystartede stokastiske symbolsyntetisator. Arbejdsgangen er udført af stokastisk symbolsyntetisator nummer 02 i `storefyr/skrynjadepot_2b` på grenen `vibe/acp-dialektspærre-3b42dd`.
+
+Udgangspunktet var `main` ved `c30e103`, hvor `actions: read` var tilføjet workflow-rettighederne. De faste punkter er uændrede: Jolla Phone 2026 med Sailfish OS og aarch64, Qt 5.6 samt mål-enheden som eneste gyldige mål- og verifikationsenhed. Programmel, maskinel og impuls er de danske betegnelser. Artefakter bruger æ, ø, å, sammensatte ord uden bindestreg og ingen stedord.
+
+ACP-sigtet er tværgående: Skrynjaprogram_2b skal altid tale samme ACP-dialekt som seneste `vibe-acp`, og afvigelser skal opdages før målbyg og release mod både seneste agent og rigtige enhedssessioner. Den strategiske manifestrækkefølge med 25 funktioner er ikke ændret. Funktion 24 `skærmbillede_i_session` er stadig den første med `passerer: false`, men ACP-enhedsblokeringen nedenfor skal løses først efter orkestratorens valg.
+
+== Realiserede artefakter
+
+* `tests/acp_dialektprøve.cpp` og `tests/acp_dialektprøve.pro`: GUI-løs prøveramme med appens egne `AcpClient`, `AcpFrameReader` og `AcpProtokol`.
+* `værktøjer/kør_acp_dialektprøve.py`: isoleret byg og kørsel med midlertidig HOME og arbejdsmappe. Standardkæden er `initialize` → `session/new` → `session/set_config_option mode=ask` → `session/prompt` → `stopReason=end_turn`. Tilstanden `--kun-genoptagelse` kører `initialize` → `session/new` → `session/load` uden prompt.
+* `tests/fixtures/acp_dialekt_agent.py`: lokal referenceagent uden netværk eller modelkald.
+* `tests/fixtures/acp_sessioner/syntetisk_runde.json`: syntetisk referencerunde med `oprindelse: syntetisk`. Den er ikke en enhedsoptagelse og må aldrig omdøbes til en sådan.
+* `værktøjer/indlæs_acp_sessionoptagelse.py`: finder JSON-RPC-beskeder rekursivt i `.json` og `.json.gz`, normaliserer identifikatorer for klient og agent, bevarer rækkefølgen af chunks og sanerer samtaletekster, stier, sessionsidentifikatorer, `_meta` og hemmelighedslignende værdier. Eksisterende udfiler overskrives ikke uden `--overskriv`.
+* `værktøjer/tjek_acp_enhedsoptagelser.py`: kræver mindst én fixture med `oprindelse: enhed`, `maskinel: Jolla Phone 2026` og positive målinger af `sessionEstablished`, `permissionRequestReceived`, `promptResponded` og `roundEnded`.
+* `tests/proeve_acp_rygrad.cpp`: afspiller hver chunk i fragmenter gennem `AcpFrameReader` og sammenligner syv `AcpProtokol`-signaler med metadata for prøvedata. Importprøven kontrollerer også sanering og enhedsdækning.
+* `.github/workflows/release.yml`: PR udløser byggeværtsprøvesuite og to ACP-job. `acp_dialekt_seneste_agent` installerer `mistral-vibe@latest` og kører både promptkæden og genoptagelse. `acp_dialekt_enhedsoptagelser` kræver rigtig enhedsdækning. Begge job er afhængigheder for `maalbyg-rpm` og `udgiv-release`; disse to job er fravalgt på PR.
+* `kilder/acpsession.cpp` og `kilder/acpsession.h`: sessionens `cwd` gemmes ved `session/new` og medsendes ved `session/load`; hjemsmappen bruges som faldback efter genstart.
+* `projektbeskrivelse.adoc` og manifestets topnøgle `acp_dialektspærre`: spejlet status og artefaktkontrakt.
+
+Prøveførstindskrivninger i arbejdsgangen er `8dce5a5`, `bd2edd0` og `69308f2`. Seneste git-historik er den autoritative liste over efterfølgende indskrivninger.
+
+== Målte resultater
+
+* Grundlinjen før ændringer: hele QtTest-suiten `ALL TESTS PASSED`.
+* Seneste agent installeret med `uv tool install 'mistral-vibe@latest'`: `mistral-vibe 3.2.7`.
+* Rigtig agent, standardkæde gennem appens klasser: `ACP_DIALEKT_OK stopReason=end_turn`, exit 0. Én minimal prompt blev godkendt og kørt med den konfigurerede `MISTRAL_API_KEY`.
+* Før rettelsen gav `session/load` uden `cwd` mod agent 3.2.7 JSON-RPC `-32602` og `Invalid params`.
+* Efter rettelsen gav rigtig agent med `--kun-genoptagelse`: `ACP_GENOPTAGELSE_OK session/load=OK`, exit 0. Denne kørsel indeholdt ingen prompt.
+* Lokal referenceagent: både `ACP_DIALEKT_OK stopReason=end_turn` og `ACP_GENOPTAGELSE_OK session/load=OK`, exit 0.
+* QtTest efter workflow og rettelsen af `cwd`: alle funktionelle delprøver grønne, herunder 16 i `TestByggestiOgLogfil` og 18 i `TestAcpRygrad`. Oprydningsprøverne fejlede kun, så længe nye filer var uindskrevne.
+* Endelig suite efter realiseringsindskrivning `04de452`: `ALL TESTS PASSED`, exit 0 og rent git-træ. Alle 16 testklasser var grønne.
+* `python3 værktøjer/tjek_acp_enhedsoptagelser.py`: exit 1 med `ACP_ENHEDSDÆKNING_FEJL`, fordi ingen rigtige enhedsoptagelser findes. Dette er en tilsigtet og åben spærre, ikke en godkendt tilstand.
+* `gh run list --repo storefyr/skrynjadepot_2b` virkede efter `c30e103` og returnerede kørselsstatus uden 403.
+
+== Åben blokering og næste arbejdsgang
+
+Der fandtes ingen mapper `~/.vibe/logs/session/unified` i sandkassen, og depotet indeholdt ingen rigtige enhedschunks. Enhedsdelen er derfor ikke opfyldt. CI-jobbet `acp_dialekt_enhedsoptagelser` skal forblive rødt, indtil følgende er gjort:
+
+. På Jolla Phone 2026 findes en reel session under `~/.vibe/logs/session/unified/<session-id>/chunks/` med `.json`-filer. Kopier chunks til et midlertidigt sted uden at ændre originalerne.
+. Kør `python3 værktøjer/indlæs_acp_sessionoptagelse.py --chunks-mappe <midlertidig_chunks_mappe> --udfil tests/fixtures/acp_sessioner/<saneret_sessionsnavn>.json --oprindelse enhed --agent-version <målt_version>`.
+. Kontrollér den sanerede JSON manuelt før indskrivning. Rigtige samtaletekster, hemmeligheder, private stier og rå sessionsidentifikatorer må ikke komme i depotet. Bevar `oprindelse: enhed` og `maskinel: Jolla Phone 2026` kun når kilden faktisk er enheden.
+. Kør `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` og `python3 værktøjer/tjek_acp_enhedsoptagelser.py`. Begge skal være grønne. Opdatér derefter status i plan, manifest og denne indskrivning i samme PR.
+
+`MISTRAL_API_KEY` skal findes som Actions-hemmelighed for jobbet med rigtig agent. Hemmelighedsværdier kan aldrig aflæses via API; kun metadata og status kan aflæses. `actions: read` fra `c30e103` skal bevares. Hvis 403 fortsat opstår, kontrolleres repo-indstillingen Settings → Actions → General → Workflow permissions; forgængeren angiver read/write som løsning. Indstillingen er ikke ændret i denne arbejdsgang.
+
+== Arvede driftsregler
+
+* Hent altid filer fra `raw.githubusercontent.com` med commit-SHA i URL'en, aldrig via `/main/`.
+* Kør `devel-su`-kommandoer én ad gangen; kølagte linjer kan opfattes som kodeord.
+* Kommandoen `timeout` findes ikke på Sailfish OS.
+* Kontrollér eksistens og kollision af data i `/tmp` før brug; nye kørsler bruger entydige midlertidige mapper.
+* Appen understøtter `--diagnose` og `--selvtest`; verdict og log ligger i app-data-mappen.
+* Midlertidige omgåelser skal fjernes straks. Ingen sådan omgåelse er efterladt i denne arbejdsgang.
+* Ingen RPM, logfil, hemmelighed eller samtaletranskript skal indskrives.

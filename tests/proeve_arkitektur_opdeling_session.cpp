@@ -68,6 +68,7 @@ void TestArkitekturOpdelingSession::acp_session_haandterer_initialize_new_load_p
     QByteArray loadReq = outSpy.at(2).at(0).value<AcpMessage>().tilJson();
     QCOMPARE(testJsonObj(loadReq).value("method").toString(), QString("session/load"));
     QCOMPARE(testJsonObj(loadReq).value("params").toObject().value("sessionId").toString(), QString("gammel-session"));
+    QCOMPARE(testJsonObj(loadReq).value("params").toObject().value("cwd").toString(), QString("/tmp/arbejde"));
     qint64 loadId = testIdOf(loadReq);
 
     session.sendSessionPrompt("Hej agent");

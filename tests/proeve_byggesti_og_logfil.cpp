@@ -27,6 +27,7 @@ private slots:
     void spec_og_yaml_er_konsistente_med_pro();
     void ingen_rpm_eller_log_i_depotet();
     void release_workflow_bygger_og_udgiver_rpm();
+    void acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_release();
     void verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n();
 private:
     QString readLines(int& count);
@@ -277,6 +278,23 @@ void TestByggestiOgLogfil::release_workflow_bygger_og_udgiver_rpm()
     QVERIFY2(wf.contains("action-gh-release") || wf.contains("gh release create"), "workflow skal oprette GitHub Release");
     QVERIFY2(wf.contains("*.rpm"), "release skal vedhæfte rpm-filen");
     QVERIFY2(!wf.contains("git add"), "workflow må ikke commite rpm ind i depotet");
+}
+
+void TestByggestiOgLogfil::acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_release()
+{
+    QString wf = testReadSource(".github/workflows/release.yml");
+    QVERIFY2(wf.contains("pull_request"), "ACP-spærren skal også køres på PR");
+    QVERIFY2(wf.contains("acp_dialekt_seneste_agent"), "job for seneste agent mangler");
+    QVERIFY2(wf.contains("acp_dialekt_enhedsoptagelser"), "job for enhedsoptagelser mangler");
+    QVERIFY2(wf.contains("uv tool install \"mistral-vibe@latest\""), "seneste agent skal installeres uden versionsfiksering");
+    QVERIFY2(wf.contains("kør_acp_dialektprøve.py"), "den faste ACP-kæde skal køres gennem appens klasser");
+    QVERIFY2(wf.contains("tjek_acp_enhedsoptagelser.py"), "enhedsdækning skal kontrolleres særskilt");
+    QString afhaengigheder = "needs:\n      - byggevaertstest\n      - acp_dialekt_seneste_agent\n      - acp_dialekt_enhedsoptagelser";
+    QCOMPARE(wf.count(afhaengigheder), 2);
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/tests/acp_dialektprøve.cpp"), "ACP-prøverammen uden GUI mangler");
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/kør_acp_dialektprøve.py"), "starteren for ACP-prøverammen mangler");
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/indlæs_acp_sessionoptagelse.py"), "importværktøjet for sanerede optagelser mangler");
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/tjek_acp_enhedsoptagelser.py"), "kontrollen af enhedsdækning mangler");
 }
 
 void TestByggestiOgLogfil::verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n()

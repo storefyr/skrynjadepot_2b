@@ -32,6 +32,43 @@
     "harbour": "Appnavnet beholder `harbour-`-præfikset; kun tilladte importer.",
     "navngivning": "Selvdokumenterende navne uden afkortninger eller præfiks-koder: fragilitet_... — aldrig fra-...; arkitektur_... — aldrig ark-...; støj-... er i orden, fordi støj er hele ordet. Undtagelse: historiske id'er i lukkede triageposter (ark-*, fra-*, støj-*, test-*) er uforanderlige log og omdøbes ikke; reglen gælder alle nye navne."
   },
+  "acp_dialektspærre": {
+    "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
+    "status": "delvist realiseret — enhedsoptagelser mangler",
+    "seneste_agent": {
+      "installation": "uv tool install \"mistral-vibe@latest\"",
+      "målt_version": "3.2.7",
+      "fast_kæde": ["initialize", "session/new", "session/set_config_option mode=ask", "session/prompt", "stopReason=end_turn"],
+      "resultat": "grøn — ACP_DIALEKT_OK stopReason=end_turn",
+      "genoptagelse": "grøn — ACP_GENOPTAGELSE_OK session/load=OK uden prompt",
+      "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd"
+    },
+    "enhedsoptagelser": {
+      "maskinel": "Jolla Phone 2026",
+      "status": "blokeret — ingen rigtige optagelser fandtes i sandkassen; syntetisk_runde.json opfylder ikke kravet",
+      "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
+      "import": "python3 værktøjer/indlæs_acp_sessionoptagelse.py --chunks-mappe <chunks> --udfil tests/fixtures/acp_sessioner/<session>.json --oprindelse enhed --agent-version <version>",
+      "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
+    },
+    "ci": {
+      "workflow": ".github/workflows/release.yml",
+      "job_seneste_agent": "acp_dialekt_seneste_agent",
+      "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
+      "spærrer": ["maalbyg-rpm", "udgiv-release"],
+      "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
+      "hemmelighed": "MISTRAL_API_KEY skal konfigureres som Actions-hemmelighed; værdier kan ikke aflæses via API",
+      "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
+    },
+    "artefakter": [
+      "tests/acp_dialektprøve.cpp",
+      "tests/acp_dialektprøve.pro",
+      "værktøjer/kør_acp_dialektprøve.py",
+      "værktøjer/indlæs_acp_sessionoptagelse.py",
+      "værktøjer/tjek_acp_enhedsoptagelser.py",
+      "tests/fixtures/acp_sessioner/syntetisk_runde.json",
+      "indskrivninger/acp_dialektspærre_status.adoc"
+    ]
+  },
   "arbejdsregler": [
     "Én funktion ad gangen i strategisk_rækkefølge — ingen trin springes over; særligt stop_og_afvis må ikke springes over.",
     "Intet implementeres uden den parrede test: tests/tst_*.cpp indskrives før den kilde, den afprøver, og registreres i tests/tests.pro.",
