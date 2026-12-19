@@ -98,3 +98,7 @@ Enhedsdelen er stadig ikke opfyldt. CI-jobbet `acp_dialekt_enhedsoptagelser` ska
 . Den eksterne importvej (`værktøjer/indlæs_acp_sessionoptagelse.py`) beholdes til ældre optagelser. Direkte push fra telefonen udsættes til funktion 25 og dens terminal-/hemmelighedsrammer.
 
 En rigtig agentprompt i CI eller på enheden kræver udtrykkelig godkendelse umiddelbart før kørslen, fordi den medfører betaling.
+
+=== Målt CI-resultat for indskrivning fbb0a21
+
+* CI-kørsel `50529059103` for PR #2 efter push af `a75dc45` og `fbb0a21`: byggeværtsprøvesuiten **success** med `ALL TESTS PASSED` for alle 16 testklasser, herunder de nye optagelsesprøver. Jobbet med seneste agent **success** med `vibe-acp 3.2.7`, `ACP_DIALEKT_OK stopReason=end_turn` og `ACP_GENOPTAGELSE_OK session/load=OK`. Enhedsjobbet **failure** som tilsigtet med `ACP_ENHEDSDÆKNING_FEJL`, fordi ingen sanerede optagelser fra Jolla Phone 2026 endnu findes. Målbyg og release **skipped**. Den betalte agentprompt i dette job er godkendt under orkestratorens stående fuldmagt af 2026-12-19.
