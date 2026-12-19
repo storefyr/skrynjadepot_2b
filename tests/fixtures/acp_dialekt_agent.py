@@ -24,7 +24,7 @@ def main():
         params = message.get("params", {})
         if method == "initialize":
             response(identifier, {"protocolVersion": 1, "agentCapabilities": {}, "agentInfo": {"name": "lokal-prøve", "version": "lokal-prøve"}})
-        elif method == "session/new":
+        elif method in ("session/new", "session/load"):
             response(identifier, {"sessionId": session_id, "configOptions": []})
         elif method == "session/set_config_option":
             response(identifier, {"configOptions": [{"id": params.get("configId"), "currentValue": params.get("value"), "type": "select", "options": []}]})

@@ -394,7 +394,7 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
       {"jsonrpc":"2.0","id":8,"result":{"sessionId":"rå-session"}},
       {"jsonrpc":"2.0","id":9,"method":"session/set_config_option","params":{"sessionId":"rå-session","configId":"mode","value":"ask"}},
       {"jsonrpc":"2.0","id":9,"result":{"configOptions":[]}},
-      {"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"rå-session","options":[{"optionId":"allow","title":"UDSKIFT_HEMMELIGHED"}]}},
+      {"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"rå-session","options":[{"optionId":"allow","title":"UDSKIFT_HEMMELIGHED","path":"/home/defaultuser/privat/fil"}]}},
       {"jsonrpc":"2.0","id":10,"method":"session/prompt","params":{"sessionId":"rå-session","prompt":[{"type":"text","text":"hemmelig prompt"}]}},
       {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hemmeligt svar"}}}},
       {"jsonrpc":"2.0","id":10,"result":{"stopReason":"end_turn"}},

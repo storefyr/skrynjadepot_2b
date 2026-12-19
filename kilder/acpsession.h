@@ -48,6 +48,7 @@ private:
     AcpProtokol* m_protokol;
     SessionStore* m_store;
     QString m_sessionId;
+    QString m_cwd;
     QString m_stopReason;
     bool m_hadRestoredHistory;
 };
