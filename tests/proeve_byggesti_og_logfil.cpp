@@ -136,9 +136,10 @@ void TestByggestiOgLogfil::kilder_filnavne_matcher_klassenavne()
     const char* forventede[] = {
         "logfile", "acpframereader", "acpmessage", "agentprocess", "acpprotokol",
         "acpsession", "acpclient", "conversationmodel", "sessionstore", "toolcallmodel",
-        "permissionmodel", "diffmodel", "configurationmodel", "konfiguration", "selftest", "main"
+        "permissionmodel", "diffmodel", "configurationmodel", "konfiguration", "selftest", "acpoptagelse", "main"
     };
-    for (int i = 0; i < 16; ++i) {
+    const int antalKlasser = sizeof(forventede) / sizeof(forventede[0]);
+    for (int i = 0; i < antalKlasser; ++i) {
         QString base = QString::fromLatin1(forventede[i]);
         if (base != "main")
             QVERIFY2(QFileInfo::exists(kilderDir.filePath(base + ".h")), qPrintable(base + ".h mangler"));
@@ -296,6 +297,10 @@ void TestByggestiOgLogfil::acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_rele
     QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/kør_acp_dialektprøve.py"), "starteren for ACP-prøverammen mangler");
     QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/indlæs_acp_sessionoptagelse.py"), "importværktøjet for sanerede optagelser mangler");
     QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/tjek_acp_enhedsoptagelser.py"), "kontrollen af enhedsdækning mangler");
+    QString main = testReadSource("kilder/main.cpp");
+    QVERIFY2(main.contains("--optag-acp"), "appens ACP-optagelsesflag mangler");
+    QVERIFY2(main.contains("setOptagAcp"), "selvtest modtager ikke ACP-optagelsesstien");
+    QVERIFY2(main.contains("optagAcp && !selfTest"), "--optag-acp skal afvises uden --selvtest");
 }
 
 void TestByggestiOgLogfil::verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n()
