@@ -82,7 +82,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50535551702 for 440d47784a957db6d8cd25651abe733b0f2d8424: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped",
+      "seneste_målte_pr_kørsel": "50537243234 for 452cfcf8855579e94b66911afe15be2fbe8c08d4: automatiseringsslot og byggeværtsprøvesuite success; seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },

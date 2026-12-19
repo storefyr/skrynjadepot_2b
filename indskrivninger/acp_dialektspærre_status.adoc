@@ -131,6 +131,7 @@ Dette var en midlertidig overførselsomgåelse, ikke en release og ikke en opfyl
 
 * `bash -n værktøjer/gennemfør_acp_enhedsoptagelse.sh` og `python3 tests/proeve_acp_enhedsautomatisering.py` er målt grønne med `ACP_ENHEDSAUTOMATISERING_OK`. Prøven simulerer standardforløbet uden argumenter, lokal artefakttilstand uden `gh`, checksummis-match og afvisning af `oprindelse: sandkasse`; ingen rigtig enhed, installation eller agentprompt er kørt i sandkassen.
 * Scriptet og den parrede Python-prøve er registreret med filtilstand 755. C++-slotten `acp_enhedsautomatisering_koerer_parrede_shellproever` kører Python-prøven som del af byggeværtsprøvesuiten.
+* CI-kørsel `50537243234` for `452cfcf8855579e94b66911afe15be2fbe8c08d4` målte slotten som **PASS** og hele byggeværtsprøvesuiten som **success** med `ALL TESTS PASSED` for 16 testklasser. Seneste agent var **success** med `vibe-acp 3.2.7`, `ACP_DIALEKT_OK` og `ACP_GENOPTAGELSE_OK`; enhedsjobbet var forventet **failure**, og målbyg samt release var **skipped**.
 
 === Næste skridt for orkestratoren
 
