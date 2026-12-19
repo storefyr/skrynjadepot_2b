@@ -32,7 +32,8 @@ Prøveførstindskrivninger i arbejdsgangen er `8dce5a5`, `bd2edd0` og `69308f2`.
 * Før rettelsen gav `session/load` uden `cwd` mod agent 3.2.7 JSON-RPC `-32602` og `Invalid params`.
 * Efter rettelsen gav rigtig agent med `--kun-genoptagelse`: `ACP_GENOPTAGELSE_OK session/load=OK`, exit 0. Denne kørsel indeholdt ingen prompt.
 * Lokal referenceagent: både `ACP_DIALEKT_OK stopReason=end_turn` og `ACP_GENOPTAGELSE_OK session/load=OK`, exit 0.
-* QtTest efter workflow og rettelsen af `cwd`: alle funktionelle delprøver grønne, herunder 16 i `TestByggestiOgLogfil` og 18 i `TestAcpRygrad`. Oprydningsprøverne fejlede kun, så længe nye filer var uindskrevne; den endelige suite skal køres igen efter sidste indskrivning.
+* QtTest efter workflow og rettelsen af `cwd`: alle funktionelle delprøver grønne, herunder 16 i `TestByggestiOgLogfil` og 18 i `TestAcpRygrad`. Oprydningsprøverne fejlede kun, så længe nye filer var uindskrevne.
+* Endelig suite efter realiseringsindskrivning `04de452`: `ALL TESTS PASSED`, exit 0 og rent git-træ. Alle 16 testklasser var grønne.
 * `python3 værktøjer/tjek_acp_enhedsoptagelser.py`: exit 1 med `ACP_ENHEDSDÆKNING_FEJL`, fordi ingen rigtige enhedsoptagelser findes. Dette er en tilsigtet og åben spærre, ikke en godkendt tilstand.
 * `gh run list --repo storefyr/skrynjadepot_2b` virkede efter `c30e103` og returnerede kørselsstatus uden 403.
 
