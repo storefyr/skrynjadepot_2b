@@ -129,7 +129,7 @@ def main():
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert_success(syntax, "bash -n")
     script_text = SCRIPT.read_text(encoding="utf-8")
-    for required in ("DEFAULT_RUN_ID", "DEFAULT_EXPECTED_SHA", "DEFAULT_RPM_NAME", "50619621632", "harbour-skrynja-2-99.0.1-1.aarch64.rpm", "fed0264da043194b63253fe9f950ac90138d69daecb95d37ad5bc0392d471749"):
+    for required in ("DEFAULT_RUN_ID", "DEFAULT_EXPECTED_SHA", "DEFAULT_RPM_NAME", "50644665552", "harbour-skrynja-2-99.0.2-1.aarch64.rpm", "5b1e7bc4f206ef08dc95d8064be91debc7eaa1449e8eb8d9f1ae668bfe961834"):
         if required not in script_text:
             raise AssertionError("manglende indbygget standardmetadata: " + required)
     for forbidden in ("SKRYNJA_MANIFEST", "tjek_acp_enhedsoptagelser.py", "ROOT="):
