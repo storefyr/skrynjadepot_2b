@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret og målt grøn — den offline resanerede optagelse er manuelt kontrolleret og importeret uændret i 21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea; CI-kørsel 50647198374 for c11833825b2a8bb38adefefbc232a7db84db3537 målte byggeværtsprøvesuite, seneste agent og enhedsoptagelser som success; målbyg og release var skipped på PR",
+    "status": "realiseret, integreret og publiceret — PR #2 er integreret med integrationscommit 3f73f47ed9f5a423a13fee78b4e4f4b57cde323e, og release v1.0.21 er publiceret efter grøn kørsel 50665419879; den kontrollerede enhedsfixture og alle ACP-job er grønne, mens installation af RPM’en fra releasen på Jolla Phone 2026 og funktion 24 afventer separate beslutninger",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -115,9 +115,29 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50647198374 for c11833825b2a8bb38adefefbc232a7db84db3537 efter fixtureimport: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste agent success med vibe-acp 3.2.7, ACP_DIALEKT_OK og ACP_GENOPTAGELSE_OK; enhedsoptagelser success med ACP_ENHEDSDÆKNING_OK filer=jolla_phone_2026.json; målbyg og release skipped",
+      "seneste_målte_pr_kørsel": "50647744927 for 617886a933e2aa7b14d3974a575a5d23dcc03f7a før integration: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste agent success med vibe-acp 3.2.7, ACP_DIALEKT_OK og ACP_GENOPTAGELSE_OK; enhedsoptagelser success med ACP_ENHEDSDÆKNING_OK filer=jolla_phone_2026.json; målbyg og release skipped",
+      "seneste_målte_release_kørsel": "50665419879 for tag v1.0.21 og commit 3f73f47ed9f5a423a13fee78b4e4f4b57cde323e: byggeværtsprøvesuite, seneste agent, enhedsoptagelser, Sailfish SDK-målbyg og oprettelse af GitHub Release alle success",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
+    },
+    "integration_og_release": {
+      "pull_request": 2,
+      "pull_request_status": "integreret 2026-12-20T18:45:31Z",
+      "integrationscommit": "3f73f47ed9f5a423a13fee78b4e4f4b57cde323e",
+      "main_verifikation": "Lokal main er fast-forwarded til integrationscommit’et og måler ACP_ENHEDSDÆKNING_OK samt ALL TESTS PASSED for 16 testklasser; workflowet har ingen trigger for almindelige push til main",
+      "tag": "v1.0.21",
+      "tag_mål": "3f73f47ed9f5a423a13fee78b4e4f4b57cde323e",
+      "release_kørsel": "50665419879",
+      "release_kørsel_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/50665419879",
+      "release_resultat": "success for byggeværtsprøvesuite, seneste agent, enhedsoptagelser, Sailfish SDK-målbyg og oprettelse af GitHub Release",
+      "release_url": "https://github.com/storefyr/skrynjadepot_2b/releases/tag/v1.0.21",
+      "publiceret": "2026-12-20T18:53:40Z",
+      "rpm_fil": "harbour-skrynja-2-1.0.21-1.aarch64.rpm",
+      "rpm_størrelse_bytes": 205748,
+      "rpm_sha256": "0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319",
+      "rpm_verifikation": "Downloadet release-artefakt er verificeret som RPM v3.0 bin AArch64; rpm-forespørgsel var ikke tilgængelig i sandkassen",
+      "status": "Release er publiceret og artefaktet verificeret; RPM’en er ikke installeret på Jolla Phone 2026, og en ny enhedsselvtest er ikke målt",
+      "funktion_24": "Pauset efter udtrykkelig orkestratorbesked og må ikke startes uden ny instruks"
     },
     "artefakter": [
       "tests/acp_dialektprøve.cpp",
