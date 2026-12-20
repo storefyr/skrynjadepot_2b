@@ -10,6 +10,7 @@
 
 class QIODevice;
 class AcpFrameReader;
+class AcpOptagelse;
 class AcpProtokol;
 class AcpSession;
 class AgentProcess;
@@ -38,6 +39,8 @@ public:
     ~AcpClient();
 
     virtual bool startAgent();
+    bool startAcpOptagelse(const QString& udfil);
+    bool stopAcpOptagelse();
     void sendInitialize();
     QString lastError() const;
     AgentProcess* agentProcess() const;
@@ -105,10 +108,11 @@ protected:
 
     qint64 sendRequest(const QString& method, const QJsonObject& params);
     void sendMessage(const AcpMessage& message);
-    virtual void write(const QByteArray& line);
+    virtual void write(const QByteArray& line, const AcpMessage& message);
 
     AgentProcess* m_process;
     AcpFrameReader* m_reader;
+    AcpOptagelse* m_optagelse;
     QIODevice* m_udEnhed;
     AcpProtokol* m_protokol;
     AcpSession* m_session;

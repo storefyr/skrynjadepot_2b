@@ -1,0 +1,1145 @@
+{
+  "agent_version": "3.0.2",
+  "beskrivelse": "Optaget direkte fra appens ACP-trafik; én besked pr. chunk. Saneret før skrivning.",
+  "chunks": [
+    [
+      {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "clientCapabilities": {
+            "fs": {
+              "available": true
+            }
+          },
+          "clientInfo": {
+            "name": "[SANERET]",
+            "version": "1.0.0"
+          },
+          "protocolVersion": 1
+        }
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "agentCapabilities": {
+            "loadSession": true,
+            "promptCapabilities": {
+              "audio": false,
+              "embeddedContext": true,
+              "image": true
+            },
+            "sessionCapabilities": {
+              "close": {},
+              "fork": {},
+              "list": {}
+            }
+          },
+          "agentInfo": {
+            "name": "[SANERET]",
+            "title": "[SANERET]",
+            "version": "3.0.2"
+          },
+          "authMethods": [
+            {
+              "description": "[SANERET]",
+              "id": "browser-auth",
+              "name": "[SANERET]"
+            }
+          ],
+          "protocolVersion": 1
+        }
+      }
+    ],
+    [
+      {
+        "id": 2,
+        "jsonrpc": "2.0",
+        "method": "session/load",
+        "params": {
+          "cwd": "[SANERET]",
+          "mcpServers": [],
+          "sessionId": "saneret-session"
+        }
+      }
+    ],
+    [
+      {
+        "error": {
+          "code": -32603,
+          "data": {
+            "details": "[SANERET]"
+          },
+          "message": "[SANERET]"
+        },
+        "id": 2,
+        "jsonrpc": "2.0"
+      }
+    ],
+    [
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "method": "session/new",
+        "params": {
+          "cwd": "[SANERET]",
+          "mcpServers": []
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 0
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": 3,
+        "jsonrpc": "2.0",
+        "result": {
+          "configOptions": [
+            {
+              "category": "mode",
+              "currentValue": "accept-edits",
+              "id": "mode",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "ask"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "accept-edits"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "smart-approve"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "auto-approve"
+                }
+              ],
+              "type": "select"
+            },
+            {
+              "category": "model",
+              "currentValue": "mistral-large-4-0-3",
+              "id": "model",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "mistral-large-4-0-3"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "glm-5-3"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "zai-glm-5-3-flash"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "mistral-medium-3.5"
+                }
+              ],
+              "type": "select"
+            },
+            {
+              "category": "thinking",
+              "currentValue": "high",
+              "id": "thinking",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "name": "[SANERET]",
+                  "value": "low"
+                },
+                {
+                  "name": "[SANERET]",
+                  "value": "medium"
+                },
+                {
+                  "name": "[SANERET]",
+                  "value": "high"
+                }
+              ],
+              "type": "select"
+            }
+          ],
+          "modes": {
+            "availableModes": [
+              {
+                "description": "[SANERET]",
+                "id": "ask",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "id": "accept-edits",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "id": "smart-approve",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "id": "auto-approve",
+                "name": "[SANERET]"
+              }
+            ],
+            "currentModeId": "accept-edits"
+          },
+          "sessionId": "saneret-session"
+        }
+      }
+    ],
+    [
+      {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "method": "session/set_config_option",
+        "params": {
+          "configId": "mode",
+          "sessionId": "saneret-session",
+          "value": "ask"
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "availableCommands": [
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              },
+              {
+                "description": "[SANERET]",
+                "input": {
+                  "hint": "[SANERET]"
+                },
+                "name": "[SANERET]"
+              }
+            ],
+            "sessionUpdate": "available_commands_update"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": 4,
+        "jsonrpc": "2.0",
+        "result": {
+          "configOptions": [
+            {
+              "category": "mode",
+              "currentValue": "ask",
+              "id": "mode",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "ask"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "accept-edits"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "smart-approve"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "auto-approve"
+                }
+              ],
+              "type": "select"
+            },
+            {
+              "category": "model",
+              "currentValue": "mistral-large-4-0-3",
+              "id": "model",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "mistral-large-4-0-3"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "glm-5-3"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "zai-glm-5-3-flash"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "mistral-medium-3.5"
+                }
+              ],
+              "type": "select"
+            },
+            {
+              "category": "thinking",
+              "currentValue": "high",
+              "id": "thinking",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "name": "[SANERET]",
+                  "value": "low"
+                },
+                {
+                  "name": "[SANERET]",
+                  "value": "medium"
+                },
+                {
+                  "name": "[SANERET]",
+                  "value": "high"
+                }
+              ],
+              "type": "select"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "method": "session/set_config_option",
+        "params": {
+          "configId": "model",
+          "sessionId": "saneret-session",
+          "value": "mistral-large-4-0-3"
+        }
+      }
+    ],
+    [
+      {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "method": "session/prompt",
+        "params": {
+          "prompt": [
+            {
+              "text": "[SANERET]",
+              "type": "text"
+            }
+          ],
+          "sessionId": "saneret-session"
+        }
+      }
+    ],
+    [
+      {
+        "id": 5,
+        "jsonrpc": "2.0",
+        "result": {
+          "configOptions": [
+            {
+              "category": "mode",
+              "currentValue": "ask",
+              "id": "mode",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "ask"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "accept-edits"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "smart-approve"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "auto-approve"
+                }
+              ],
+              "type": "select"
+            },
+            {
+              "category": "model",
+              "currentValue": "mistral-large-4-0-3",
+              "id": "model",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "mistral-large-4-0-3"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "glm-5-3"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "zai-glm-5-3-flash"
+                },
+                {
+                  "description": "[SANERET]",
+                  "name": "[SANERET]",
+                  "value": "mistral-medium-3.5"
+                }
+              ],
+              "type": "select"
+            },
+            {
+              "category": "thinking",
+              "currentValue": "high",
+              "id": "thinking",
+              "name": "[SANERET]",
+              "options": [
+                {
+                  "name": "[SANERET]",
+                  "value": "low"
+                },
+                {
+                  "name": "[SANERET]",
+                  "value": "medium"
+                },
+                {
+                  "name": "[SANERET]",
+                  "value": "high"
+                }
+              ],
+              "type": "select"
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "session_info_update",
+            "title": "[SANERET]",
+            "updatedAt": "[SANERET]"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-1",
+            "sessionUpdate": "user_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 0
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 0
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-2",
+            "sessionUpdate": "agent_thought_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-3",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 0
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-3",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-3",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 8204
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "kind": "execute",
+            "rawInput": {
+              "command": "[SANERET]"
+            },
+            "sessionUpdate": "tool_call",
+            "status": "in_progress",
+            "title": "[SANERET]",
+            "toolCallId": "saneret-toolskald-1"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": 10001,
+        "jsonrpc": "2.0",
+        "method": "session/request_permission",
+        "params": {
+          "options": [
+            {
+              "kind": "allow_once",
+              "name": "[SANERET]",
+              "optionId": "allow_once"
+            },
+            {
+              "kind": "allow_always",
+              "name": "[SANERET]",
+              "optionId": "allow_always"
+            },
+            {
+              "kind": "allow_always",
+              "name": "[SANERET]",
+              "optionId": "allow_always_permanent"
+            },
+            {
+              "kind": "reject_once",
+              "name": "[SANERET]",
+              "optionId": "reject_once"
+            }
+          ],
+          "sessionId": "saneret-session",
+          "toolCall": {
+            "toolCallId": "saneret-toolskald-1"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": 10001,
+        "jsonrpc": "2.0",
+        "result": {
+          "outcome": {
+            "optionId": "allow_once",
+            "outcome": "selected"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": [
+              {
+                "content": {
+                  "text": "[SANERET]",
+                  "type": "text"
+                },
+                "type": "content"
+              }
+            ],
+            "kind": "execute",
+            "rawOutput": {
+              "output": "[SANERET]",
+              "stderr": "[SANERET]",
+              "stdout": "[SANERET]",
+              "truncated": false
+            },
+            "sessionUpdate": "tool_call_update",
+            "status": "completed",
+            "toolCallId": "saneret-toolskald-1"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 8204
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "content": {
+              "text": "[SANERET]",
+              "type": "text"
+            },
+            "messageId": "saneret-besked-4",
+            "sessionUpdate": "agent_message_chunk"
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 8306
+          }
+        }
+      }
+    ],
+    [
+      {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "saneret-session",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "size": 400000,
+            "used": 8306
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": 6,
+        "jsonrpc": "2.0",
+        "result": {
+          "stopReason": "end_turn",
+          "usage": {
+            "cachedReadTokens": "[FILTRERET]",
+            "inputTokens": "[FILTRERET]",
+            "outputTokens": "[FILTRERET]",
+            "totalTokens": "[FILTRERET]"
+          }
+        }
+      }
+    ]
+  ],
+  "cpu_arkitektur": "arm64",
+  "forventede_signaler": {
+    "agentMessageChunk": 10,
+    "configOptionResponded": 2,
+    "initializeResponded": 1,
+    "permissionRequestReceived": 1,
+    "promptResponded": 1,
+    "roundEnded": 1,
+    "sessionEstablished": 1
+  },
+  "klientforespørgsler": [
+    {
+      "id": 1,
+      "metode": "initialize"
+    },
+    {
+      "id": 2,
+      "metode": "session/load"
+    },
+    {
+      "id": 3,
+      "metode": "session/new"
+    },
+    {
+      "id": 4,
+      "metode": "session/set_config_option"
+    },
+    {
+      "id": 5,
+      "metode": "session/set_config_option"
+    },
+    {
+      "id": 6,
+      "metode": "session/prompt"
+    }
+  ],
+  "maskinel": "Jolla Phone 2026",
+  "oprindelse": "enhed",
+  "sanering": [
+    "samtaletekster",
+    "stier",
+    "sessionsidentifikatorer",
+    "hemmelighedslignende værdier",
+    "_meta"
+  ],
+  "offline_resanering": {
+    "kilde_fixture_sha256": "548847713d806d841586c2bbaddf5e0b0275be7bd4c977e0847a7f1bcce27147",
+    "metode": "Deterministisk sanering af resttekster samt besked- og toolkalds-ID'er; protokol og signaler er uændrede"
+  }
+}

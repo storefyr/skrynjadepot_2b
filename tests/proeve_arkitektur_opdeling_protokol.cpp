@@ -78,6 +78,14 @@ void TestArkitekturOpdelingProtokol::acp_protokol_haandterer_dispatch()
     protokol.handleMessage(AcpMessage::response(promptId, promptResult));
     QCOMPARE(promptSpy.count(), 1);
     QCOMPARE(promptSpy.at(0).at(0).toString(), QString("end_turn"));
+    QCOMPARE(endSpy.count(), 1);
+
+    qint64 cancelledId = protokol.registerRequest("session/prompt");
+    QJsonObject cancelledResult;
+    cancelledResult.insert("stopReason", "cancelled");
+    protokol.handleMessage(AcpMessage::response(cancelledId, cancelledResult));
+    QCOMPARE(promptSpy.count(), 2);
+    QCOMPARE(endSpy.count(), 1);
 
     QJsonObject chunkUpdate;
     chunkUpdate.insert("sessionUpdate", "agent_message_chunk");
@@ -126,7 +134,7 @@ void TestArkitekturOpdelingProtokol::acp_protokol_haandterer_dispatch()
     QCOMPARE(svar.error().value("code").toInt(), -32601);
 
     protokol.handleMessage(AcpMessage::notification("end_turn", QJsonObject()));
-    QCOMPARE(endSpy.count(), 1);
+    QCOMPARE(endSpy.count(), 2);
 }
 
 void TestArkitekturOpdelingProtokol::request_id_bogfoering_i_acp_protokol()

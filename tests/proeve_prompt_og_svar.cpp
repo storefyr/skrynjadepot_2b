@@ -89,10 +89,12 @@ void TestPromptOgSvar::svar_korreleres_paa_request_id()
     client.sendSessionPrompt("test");
     qint64 pid = testIdOf(client.lastSentForTest());
     QVERIFY(client.stopReason().isEmpty());
+    QSignalSpy afsluttet(&client, SIGNAL(roundFinished()));
     QJsonObject stop;
     stop.insert("stopReason", "end_turn");
     client.feedBytesForTest(testResponseJson(pid, stop) + "\n");
     QCOMPARE(client.stopReason(), QString("end_turn"));
+    QCOMPARE(afsluttet.count(), 1);
 
     QJsonObject ukendt;
     ukendt.insert("stopReason", "cancelled");

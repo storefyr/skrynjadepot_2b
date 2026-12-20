@@ -78,7 +78,10 @@ void AcpProtokol::handleMessage(const AcpMessage& message)
         } else if (method == kSessionLoad || method == kSessionNew) {
             emit sessionEstablished(result.value("sessionId").toString(), method == kSessionLoad);
         } else if (method == kSessionPrompt) {
-            emit promptResponded(result.value("stopReason").toString());
+            QString stopReason = result.value("stopReason").toString();
+            emit promptResponded(stopReason);
+            if (stopReason == kEndTurn)
+                emit roundEnded();
         } else if (method == kSetConfigOption) {
             emit configOptionResponded(result);
         }

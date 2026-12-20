@@ -2,15 +2,16 @@ name: Målbyg og udgivelse af aarch64-RPM
 
 # Distributionsartefakt for harbour-skrynja-2: mål-byg (aarch64, Qt 5.6)
 # i Sailfish SDK kører på GitHubs runners — aldrig på mål-enheden.
-# Ved push af tag v*.*.* (eller manuel kørsel) bygges RPM'en, byggeværtsprøvesuiten
-# kører først, og der oprettes en GitHub Release med RPM'en vedhæftet.
-# RPM'en lægges aldrig i git-træet — kun som release-asset.
+# PR kører byggeværtsprøvesuiten og begge ACP-spærrer uden målbyg eller release.
+# Ved push af tag v*.*.* (eller manuel kørsel) skal begge ACP-spærrer være grønne,
+# før RPM'en bygges og udgives som GitHub Release. RPM'en lægges aldrig i git-træet.
 
 on:
   push:
     tags:
       - 'v*.*.*'
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: write
@@ -40,8 +41,52 @@ jobs:
           ./proeve_skrynja_2
 
 
+  acp_dialekt_seneste_agent:
+    name: ACP-dialekt — seneste vibe-acp
+    needs: byggevaertstest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_FOR_GH_ACTIONS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Installer Qt5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Installer seneste vibe-acp
+        run: uv tool install "mistral-vibe@latest"
+
+      - name: Kør fast ACP-kæde gennem appens klasser
+        run: python3 "værktøjer/kør_acp_dialektprøve.py" --agent "$HOME/.local/bin/vibe-acp"
+
+      - name: Kør genoptagelse uden prompt
+        run: python3 "værktøjer/kør_acp_dialektprøve.py" --agent "$HOME/.local/bin/vibe-acp" --kun-genoptagelse
+
+  acp_dialekt_enhedsoptagelser:
+    name: ACP-dialekt — optagelser fra Jolla Phone 2026
+    needs: byggevaertstest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Kræv saneret enhedsdækning
+        run: python3 "værktøjer/tjek_acp_enhedsoptagelser.py"
+
   maalbyg-rpm:
     name: Målbyg aarch64-RPM i Sailfish SDK
+    needs:
+      - byggevaertstest
+      - acp_dialekt_seneste_agent
+      - acp_dialekt_enhedsoptagelser
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout med fuld historik
@@ -85,7 +130,10 @@ jobs:
     name: Opret GitHub Release med vedhæftet RPM
     needs:
       - byggevaertstest
+      - acp_dialekt_seneste_agent
+      - acp_dialekt_enhedsoptagelser
       - maalbyg-rpm
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -21,6 +21,7 @@ private slots:
     void suite_omfatter_alle_13_testklasser();
     void faelles_hjaelpere_i_testregistrering_h();
     void ingen_dublerede_slots_paa_tvaers();
+    void ingen_utilsigtede_datafunktioner();
     void ingen_global_settings_mutation_i_tests();
     void meta_test_afledt_af_manifest_ikke_hardkodet();
     void ingen_testkroge_i_produktionsklasser();
@@ -174,6 +175,23 @@ void TestProevesuiteITests::ingen_dublerede_slots_paa_tvaers()
             continue;
         QVERIFY2(it.value().size() == 1,
                  qPrintable("dubleret slot " + it.key() + " i " + it.value().join(",")));
+    }
+}
+
+void TestProevesuiteITests::ingen_utilsigtede_datafunktioner()
+{
+    QDir dir(testRepoRoot() + "/tests");
+    QStringList filer = dir.entryList(QStringList() << "proeve_*.cpp", QDir::Files);
+    QVERIFY(filer.size() >= 16);
+    QRegExp dataRe("void Test\\w+::(\\w+_data)\\(");
+    for (int i = 0; i < filer.size(); ++i) {
+        QString src = testReadSource("tests/" + filer.at(i));
+        int pos = 0;
+        while ((pos = dataRe.indexIn(src, pos)) != -1) {
+            QString slot = dataRe.cap(1);
+            QVERIFY2(false, qPrintable("QtTest kører ikke " + slot + " som test i " + filer.at(i)));
+            pos += dataRe.matchedLength();
+        }
     }
 }
 

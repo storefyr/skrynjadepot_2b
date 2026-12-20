@@ -15,6 +15,7 @@ public:
     explicit SelfTest(AcpClient* client, QObject* parent = 0);
 
     void start(const QString& prompt, const QString& verdictPath);
+    void setOptagAcp(const QString& udfil);
     bool verdictWritten() const;
     QJsonObject verdict() const;
     QString verdictPath() const;
@@ -44,6 +45,9 @@ private:
     AcpClient* m_client;
     QString m_prompt;
     QString m_verdictPath;
+    QString m_optagAcpUdfil;
+    bool m_optagAcpStartet;
+    bool m_optagAcpSkrevet;
     bool m_verdictWritten;
     bool m_promptSent;
     bool m_permissionAnswered;

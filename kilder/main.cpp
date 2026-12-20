@@ -31,11 +31,18 @@ static void injectModels(AcpClient& client, ConversationModel* samtale, ToolCall
 int main(int argc, char *argv[])
 {
     bool selfTest = false;
+    bool optagAcp = false;
     for (int i = 1; i < argc; ++i) {
         if (QByteArray(argv[i]) == "--selvtest")
             selfTest = true;
+        if (QByteArray(argv[i]) == "--optag-acp")
+            optagAcp = true;
         if (QByteArray(argv[i]) == "--diagnose")
             LogFile::setDiagnose(true);
+    }
+    if (optagAcp && !selfTest) {
+        qWarning("--optag-acp kræver --selvtest");
+        return 2;
     }
     if (selfTest) {
         QCoreApplication app(argc, argv);
@@ -54,6 +61,8 @@ int main(int argc, char *argv[])
             base = QDir::tempPath();
         QString verdictPath = base + "/selvtest-verdict.json";
         SelfTest selfTest(&client);
+        if (optagAcp)
+            selfTest.setOptagAcp(base + "/acp_enhedsoptagelse.json");
         QObject::connect(&selfTest, &SelfTest::finished, &app, [](int kode) {
             QCoreApplication::exit(kode);
         });

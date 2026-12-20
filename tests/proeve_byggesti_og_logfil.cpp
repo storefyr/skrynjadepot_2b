@@ -27,7 +27,9 @@ private slots:
     void spec_og_yaml_er_konsistente_med_pro();
     void ingen_rpm_eller_log_i_depotet();
     void release_workflow_bygger_og_udgiver_rpm();
+    void acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_release();
     void verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n();
+    void acp_enhedsautomatisering_koerer_parrede_shellproever();
 private:
     QString readLines(int& count);
     QString m_path;
@@ -135,9 +137,10 @@ void TestByggestiOgLogfil::kilder_filnavne_matcher_klassenavne()
     const char* forventede[] = {
         "logfile", "acpframereader", "acpmessage", "agentprocess", "acpprotokol",
         "acpsession", "acpclient", "conversationmodel", "sessionstore", "toolcallmodel",
-        "permissionmodel", "diffmodel", "configurationmodel", "konfiguration", "selftest", "main"
+        "permissionmodel", "diffmodel", "configurationmodel", "konfiguration", "selftest", "acpoptagelse", "main"
     };
-    for (int i = 0; i < 16; ++i) {
+    const int antalKlasser = sizeof(forventede) / sizeof(forventede[0]);
+    for (int i = 0; i < antalKlasser; ++i) {
         QString base = QString::fromLatin1(forventede[i]);
         if (base != "main")
             QVERIFY2(QFileInfo::exists(kilderDir.filePath(base + ".h")), qPrintable(base + ".h mangler"));
@@ -279,6 +282,28 @@ void TestByggestiOgLogfil::release_workflow_bygger_og_udgiver_rpm()
     QVERIFY2(!wf.contains("git add"), "workflow må ikke commite rpm ind i depotet");
 }
 
+void TestByggestiOgLogfil::acp_dialektspaerre_er_paakraevet_foer_maalbyg_og_release()
+{
+    QString wf = testReadSource(".github/workflows/release.yml");
+    QVERIFY2(wf.contains("pull_request"), "ACP-spærren skal også køres på PR");
+    QVERIFY2(wf.contains("acp_dialekt_seneste_agent"), "job for seneste agent mangler");
+    QVERIFY2(wf.contains("acp_dialekt_enhedsoptagelser"), "job for enhedsoptagelser mangler");
+    QVERIFY2(wf.contains("uv tool install \"mistral-vibe@latest\""), "seneste agent skal installeres uden versionsfiksering");
+    QVERIFY2(wf.contains("MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_FOR_GH_ACTIONS }}"), "den oprettede depothemmelighed skal mappes til prøvescriptets miljøvariabel");
+    QVERIFY2(wf.contains("kør_acp_dialektprøve.py"), "den faste ACP-kæde skal køres gennem appens klasser");
+    QVERIFY2(wf.contains("tjek_acp_enhedsoptagelser.py"), "enhedsdækning skal kontrolleres særskilt");
+    QString afhaengigheder = "needs:\n      - byggevaertstest\n      - acp_dialekt_seneste_agent\n      - acp_dialekt_enhedsoptagelser";
+    QCOMPARE(wf.count(afhaengigheder), 2);
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/tests/acp_dialektprøve.cpp"), "ACP-prøverammen uden GUI mangler");
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/kør_acp_dialektprøve.py"), "starteren for ACP-prøverammen mangler");
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/indlæs_acp_sessionoptagelse.py"), "importværktøjet for sanerede optagelser mangler");
+    QVERIFY2(QFileInfo::exists(testRepoRoot() + "/værktøjer/tjek_acp_enhedsoptagelser.py"), "kontrollen af enhedsdækning mangler");
+    QString main = testReadSource("kilder/main.cpp");
+    QVERIFY2(main.contains("--optag-acp"), "appens ACP-optagelsesflag mangler");
+    QVERIFY2(main.contains("setOptagAcp"), "selvtest modtager ikke ACP-optagelsesstien");
+    QVERIFY2(main.contains("optagAcp && !selfTest"), "--optag-acp skal afvises uden --selvtest");
+}
+
 void TestByggestiOgLogfil::verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n()
 {
     QString sti = testRepoRoot() + "/værktøjer/verificer_paa_enhed.sh";
@@ -376,6 +401,25 @@ exit 0
     QVERIFY2(!kald.contains("api.github.com"), qPrintable("simuleret kørsel ramte api.github.com: " + kald));
     QVERIFY2(kald.contains("releases/latest"), qPrintable("seneste tag skal løses via releases/latest-redirect: " + kald));
     QVERIFY2(kald.contains("releases/download/v1.0.2/harbour-skrynja-2-1.0.2-1.aarch64.rpm"), qPrintable("asset skal hentes via direkte download-URL: " + kald));
+}
+
+void TestByggestiOgLogfil::acp_enhedsautomatisering_koerer_parrede_shellproever()
+{
+    QProcess process;
+    process.setWorkingDirectory(testRepoRoot());
+    process.start("python3", QStringList() << "tests/proeve_acp_enhedsautomatisering.py");
+    QVERIFY2(process.waitForFinished(60000), "ACP-enhedsautomatisering hang");
+    QByteArray output = process.readAllStandardOutput() + process.readAllStandardError();
+    QVERIFY2(process.exitCode() == 0, qPrintable(QString::fromUtf8(output)));
+    QVERIFY(output.contains("ACP_ENHEDSAUTOMATISERING_OK"));
+
+    QProcess resanering;
+    resanering.setWorkingDirectory(testRepoRoot());
+    resanering.start("python3", QStringList() << "tests/proeve_resaner_acp_enhedsoptagelse.py");
+    QVERIFY2(resanering.waitForFinished(60000), "ACP-resanering hang");
+    QByteArray resaneringsoutput = resanering.readAllStandardOutput() + resanering.readAllStandardError();
+    QVERIFY2(resanering.exitCode() == 0, qPrintable(QString::fromUtf8(resaneringsoutput)));
+    QVERIFY(resaneringsoutput.contains("ACP_RESANERINGSPRØVE_OK"));
 }
 
 #include "proeve_byggesti_og_logfil.moc"

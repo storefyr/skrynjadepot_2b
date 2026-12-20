@@ -13,6 +13,7 @@ SOURCES += \
     kilder/acpprotokol.cpp \
     kilder/acpsession.cpp \
     kilder/acpclient.cpp \
+    kilder/acpoptagelse.cpp \
     kilder/conversationmodel.cpp \
     kilder/sessionstore.cpp \
     kilder/toolcallmodel.cpp \
@@ -30,6 +31,7 @@ HEADERS += \
     kilder/acpprotokol.h \
     kilder/acpsession.h \
     kilder/acpclient.h \
+    kilder/acpoptagelse.h \
     kilder/conversationmodel.h \
     kilder/sessionstore.h \
     kilder/toolcallmodel.h \
