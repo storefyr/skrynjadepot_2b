@@ -52,7 +52,7 @@
         "målt_resultat": "pkcon-installation success; validator afviste oprindelse, maskinel og roundEnded; ingen fixture kopieret",
         "kendt_årsag": "Kildeinspection påviste manglende arm64-genkendelse og manglende roundEnded-tælling ved prompt-svar med stopReason=end_turn; den faktiske cpu_arkitektur fra den gamle fixture er ukendt",
         "rettelse": "aarch64 og arm64 genkendes; cpu_arkitektur registreres; AcpProtokol og begge importveje tæller stopReason=end_turn som roundEnded, men ikke cancelled; scriptet viser diagnostiske metadata",
-        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e, d7f6025 og 8656407; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; rettet 99.0.1-artefakt målt i 50619621632; efterfølgende fysisk genkørsel er målt OK, men manuel gennemgang fandt restdata og offline resanering samt import afventer"
+        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e, d7f6025 og 8656407; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; rettet 99.0.1-artefakt målt i 50619621632; efterfølgende fysisk genkørsel målte ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK, men manuel gennemgang fandt restdata og offline resanering samt import afventer"
       },
       "seneste_fysiske_genkørsel": {
         "dato": "2026-12-20",
@@ -110,7 +110,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50644665422 for 6fac7d7e985824cf2b290eb530c0b987e3f7f7fa: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet før fixtureimport; målbyg og release skipped; fysisk 99.0.2-byg er målt OK, men manuel gennemgang fandt restdata og offline resanering afventer",
+      "seneste_målte_pr_kørsel": "50645375910 for 6fb9ab6d5512b38481398ef995182344a00c8c76: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet før fixtureimport; målbyg og release skipped; 99.0.2 er kun målt som SDK-byg i 50644665552, ikke som fysisk enhedskørsel, mens manuel gennemgang fandt restdata og offline resanering afventer",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },
