@@ -52,7 +52,7 @@
         "målt_resultat": "pkcon-installation success; validator afviste oprindelse, maskinel og roundEnded; ingen fixture kopieret",
         "kendt_årsag": "Kildeinspection påviste manglende arm64-genkendelse og manglende roundEnded-tælling ved prompt-svar med stopReason=end_turn; den faktiske cpu_arkitektur fra den gamle fixture er ukendt",
         "rettelse": "aarch64 og arm64 genkendes; cpu_arkitektur registreres; AcpProtokol og begge importveje tæller stopReason=end_turn som roundEnded, men ikke cancelled; scriptet viser diagnostiske metadata",
-        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e; PR-kørsel 50619621517 har værtssuite og seneste agent success; rettet 99.0.1-artefakt målt i 50619621632; godkendt fysisk genkørsel afventer"
+        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e og d7f6025; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; PR-kørsel 50619621517 har værtssuite og seneste agent success; rettet 99.0.1-artefakt målt i 50619621632; godkendt fysisk genkørsel afventer"
       },
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
       "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
@@ -93,7 +93,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50619621517 for 4ff20196fee6c3b5a0d2d24ebd621c2830282549: rettelsens regressionstests og byggeværtsprøvesuite success; seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped",
+      "seneste_målte_pr_kørsel": "50620224255 for d7f6025955c513a8daa964b81aaa46ec2d15871a: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped; raw-script verificeret byte for byte med SHA-256 bbe64fb52aec97ab7c2c41888bfeb6fd2fee09b29bf116aedecf16d01dcd0181",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },
