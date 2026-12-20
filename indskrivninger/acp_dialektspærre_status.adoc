@@ -163,9 +163,17 @@ Orkestratoren installerede den rettede `harbour-skrynja-2-99.0.1-1.aarch64` på 
 * `ACP_ENHEDSOPTAGELSE_OK udfil=/home/defaultuser/acp_enhedsoptagelse.json`.
 * `MANUEL_SANERINGSKONTROL_KRÆVES: Kontrollér filen før den flyttes til tests/fixtures/acp_sessioner/.`
 
-Dette er en målt lokal enhedsvalidering, ikke en grøn CI-konklusion. JSON-filen er endnu ikke manuelt saneringskontrolleret eller overført til depotet, så `acp_dialekt_enhedsoptagelser` skal forblive **Fejl**. Den afviste `99.0.0`-fixture må ikke omdøbes eller genbruges som enhedsdata.
+Dette er en målt lokal enhedsvalidering, ikke en grøn CI-konklusion. Den efterfølgende manuelle kontrol fandt restdata og er dokumenteret nedenfor. Filen er ikke importeret, så `acp_dialekt_enhedsoptagelser` skal forblive **Fejl**. Den afviste `99.0.0`-fixture må ikke omdøbes eller genbruges som enhedsdata.
+
+== Arbejdsgang 2026-12-20: manuel review og offline resanering
+
+Orkestratorens fremlagte JSON viste, at `cpu_arkitektur` faktisk var `arm64`, og at `roundEnded: 1` kom fra prompt-svaret uden separat notifikation. Den manuelle gennemgang fandt dog reel kommandouddata i `stdout`, rå `messageId`- og `toolCallId`-værdier samt usanerede `hint`-, `details`- og `updatedAt`-felter. Filen blev derfor ikke importeret uændret.
+
+Det nye selvstændige script `værktøjer/resaner_acp_enhedsoptagelse.py` resanerer den eksisterende fil uden `gh`, RPM-installation eller ny agentkørsel. Det kræver `oprindelse: enhed`, `maskinel: Jolla Phone 2026` og `cpu_arkitektur: arm64` eller `aarch64`, genberegner alle signaler før og efter og afviser enhver ændring. Resttekster erstattes, mens besked- og toolkalds-ID'er får deterministiske relationer. Output skrives atomart med tilstand 600 og kildehash; overskrivning kræver udtrykkelig `--overskriv`.
+
+Appens `AcpOptagelse` og den ældre Python-importvej er rettet med samme nøgler og ID-regler. Nye regressionstests var røde før rettelsen. Den isolerede offline test er målt `ACP_RESANERINGSPRØVE_OK`, og alle funktionelle C++-prøver er grønne; kun de to renhedstests reagerede på de uindskrevne ændringer. Den fysiske resanerede udfil og dens manuelle kontrol afventer stadig.
 
 === Næste skridt for orkestratoren
 
-. Kontrollér manuelt den udskrevne JSON-fil før tilbageførsel. Den automatiske kontrol af kendte hemmelighedsmønstre og signaler erstatter ikke kontrollen for rigtige samtaletekster, private stier og rå sessionsidentifikatorer. Overfør kun den kontrollerede fil til `tests/fixtures/acp_sessioner/`; tilbageførsel og indskrivning er bevidst ikke automatiseret, og direkte push fra telefonen udsættes stadig til funktion 25.
+. Kør `python3 resaner_acp_enhedsoptagelse.py --indfil /home/defaultuser/acp_enhedsoptagelse.json --udfil /home/defaultuser/acp_enhedsoptagelse_resaner.json` fra en mappe, hvor kun det selvstændige script er overført. Der kræves hverken depotrod, `gh`, RPM eller ny agentkørsel. Kontrollér derefter manuelt den nye udfil for private samtaletekster, stier, sessionsidentifikatorer og hemmeligheder. Overfør kun den kontrollerede udfil til `tests/fixtures/acp_sessioner/`; tilbageførsel og indskrivning er bevidst ikke automatiseret, og direkte push fra telefonen udsættes stadig til funktion 25.
 . Kør `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` og `python3 værktøjer/tjek_acp_enhedsoptagelser.py`. Begge skal være grønne, før status i plan, manifest og denne indskrivning ændres. Den eksterne importvej beholdes til ældre optagelser.

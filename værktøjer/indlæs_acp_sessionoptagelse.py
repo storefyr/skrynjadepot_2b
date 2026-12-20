@@ -26,8 +26,10 @@ SIGNALER = [
 TEKSTNØGLER = {
     "text", "title", "description", "cwd", "uri", "url", "data", "diff",
     "output", "command", "args", "prompt", "sessionId", "name", "path",
-    "file", "filename", "filepath", "source", "message", "reason",
+    "file", "filename", "filepath", "source", "message", "reason", "hint",
+    "details", "stdout", "stderr", "updatedAt",
 }
+ID_NØGLER = {"messageId", "toolCallId"}
 HEMMELIG_NØGLE = re.compile(
     r"api[_-]?key|token|authorization|cookie|secret|password|passwd|credential", re.I
 )
@@ -93,7 +95,20 @@ def saner_streng(værdi):
     return værdi
 
 
-def saner(værdi, nøgle=None):
+def saner_id(nøgle, værdi, ider, tællere):
+    relation = (nøgle, værdi)
+    if relation not in ider:
+        tællere[nøgle] += 1
+        præfiks = "saneret-besked-" if nøgle == "messageId" else "saneret-toolskald-"
+        ider[relation] = præfiks + str(tællere[nøgle])
+    return ider[relation]
+
+
+def saner(værdi, nøgle=None, ider=None, tællere=None):
+    if ider is None:
+        ider = {}
+    if tællere is None:
+        tællere = {nøgle: 0 for nøgle in ID_NØGLER}
     if isinstance(værdi, dict):
         resultat = {}
         for undernøgle, item in værdi.items():
@@ -102,21 +117,23 @@ def saner(værdi, nøgle=None):
             if HEMMELIG_NØGLE.search(undernøgle):
                 resultat[undernøgle] = "[FILTRERET]"
             else:
-                resultat[undernøgle] = saner(item, undernøgle)
+                resultat[undernøgle] = saner(item, undernøgle, ider, tællere)
         return resultat
     if isinstance(værdi, list):
-        return [saner(item, nøgle) for item in værdi]
+        return [saner(item, nøgle, ider, tællere) for item in værdi]
     if isinstance(værdi, str):
         if nøgle == "sessionId":
             return "saneret-session"
+        if nøgle in ID_NØGLER:
+            return saner_id(nøgle, værdi, ider, tællere)
         if nøgle in TEKSTNØGLER:
             return "[SANERET]"
         return saner_streng(værdi)
     return værdi
 
 
-def saner_besked(besked):
-    renset = saner(besked)
+def saner_besked(besked, ider=None, tællere=None):
+    renset = saner(besked, ider=ider, tællere=tællere)
     return {nøgle: renset[nøgle] for nøgle in ("jsonrpc", "id", "method", "params", "result", "error")
             if nøgle in renset}
 
@@ -241,7 +258,10 @@ def main():
         if not chunks:
             raise ValueError("ingen ACP-beskeder blev fundet")
         normalized, forespørgsler = normaliser(chunks)
-        normalized = [[saner_besked(besked) for besked in chunk] for chunk in normalized]
+        saneringsider = {}
+        saneringsteller = {nøgle: 0 for nøgle in ID_NØGLER}
+        normalized = [[saner_besked(besked, saneringsider, saneringsteller) for besked in chunk]
+                      for chunk in normalized]
         fixture = {
             "oprindelse": args.oprindelse,
             "maskinel": args.maskinel or ("Jolla Phone 2026" if args.oprindelse == "enhed" else "ikke en enhedsoptagelse"),

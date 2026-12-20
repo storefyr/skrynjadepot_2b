@@ -26,6 +26,8 @@ public:
 private:
     qint64 agentId(qint64 originalId);
     QString klientMetode(qint64 id) const;
+    QJsonValue sanerValue(const QJsonValue& value, const QString& key) const;
+    QString sanerId(const QString& key, const QString& value) const;
     QJsonObject sanerBesked(const QJsonObject& message) const;
     QJsonObject forventedeSignaler() const;
     void tilfoejBesked(const QJsonObject& message);
@@ -39,6 +41,9 @@ private:
     QHash<qint64, QString> m_klientMetoder;
     QHash<qint64, qint64> m_agentIder;
     qint64 m_naesteAgentId;
+    mutable QHash<QString, QString> m_saneredeIder;
+    mutable qint64 m_naesteBeskedId;
+    mutable qint64 m_naesteToolkaldId;
     bool m_skrevet;
     bool m_skrivresultat;
 };

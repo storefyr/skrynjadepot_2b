@@ -399,9 +399,10 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
       {"jsonrpc":"2.0","id":8,"result":{"sessionId":"rå-session"}},
       {"jsonrpc":"2.0","id":9,"method":"session/set_config_option","params":{"sessionId":"rå-session","configId":"mode","value":"ask"}},
       {"jsonrpc":"2.0","id":9,"result":{"configOptions":[]}},
-      {"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"rå-session","options":[{"optionId":"allow","title":"UDSKIFT_HEMMELIGHED","path":"/home/defaultuser/privat/fil"}]}},
+      {"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"rå-session","toolCall":{"toolCallId":"effect-privat"},"input":{"hint":"privat hint"},"details":"privat detalje","options":[{"optionId":"allow","title":"UDSKIFT_HEMMELIGHED","path":"/home/defaultuser/privat/fil"}]}},
       {"jsonrpc":"2.0","id":10,"method":"session/prompt","params":{"sessionId":"rå-session","prompt":[{"type":"text","text":"hemmelig prompt"}]}},
-      {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hemmeligt svar"}}}},
+      {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"agent_message_chunk","messageId":"assistant-privat","updatedAt":"privat tid","content":{"type":"text","text":"hemmeligt svar"}}}},
+      {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"tool_call_update","toolCallId":"effect-privat","rawOutput":{"stdout":"selvtest\n","stderr":"privat fejl"}}}},
       {"jsonrpc":"2.0","id":10,"result":{"stopReason":"end_turn"}},
       {"jsonrpc":"2.0","method":"end_turn","params":{}}
     ])JSON";
@@ -429,6 +430,15 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
     QVERIFY(!raw.contains("hemmeligt svar"));
     QVERIFY(!raw.contains("rå-session"));
     QVERIFY(!raw.contains("/home/defaultuser/privat"));
+    QVERIFY(!raw.contains("effect-privat"));
+    QVERIFY(!raw.contains("assistant-privat"));
+    QVERIFY(!raw.contains("privat hint"));
+    QVERIFY(!raw.contains("privat detalje"));
+    QVERIFY(!raw.contains("selvtest"));
+    QVERIFY(!raw.contains("privat fejl"));
+    QVERIFY(!raw.contains("privat tid"));
+    QVERIFY(raw.contains("saneret-besked-1"));
+    QVERIFY(raw.contains("saneret-toolskald-1"));
     QJsonObject fixture = QJsonDocument::fromJson(raw).object();
     QCOMPARE(fixture.value("oprindelse").toString(), QString("enhed"));
     QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
@@ -486,6 +496,13 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
 
     QJsonObject permissionParams;
     permissionParams.insert("sessionId", "rå-session");
+    QJsonObject toolCall;
+    toolCall.insert("toolCallId", "effect-privat");
+    permissionParams.insert("toolCall", toolCall);
+    QJsonObject input;
+    input.insert("hint", "privat hint");
+    permissionParams.insert("input", input);
+    permissionParams.insert("details", "privat detalje");
     QJsonArray options;
     QJsonObject option;
     option.insert("optionId", "allow");
@@ -515,9 +532,25 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
     QJsonObject update;
     update.insert("sessionUpdate", "agent_message_chunk");
     update.insert("content", content);
+    update.insert("messageId", "assistant-privat-1");
+    update.insert("updatedAt", "privat tid");
     QJsonObject updateParams;
     updateParams.insert("update", update);
     optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kSessionUpdate, updateParams));
+    optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kSessionUpdate, updateParams));
+    update.insert("messageId", "assistant-privat-2");
+    updateParams.insert("update", update);
+    optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kSessionUpdate, updateParams));
+    QJsonObject rawOutput;
+    rawOutput.insert("stdout", "selvtest\n");
+    rawOutput.insert("stderr", "privat fejl");
+    QJsonObject toolUpdate;
+    toolUpdate.insert("sessionUpdate", "tool_call_update");
+    toolUpdate.insert("toolCallId", "effect-privat");
+    toolUpdate.insert("rawOutput", rawOutput);
+    QJsonObject toolParams;
+    toolParams.insert("update", toolUpdate);
+    optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kSessionUpdate, toolParams));
     QJsonObject stop;
     stop.insert("stopReason", "end_turn");
     optagelse.optagModtaget(AcpMessage::response(4, stop));
@@ -532,6 +565,16 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
     QVERIFY(!raw.contains("rå-session"));
     QVERIFY(!raw.contains("/home/defaultuser/privat"));
     QVERIFY(!raw.contains("privat-klient"));
+    QVERIFY(!raw.contains("privat-agent"));
+    QVERIFY(!raw.contains("effect-privat"));
+    QVERIFY(!raw.contains("assistant-privat"));
+    QVERIFY(!raw.contains("privat hint"));
+    QVERIFY(!raw.contains("privat detalje"));
+    QVERIFY(!raw.contains("selvtest"));
+    QVERIFY(!raw.contains("privat fejl"));
+    QVERIFY(!raw.contains("privat tid"));
+    QVERIFY(raw.contains("saneret-besked-1"));
+    QVERIFY(raw.contains("saneret-toolskald-1"));
     QJsonObject fixture = QJsonDocument::fromJson(raw).object();
     QCOMPARE(fixture.value("oprindelse").toString(), QString("enhed"));
     QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
@@ -547,6 +590,7 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
                  forespoergsel.value("id").toVariant().toLongLong());
     }
     QSignalSpy session(&protokol, SIGNAL(sessionEstablished(QString,bool)));
+    QSignalSpy tekst(&protokol, SIGNAL(agentMessageChunk(QString)));
     QSignalSpy permission(&protokol, SIGNAL(permissionRequestReceived(qint64,QJsonObject)));
     QSignalSpy promptResponded(&protokol, SIGNAL(promptResponded(QString)));
     QSignalSpy roundEnded(&protokol, SIGNAL(roundEnded()));
@@ -562,6 +606,27 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
         protokol.handleMessage(besked);
     });
     QJsonArray chunks = fixture.value("chunks").toArray();
+    QStringList messageIder;
+    QStringList toolIder;
+    for (int c = 0; c < chunks.size(); ++c) {
+        QJsonArray beskeder = chunks.at(c).toArray();
+        for (int m = 0; m < beskeder.size(); ++m) {
+            QJsonObject params = beskeder.at(m).toObject().value("params").toObject();
+            QJsonObject update = params.value("update").toObject();
+            if (update.contains("messageId"))
+                messageIder.append(update.value("messageId").toString());
+            if (update.contains("toolCallId"))
+                toolIder.append(update.value("toolCallId").toString());
+            QJsonObject toolCall = params.value("toolCall").toObject();
+            if (toolCall.contains("toolCallId"))
+                toolIder.append(toolCall.value("toolCallId").toString());
+        }
+    }
+    QCOMPARE(messageIder.size(), 3);
+    QCOMPARE(messageIder.at(0), messageIder.at(1));
+    QVERIFY(messageIder.at(0) != messageIder.at(2));
+    QCOMPARE(toolIder.size(), 2);
+    QCOMPARE(toolIder.at(0), toolIder.at(1));
     for (int c = 0; c < chunks.size(); ++c) {
         QByteArray data;
         QJsonArray beskeder = chunks.at(c).toArray();
@@ -573,9 +638,11 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
     QVERIFY(parsefejl.isEmpty());
     QJsonObject signaler = fixture.value("forventede_signaler").toObject();
     QCOMPARE(session.count(), signaler.value("sessionEstablished").toInt());
+    QCOMPARE(tekst.count(), signaler.value("agentMessageChunk").toInt());
     QCOMPARE(permission.count(), signaler.value("permissionRequestReceived").toInt());
     QCOMPARE(promptResponded.count(), signaler.value("promptResponded").toInt());
     QCOMPARE(roundEnded.count(), signaler.value("roundEnded").toInt());
+    QCOMPARE(tekst.count(), 3);
     QCOMPARE(session.count(), 1);
     QCOMPARE(permission.count(), 1);
     QCOMPARE(promptResponded.count(), 1);

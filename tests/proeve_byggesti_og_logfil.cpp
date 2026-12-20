@@ -411,6 +411,15 @@ void TestByggestiOgLogfil::acp_enhedsautomatisering_koerer_parrede_shellproever(
     QVERIFY2(process.waitForFinished(60000), "ACP-enhedsautomatisering hang");
     QByteArray output = process.readAllStandardOutput() + process.readAllStandardError();
     QVERIFY2(process.exitCode() == 0, qPrintable(QString::fromUtf8(output)));
+    QVERIFY(output.contains("ACP_ENHEDSAUTOMATISERING_OK"));
+
+    QProcess resanering;
+    resanering.setWorkingDirectory(testRepoRoot());
+    resanering.start("python3", QStringList() << "tests/proeve_resaner_acp_enhedsoptagelse.py");
+    QVERIFY2(resanering.waitForFinished(60000), "ACP-resanering hang");
+    QByteArray resaneringsoutput = resanering.readAllStandardOutput() + resanering.readAllStandardError();
+    QVERIFY2(resanering.exitCode() == 0, qPrintable(QString::fromUtf8(resaneringsoutput)));
+    QVERIFY(resaneringsoutput.contains("ACP_RESANERINGSPRØVE_OK"));
 }
 
 #include "proeve_byggesti_og_logfil.moc"

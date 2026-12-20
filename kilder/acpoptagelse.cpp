@@ -20,7 +20,8 @@ QSet<QString> tekstNoegler()
     keys << "text" << "title" << "description" << "cwd" << "uri" << "url"
            << "data" << "diff" << "output" << "command" << "args" << "prompt"
            << "sessionId" << "name" << "path" << "file" << "filename"
-           << "filepath" << "source" << "message" << "reason";
+           << "filepath" << "source" << "message" << "reason" << "hint"
+           << "details" << "stdout" << "stderr" << "updatedAt";
     return keys;
 }
 
@@ -34,7 +35,61 @@ QString sanerString(QString value)
     return value;
 }
 
-QJsonValue sanerValue(const QJsonValue& value, const QString& key)
+}
+
+bool AcpOptagelse::erAarch64Arkitektur(const QString& arkitektur)
+{
+    return arkitektur == "aarch64" || arkitektur == "arm64";
+}
+
+AcpOptagelse::AcpOptagelse(const QString& udfil, QObject* parent)
+    : AcpOptagelse(udfil,
+                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "enhed" : "sandkasse",
+                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "Jolla Phone 2026" : "ikke en enhedsoptagelse",
+                   parent)
+{
+}
+
+AcpOptagelse::AcpOptagelse(const QString& udfil, const QString& oprindelse,
+                           const QString& maskinel, QObject* parent)
+    : QObject(parent)
+    , m_udfil(udfil)
+    , m_oprindelse(oprindelse)
+    , m_maskinel(maskinel)
+    , m_agentVersion("ukendt")
+    , m_naesteAgentId(10001)
+    , m_naesteBeskedId(1)
+    , m_naesteToolkaldId(1)
+    , m_skrevet(false)
+    , m_skrivresultat(false)
+{
+}
+
+qint64 AcpOptagelse::agentId(qint64 originalId)
+{
+    if (!m_agentIder.contains(originalId))
+        m_agentIder.insert(originalId, m_naesteAgentId++);
+    return m_agentIder.value(originalId);
+}
+
+QString AcpOptagelse::klientMetode(qint64 id) const
+{
+    return m_klientMetoder.value(id);
+}
+
+QString AcpOptagelse::sanerId(const QString& key, const QString& value) const
+{
+    QString idKey = key + ":" + value;
+    if (!m_saneredeIder.contains(idKey)) {
+        QString prefix = key == "messageId" ? "saneret-besked-" : "saneret-toolskald-";
+        qint64& nextId = key == "messageId" ? m_naesteBeskedId : m_naesteToolkaldId;
+        m_saneredeIder.insert(idKey, prefix + QString::number(nextId));
+        ++nextId;
+    }
+    return m_saneredeIder.value(idKey);
+}
+
+QJsonValue AcpOptagelse::sanerValue(const QJsonValue& value, const QString& key) const
 {
     static const QSet<QString> tekst = tekstNoegler();
     static const QRegExp secretKey("api[_-]?key|token|authorization|cookie|secret|password|passwd|credential",
@@ -63,51 +118,13 @@ QJsonValue sanerValue(const QJsonValue& value, const QString& key)
         QString textValue = value.toString();
         if (key == "sessionId")
             return "saneret-session";
+        if (key == "messageId" || key == "toolCallId")
+            return sanerId(key, textValue);
         if (tekst.contains(key))
             return "[SANERET]";
         return sanerString(textValue);
     }
     return value;
-}
-
-}
-
-bool AcpOptagelse::erAarch64Arkitektur(const QString& arkitektur)
-{
-    return arkitektur == "aarch64" || arkitektur == "arm64";
-}
-
-AcpOptagelse::AcpOptagelse(const QString& udfil, QObject* parent)
-    : AcpOptagelse(udfil,
-                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "enhed" : "sandkasse",
-                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "Jolla Phone 2026" : "ikke en enhedsoptagelse",
-                   parent)
-{
-}
-
-AcpOptagelse::AcpOptagelse(const QString& udfil, const QString& oprindelse,
-                           const QString& maskinel, QObject* parent)
-    : QObject(parent)
-    , m_udfil(udfil)
-    , m_oprindelse(oprindelse)
-    , m_maskinel(maskinel)
-    , m_agentVersion("ukendt")
-    , m_naesteAgentId(10001)
-    , m_skrevet(false)
-    , m_skrivresultat(false)
-{
-}
-
-qint64 AcpOptagelse::agentId(qint64 originalId)
-{
-    if (!m_agentIder.contains(originalId))
-        m_agentIder.insert(originalId, m_naesteAgentId++);
-    return m_agentIder.value(originalId);
-}
-
-QString AcpOptagelse::klientMetode(qint64 id) const
-{
-    return m_klientMetoder.value(id);
 }
 
 QJsonObject AcpOptagelse::sanerBesked(const QJsonObject& message) const
