@@ -90,7 +90,7 @@
       "udløber": "2026-12-21T15:36:39Z",
       "release_eller_tag": false,
       "byggested": "GitHub Actions med Sailfish SDK; ikke Jolla Phone 2026",
-      "fjernelse": ".github/workflows/midlertidig_acp_enheds_rpm_resanering_20261220.yml og midlertidig_acp_enheds_rpm_resanering_20261220.marker er fjernet i samme indskrivning som scriptets nye standardmetadata; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
+      "fjernelse": ".github/workflows/midlertidig_acp_enheds_rpm_resanering_20261220.yml og midlertidig_acp_enheds_rpm_resanering_20261220.marker er fjernet i samme indskrivning som scriptets nye standardmetadata; oprydningsindskrivning 158a849b7775645fb59457531250a44d21d55f57 målte efterfølgende ALL TESTS PASSED for 16 testklasser med exit 0; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
       "næste_skridt": "Kør python3 resaner_acp_enhedsoptagelse.py --indfil /home/defaultuser/acp_enhedsoptagelse.json --udfil /home/defaultuser/acp_enhedsoptagelse_resaner.json uden ny agentkørsel; kontrollér derefter den nye udfil manuelt og overfør kun den til tests/fixtures/acp_sessioner/ før dækningskontrol og CI",
       "automatisering": {
         "script": "værktøjer/gennemfør_acp_enhedsoptagelse.sh",
