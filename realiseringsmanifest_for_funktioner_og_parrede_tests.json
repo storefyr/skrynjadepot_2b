@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "delvist realiseret — første fysiske enhedskørsel blev korrekt afvist, og rettelsen er målt grøn på byggeværten; den rettede midlertidige aarch64-RPM 99.0.1 er leveret som Actions-artefakt fra CI-kørsel 50619621632 uden release eller tag; en godkendt enhedsoptagelse fra Jolla Phone 2026 mangler stadig",
+    "status": "delvist realiseret — den rettede 99.0.1-pakke er målt med ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK på Jolla Phone 2026; manuel saneringskontrol og overførsel af JSON-filen til depotet afventer, så CI-enhedsspærren er ikke opfyldt",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -45,14 +45,22 @@
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "blokeret — første fysiske kørsel på Jolla Phone 2026 installerede den midlertidige RPM, men fixture blev afvist for forkert oprindelse, maskinel og manglende roundEnded; ingen godkendt enhedsoptagelse findes endnu",
+      "status": "blokeret — rettet fysisk kørsel på Jolla Phone 2026 er målt OK lokalt, men JSON-filen mangler stadig manuel saneringskontrol og overførsel til tests/fixtures/acp_sessioner/; CI-spærren er ikke opfyldt",
       "seneste_enhedskørsel": {
         "dato": "2026-12-20",
         "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
         "målt_resultat": "pkcon-installation success; validator afviste oprindelse, maskinel og roundEnded; ingen fixture kopieret",
         "kendt_årsag": "Kildeinspection påviste manglende arm64-genkendelse og manglende roundEnded-tælling ved prompt-svar med stopReason=end_turn; den faktiske cpu_arkitektur fra den gamle fixture er ukendt",
         "rettelse": "aarch64 og arm64 genkendes; cpu_arkitektur registreres; AcpProtokol og begge importveje tæller stopReason=end_turn som roundEnded, men ikke cancelled; scriptet viser diagnostiske metadata",
-        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e og d7f6025; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; PR-kørsel 50619621517 har værtssuite og seneste agent success; rettet 99.0.1-artefakt målt i 50619621632; godkendt fysisk genkørsel afventer"
+        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e, d7f6025 og 8656407; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; rettet 99.0.1-artefakt målt i 50619621632; efterfølgende fysisk genkørsel er målt OK, men manuel saneringskontrol og import afventer"
+      },
+      "seneste_fysiske_genkørsel": {
+        "dato": "2026-12-20",
+        "rpm": "harbour-skrynja-2-99.0.1-1.aarch64.rpm",
+        "script_indskrivning": "d7f6025955c513a8daa964b81aaa46ec2d15871a",
+        "målt_resultat": "ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK",
+        "udfil": "/home/defaultuser/acp_enhedsoptagelse.json",
+        "status": "lokal enhedsvalidering success; manuel saneringskontrol og overførsel til depotet afventer; CI-enhedsspærren er ikke opfyldt"
       },
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
       "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
@@ -60,7 +68,7 @@
       "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
     },
     "midlertidig_enhedsartefakt": {
-      "status": "MIDLERTIDIG OMÅELSE — rettet artefakt målt og CI-omgåelse fjernet; godkendt enhedsoptagelse mangler stadig",
+      "status": "MIDLERTIDIG OMÅELSE — rettet artefakt er målt OK på Jolla Phone 2026 og CI-omgåelse er fjernet; manuel saneringskontrol og fixtureimport afventer",
       "kilde_indskrivning": "4ff20196fee6c3b5a0d2d24ebd621c2830282549",
       "apprettelse_indskrivning": "f92537e04fd2057b4b53b673f8b36a8c1e77299b",
       "ci_kørsel": "50619621632",
@@ -74,7 +82,7 @@
       "release_eller_tag": false,
       "byggested": "GitHub Actions med Sailfish SDK; ikke Jolla Phone 2026",
       "fjernelse": ".github/workflows/midlertidig_acp_enheds_rpm_20261220.yml og midlertidig_acp_enheds_rpm_20261220.marker er fjernet i samme indskrivning som scriptets nye standardmetadata; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
-      "næste_skridt": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026, kør bash gennemfør_acp_enhedsoptagelse.sh derfra og kontrollér derefter den udskrevne JSON-fil manuelt før tilbageførsel",
+      "næste_skridt": "Kontrollér manuelt /home/defaultuser/acp_enhedsoptagelse.json fra den målte 99.0.1-kørsel for private tekster, stier, sessionsidentifikatorer og hemmeligheder; overfør derefter kun den kontrollerede fil til tests/fixtures/acp_sessioner/ og kør dækningskontrollen samt CI",
       "automatisering": {
         "script": "værktøjer/gennemfør_acp_enhedsoptagelse.sh",
         "selvstændig": true,
@@ -93,7 +101,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50620224255 for d7f6025955c513a8daa964b81aaa46ec2d15871a: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped; raw-script verificeret byte for byte med SHA-256 bbe64fb52aec97ab7c2c41888bfeb6fd2fee09b29bf116aedecf16d01dcd0181",
+      "seneste_målte_pr_kørsel": "50620557030 for 8656407acba7f468f9dffc9fc08c496a861e51a6: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet før fixtureimport; målbyg og release skipped; fysisk 99.0.1-kørsel er efterfølgende målt OK lokalt på enheden",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },

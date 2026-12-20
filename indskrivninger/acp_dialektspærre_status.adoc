@@ -155,11 +155,17 @@ Scriptets afvisninger viser nu de faktiske værdier for `oprindelse`, `maskinel`
 * Leveranceindskrivning `d7f6025955c513a8daa964b81aaa46ec2d15871a` målte igen hele den lokale suite som `ALL TESTS PASSED`. Raw-scriptet på `https://raw.githubusercontent.com/storefyr/skrynjadepot_2b/d7f6025955c513a8daa964b81aaa46ec2d15871a/v%C3%A6rkt%C3%B8jer/gennemf%C3%B8r_acp_enhedsoptagelse.sh` blev hentet og verificeret byte for byte med depotfilen; begge har SHA-256 `bbe64fb52aec97ab7c2c41888bfeb6fd2fee09b29bf116aedecf16d01dcd0181`.
 * PR-kørsel `50620224255` for `d7f6025955c513a8daa964b81aaa46ec2d15871a` målte byggeværtsprøvesuite og seneste agent som **success**, enhedsjobbet som forventet **failure** og målbyg samt release som **skipped**.
 
-En godkendt fysisk kørsel med den rettede `99.0.1`-pakke afventer stadig. Enhedsspærren er ikke opfyldt, og den afviste `99.0.0`-fixture må ikke omdøbes eller genbruges som enhedsdata.
+=== Målt fysisk genkørsel 2026-12-20
+
+Orkestratoren installerede den rettede `harbour-skrynja-2-99.0.1-1.aarch64` på Jolla Phone 2026 og målte følgende resultat fra det selvstændige script:
+
+* `ACP_ENHEDSDÆKNING_OK`.
+* `ACP_ENHEDSOPTAGELSE_OK udfil=/home/defaultuser/acp_enhedsoptagelse.json`.
+* `MANUEL_SANERINGSKONTROL_KRÆVES: Kontrollér filen før den flyttes til tests/fixtures/acp_sessioner/.`
+
+Dette er en målt lokal enhedsvalidering, ikke en grøn CI-konklusion. JSON-filen er endnu ikke manuelt saneringskontrolleret eller overført til depotet, så `acp_dialekt_enhedsoptagelser` skal forblive **Fejl**. Den afviste `99.0.0`-fixture må ikke omdøbes eller genbruges som enhedsdata.
 
 === Næste skridt for orkestratoren
 
-. Overfør kun `gennemfør_acp_enhedsoptagelse.sh` til en vilkårlig mappe på Jolla Phone 2026, og kør `bash gennemfør_acp_enhedsoptagelse.sh` fra den mappe. Scriptet er selvstændigt: run-ID, RPM-navn og SHA-256 er indbygget for den aktuelle midlertidige artefakt, og hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter artefaktet med autentificeret `gh`, kontrollerer checksum og RPM-indhold, installerer pakken, kører `--selvtest --optag-acp` og validerer verdict, enhedsmetadata, signaler og sanering. Scriptet skriver den godkendte fil som `$HOME/acp_enhedsoptagelse.json` eller med et entydigt suffix ved kollision og udskriver den faktiske sti. Selvtesten kan medføre betaling under orkestratorens stående fuldmagt. Der bruges ikke `timeout`, og scriptet pusher ikke.
-. Hvis `gh` ikke findes på telefonen, er den eneste manuelle fallback at hente artefaktet via GitHub-webinterfacet og køre `bash gennemfør_acp_enhedsoptagelse.sh --artefakt <sti>` fra scriptmappen. Standardchecksum og RPM-navn er indbygget; `--sha256 <checksum>` kan bruges til at overskrive checksummen. Den lokale fil kan være RPM, ZIP eller mappe; resten af kæden er den samme.
 . Kontrollér manuelt den udskrevne JSON-fil før tilbageførsel. Den automatiske kontrol af kendte hemmelighedsmønstre og signaler erstatter ikke kontrollen for rigtige samtaletekster, private stier og rå sessionsidentifikatorer. Overfør kun den kontrollerede fil til `tests/fixtures/acp_sessioner/`; tilbageførsel og indskrivning er bevidst ikke automatiseret, og direkte push fra telefonen udsættes stadig til funktion 25.
 . Kør `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` og `python3 værktøjer/tjek_acp_enhedsoptagelser.py`. Begge skal være grønne, før status i plan, manifest og denne indskrivning ændres. Den eksterne importvej beholdes til ældre optagelser.
