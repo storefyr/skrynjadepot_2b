@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "delvist realiseret — appintegreret ACP-optagelse er målt grøn i byggeværtsprøvesuiten 2026-12-19; en midlertidig aarch64-RPM er leveret som Actions-artefakt fra CI-kørsel 50535100095 uden release eller tag; enhedsoptagelse fra Jolla Phone 2026 mangler stadig; depothemmeligheden er målt grøn i CI-kørsel 50520512831",
+    "status": "delvist realiseret — første fysiske enhedskørsel blev korrekt afvist, og rettelsen er målt grøn på byggeværten; den rettede midlertidige aarch64-RPM 99.0.1 er leveret som Actions-artefakt fra CI-kørsel 50619621632 uden release eller tag; en godkendt enhedsoptagelse fra Jolla Phone 2026 mangler stadig",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -52,7 +52,7 @@
         "målt_resultat": "pkcon-installation success; validator afviste oprindelse, maskinel og roundEnded; ingen fixture kopieret",
         "kendt_årsag": "Kildeinspection påviste manglende arm64-genkendelse og manglende roundEnded-tælling ved prompt-svar med stopReason=end_turn; den faktiske cpu_arkitektur fra den gamle fixture er ukendt",
         "rettelse": "aarch64 og arm64 genkendes; cpu_arkitektur registreres; AcpProtokol og begge importveje tæller stopReason=end_turn som roundEnded, men ikke cancelled; scriptet viser diagnostiske metadata",
-        "verifikation": "Nye regressionstests målt røde før rettelsen og funktionelle C++- samt Python-prøver grønne efter; ny midlertidig mål-artefakt og CI afventer"
+        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e; PR-kørsel 50619621517 har værtssuite og seneste agent success; rettet 99.0.1-artefakt målt i 50619621632; godkendt fysisk genkørsel afventer"
       },
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
       "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
@@ -60,18 +60,20 @@
       "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
     },
     "midlertidig_enhedsartefakt": {
-      "status": "MIDLERTIDIG OMÅELSE — artefakt målt og CI-omgåelse fjernet; enhedsoptagelse mangler stadig",
-      "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
-      "ci_kørsel": "50535100095",
-      "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/50535100095",
-      "artefakt_id": "17327988893",
-      "artefakt_navn": "MIDLERTIDIG-acp-enheds-rpm",
-      "rpm_fil": "harbour-skrynja-2-99.0.0-1.aarch64.rpm",
-      "rpm_sha256": "a97ed8a54509cd655ab722fcd965e7d9c2aff929ba493a0a981c9ee9f4b11f93",
+      "status": "MIDLERTIDIG OMÅELSE — rettet artefakt målt og CI-omgåelse fjernet; godkendt enhedsoptagelse mangler stadig",
+      "kilde_indskrivning": "4ff20196fee6c3b5a0d2d24ebd621c2830282549",
+      "apprettelse_indskrivning": "f92537e04fd2057b4b53b673f8b36a8c1e77299b",
+      "ci_kørsel": "50619621632",
+      "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/50619621632",
+      "artefakt_id": "17363850334",
+      "artefakt_navn": "MIDLERTIDIG-acp-enheds-rpm-20261220",
+      "rpm_fil": "harbour-skrynja-2-99.0.1-1.aarch64.rpm",
+      "rpm_sha256": "fed0264da043194b63253fe9f950ac90138d69daecb95d37ad5bc0392d471749",
       "artefaktlevetid_dage": 1,
+      "udløber": "2026-12-21T11:34:30Z",
       "release_eller_tag": false,
       "byggested": "GitHub Actions med Sailfish SDK; ikke Jolla Phone 2026",
-      "fjernelse": "Den midlertidige workflow og markør er fjernet fra grenen; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
+      "fjernelse": ".github/workflows/midlertidig_acp_enheds_rpm_20261220.yml og midlertidig_acp_enheds_rpm_20261220.marker er fjernet i samme indskrivning som scriptets nye standardmetadata; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
       "næste_skridt": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026, kør bash gennemfør_acp_enhedsoptagelse.sh derfra og kontrollér derefter den udskrevne JSON-fil manuelt før tilbageførsel",
       "automatisering": {
         "script": "værktøjer/gennemfør_acp_enhedsoptagelse.sh",
@@ -91,7 +93,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50538658629 for e9271d08fd044c17f3777e5ddbc335a54a1502c6: selvstændig automatiseringsslot og byggeværtsprøvesuite success; seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped",
+      "seneste_målte_pr_kørsel": "50619621517 for 4ff20196fee6c3b5a0d2d24ebd621c2830282549: rettelsens regressionstests og byggeværtsprøvesuite success; seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },

@@ -144,7 +144,16 @@ Regressionstests blev målt røde før rettelsen. Den eksisterende test `acp_opt
 
 Rettelsen genkender både `aarch64` og `arm64`, registrerer `cpu_arkitektur` i fixture og lader `AcpProtokol` udsende `roundEnded` ved `stopReason: end_turn`. Den tidligere direkte forbindelse fra `promptResponded` til `AcpClient::onRoundEnded` er fjernet, så signalet kun udsendes gennem protokollen. `cancelled` tæller ikke som `roundEnded`. Både appintegreret optagelse og den ældre Python-importvej bruger samme regel. Hvis både prompt-svar og en separat notifikation findes, tælles begge signaler; tallet er derfor ikke nødvendigvis et antal runder.
 
-Scriptets afvisninger viser nu de faktiske værdier for `oprindelse`, `maskinel`, `cpu_arkitektur` og det manglende signals målte antal uden at kopiere rå log eller fixture. `bash -n`, Python-simuleringen med `ACP_ENHEDSAUTOMATISERING_OK` og alle funktionelle C++-prøver er målt grønne lokalt efter rettelsen. De eneste lokale fejl var de to renhedstests, som forventeligt reagerede på de endnu uindskrevne filer. En ny midlertidig mål-artefakt og efterfølgende CI-måling afventer; enhedsspærren er ikke opfyldt.
+Scriptets afvisninger viser nu de faktiske værdier for `oprindelse`, `maskinel`, `cpu_arkitektur` og det manglende signals målte antal uden at kopiere rå log eller fixture. `bash -n`, Python-simuleringen med `ACP_ENHEDSAUTOMATISERING_OK` og alle funktionelle C++-prøver er målt grønne lokalt efter rettelsen. De eneste lokale fejl var de to renhedstests, som forventeligt reagerede på de endnu uindskrevne filer.
+
+=== Målt rettet artefakt og PR-kontrol
+
+* Indskrivning `f92537e` målte hele den lokale suite som `ALL TESTS PASSED` på det rene træ, herunder den reelt kørende prompt-only-optagelsestest og arkitekturprøven for både `aarch64` og `arm64`.
+* Den udtrykkeligt midlertidige workflow og markør blev indskrevet i `4ff20196fee6c3b5a0d2d24ebd621c2830282549`. CI-kørsel `50619621632` byggede version `99.0.1` i Sailfish SDK med **success**. Versionsskiftet forhindrer genbrug af den installerede fejlramte `99.0.0`-pakke.
+* Artefakt `MIDLERTIDIG-acp-enheds-rpm-20261220`, ID `17363850334`, indeholder `harbour-skrynja-2-99.0.1-1.aarch64.rpm`. Den hentede fil er verificeret som `RPM v3.0 bin AArch64` med SHA-256 `fed0264da043194b63253fe9f950ac90138d69daecb95d37ad5bc0392d471749`. Artefaktet udløber `2026-12-21T11:34:30Z`. Ingen release eller tag er oprettet.
+* Scriptets indbyggede run-ID, RPM-navn og SHA-256 er opdateret til denne artefakt, og den midlertidige workflow samt markør er fjernet i samme indskrivning. PR-kørsel `50619621517` målte byggeværtsprøvesuite og seneste agent som **success**, enhedsjobbet som forventet **failure** og målbyg samt release som **skipped**.
+
+En godkendt fysisk kørsel med den rettede `99.0.1`-pakke afventer stadig. Enhedsspærren er ikke opfyldt, og den afviste `99.0.0`-fixture må ikke omdøbes eller genbruges som enhedsdata.
 
 === Næste skridt for orkestratoren
 
