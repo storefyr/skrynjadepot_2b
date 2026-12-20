@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "delvist realiseret — den rettede 99.0.1-pakke er målt med ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK på Jolla Phone 2026; manuel gennemgang fandt restdata, så offline resanering og kontrol af den nye udfil afventer før fixtureimport og CI-enhedsspærren kan opfyldes",
+    "status": "lokal enhedsspærre opfyldt — den offline resanerede optagelse er manuelt kontrolleret og importeret uændret i 21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea; dækningskontrol og alle 16 lokale testklasser er grønne, mens CI-målingen afventer",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -45,14 +45,14 @@
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "blokeret — manuel gennemgang af den fysiske optagelse fandt restdata og afviste uændret import; offline resanering er implementeret, men den nye udfil mangler kontrol og overførsel til tests/fixtures/acp_sessioner/; CI-spærren er ikke opfyldt",
+      "status": "lokal kontrol grøn — tests/fixtures/acp_sessioner/jolla_phone_2026.json er importeret uændret efter manuel restdatakontrol; ACP_ENHEDSDÆKNING_OK og C++-signalafspilning er målt, og den rene lokale suite er grøn; CI-spærren afventer måling",
       "seneste_enhedskørsel": {
         "dato": "2026-12-20",
         "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
         "målt_resultat": "pkcon-installation success; validator afviste oprindelse, maskinel og roundEnded; ingen fixture kopieret",
         "kendt_årsag": "Kildeinspection påviste manglende arm64-genkendelse og manglende roundEnded-tælling ved prompt-svar med stopReason=end_turn; den faktiske cpu_arkitektur fra den gamle fixture er ukendt",
         "rettelse": "aarch64 og arm64 genkendes; cpu_arkitektur registreres; AcpProtokol og begge importveje tæller stopReason=end_turn som roundEnded, men ikke cancelled; scriptet viser diagnostiske metadata",
-        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e, d7f6025 og 8656407; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; rettet 99.0.1-artefakt målt i 50619621632; efterfølgende fysisk genkørsel målte ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK, men manuel gennemgang fandt restdata og offline resanering samt import afventer"
+        "verifikation": "Nye regressionstests målt røde før rettelsen; ren lokal suite ALL TESTS PASSED i f92537e, d7f6025 og 8656407; metatesten ingen_utilsigtede_datafunktioner dækker QtTest-endelsen; rettet 99.0.1-artefakt målt i 50619621632; efterfølgende fysisk genkørsel målte ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK, men manuel gennemgang fandt restdata; den rå fil blev ikke importeret, og den efterfølgende offline resanering er dokumenteret under offline_resanering"
       },
       "seneste_fysiske_genkørsel": {
         "dato": "2026-12-20",
@@ -60,7 +60,7 @@
         "script_indskrivning": "d7f6025955c513a8daa964b81aaa46ec2d15871a",
         "målt_resultat": "ACP_ENHEDSDÆKNING_OK og ACP_ENHEDSOPTAGELSE_OK",
         "udfil": "/home/defaultuser/acp_enhedsoptagelse.json",
-        "status": "lokal enhedsvalidering success; manuel gennemgang fandt restdata og afviste uændret import; offline resanering og kontrol af den nye udfil afventer; CI-enhedsspærren er ikke opfyldt"
+        "status": "lokal enhedsvalidering success; manuel gennemgang fandt restdata og afviste uændret import af den rå fil; den offline resanerede udfil er efterfølgende kontrolleret og importeret som jolla_phone_2026.json"
       },
       "offline_resanering": {
         "script": "værktøjer/resaner_acp_enhedsoptagelse.py",
@@ -68,8 +68,13 @@
         "standardkommando": "python3 resaner_acp_enhedsoptagelse.py --indfil /home/defaultuser/acp_enhedsoptagelse.json --udfil /home/defaultuser/acp_enhedsoptagelse_resaner.json",
         "beskyttelse": "Kræver oprindelse enhed, maskinel Jolla Phone 2026 og cpu_arkitektur arm64 eller aarch64; genberegner alle signaler før og efter; deterministiske besked- og toolkalds-ID'er; atomar skrivning med tilstand 600 og kildehash; overskrivning kræver --overskriv",
         "parrede_prøver": "tests/proeve_resaner_acp_enhedsoptagelse.py og slot acp_enhedsautomatisering_koerer_parrede_shellproever",
-        "målt_resultat": "ACP_RESANERINGSPRØVE_OK for isoleret enkeltfilkørsel, deterministiske relationer, uændrede signaler, filtilstand, kollision, sandkasse, signalmanipulation og hemmelighedslignende indhold",
-        "status": "Implementeret og målt lokalt; fysisk resaneret udfil og manuel kontrol afventer"
+        "målt_resultat": "ACP_RESANERINGSPRØVE_OK for isoleret enkeltfilkørsel, deterministiske relationer, uændrede signaler, filtilstand, kollision, sandkasse, signalmanipulation og hemmelighedslignende indhold; den fysiske udfil er efterfølgende målt med ACP_ENHEDSDÆKNING_OK og korrekt C++-signalafspilning",
+        "fixture": "tests/fixtures/acp_sessioner/jolla_phone_2026.json",
+        "fixture_indskrivning": "21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea",
+        "kilde_fixture_sha256": "548847713d806d841586c2bbaddf5e0b0275be7bd4c977e0847a7f1bcce27147",
+        "udfil_sha256": "f42f64b8631207aece269c7dc200006857f948e0c0753b46d343857631fd43eb",
+        "manuel_kontrol": "46 chunks og 46 beskeder samt fem deterministiske ID'er er gennemgået; ingen resttekster, rå stier, rå UUID'er, _meta eller hemmelighedsmønstre; oprindelsesmetadata er enhed, Jolla Phone 2026, arm64 og agent 3.0.2; alle syv signaltal er uændrede",
+        "status": "Den fysiske offline resanering er gennemført, manuelt kontrolleret og importeret uændret; lokal dækningskontrol og ren suite med 16 testklasser er målt grønne, mens CI-målingen afventer"
       },
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
       "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
@@ -77,7 +82,7 @@
       "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
     },
     "midlertidig_enhedsartefakt": {
-      "status": "MIDLERTIDIG OMÅELSE — sanitizer-rettelsen er verificeret som 99.0.2 i Qt 5.6/Sailfish SDK og CI-omgåelse er fjernet; fysisk offline resanering og fixtureimport afventer",
+      "status": "MIDLERTIDIG OMÅELSE — sanitizer-rettelsen er verificeret som 99.0.2 i Qt 5.6/Sailfish SDK, CI-omgåelsen er fjernet, og den separate offline resanering er kontrolleret og importeret; artefaktet er ikke længere nødvendigt",
       "kilde_indskrivning": "6fac7d7e985824cf2b290eb530c0b987e3f7f7fa",
       "apprettelse_indskrivning": "f1d484959edd3cd90af5612235da3a8bde95eecd",
       "ci_kørsel": "50644665552",
@@ -91,7 +96,7 @@
       "release_eller_tag": false,
       "byggested": "GitHub Actions med Sailfish SDK; ikke Jolla Phone 2026",
       "fjernelse": ".github/workflows/midlertidig_acp_enheds_rpm_resanering_20261220.yml og midlertidig_acp_enheds_rpm_resanering_20261220.marker er fjernet i samme indskrivning som scriptets nye standardmetadata; oprydningsindskrivning 158a849b7775645fb59457531250a44d21d55f57 målte efterfølgende ALL TESTS PASSED for 16 testklasser med exit 0; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
-      "næste_skridt": "Kør python3 resaner_acp_enhedsoptagelse.py --indfil /home/defaultuser/acp_enhedsoptagelse.json --udfil /home/defaultuser/acp_enhedsoptagelse_resaner.json uden ny agentkørsel; kontrollér derefter den nye udfil manuelt og overfør kun den til tests/fixtures/acp_sessioner/ før dækningskontrol og CI",
+      "næste_skridt": "Ingen ny enhedskørsel eller offline resanering er nødvendig for den importerede fixture; mål CI for fixtureindskrivningen og den spejlede status. Ingen release eller tag oprettes uden udtrykkelig orkestratorbeslutning",
       "automatisering": {
         "script": "værktøjer/gennemfør_acp_enhedsoptagelse.sh",
         "selvstændig": true,
@@ -110,7 +115,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50645375910 for 6fb9ab6d5512b38481398ef995182344a00c8c76: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet før fixtureimport; målbyg og release skipped; 99.0.2 er kun målt som SDK-byg i 50644665552, ikke som fysisk enhedskørsel, mens manuel gennemgang fandt restdata og offline resanering afventer",
+      "seneste_målte_pr_kørsel": "50645917762 for 217516ed376a1f1f927376fd52929963c1c05e3d før fixtureimport: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped. Efter import i 21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea er lokal dækningskontrol og suite grøn; ny CI-måling afventer",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },
@@ -127,6 +132,7 @@
       "kilder/acpoptagelse.cpp",
       "kilder/acpoptagelse.h",
       "tests/fixtures/acp_sessioner/syntetisk_runde.json",
+      "tests/fixtures/acp_sessioner/jolla_phone_2026.json",
       "indskrivninger/acp_dialektspærre_status.adoc"
     ]
   },
