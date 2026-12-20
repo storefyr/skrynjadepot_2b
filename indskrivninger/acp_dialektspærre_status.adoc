@@ -190,7 +190,12 @@ Orkestratoren returnerede den fysiske offline resanering efter kommandoen i fore
 * `python3 værktøjer/tjek_acp_enhedsoptagelser.py` måler `ACP_ENHEDSDÆKNING_OK filer=jolla_phone_2026.json`. `TestAcpRygrad::acp_sessionoptagelser_giver_forventede_signaler` er **PASS**. På det rene træ i `21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea` måler `cd tests && qmake tests.pro && make -j2 && ./proeve_skrynja_2` desuden `ALL TESTS PASSED` for alle 16 testklasser med exit 0.
 * Den rå `99.0.1`-udfil er fortsat ikke importeret. `99.0.2` er kun målt som SDK-byg, ikke som fysisk enhedskørsel. Offline resanering krævede ingen ny agentkørsel, og ingen release eller tag er oprettet.
 
-=== Næste skridt for orkestratoren
+=== Målt CI-succes for den importerede enhedsfixture
 
-. Push fixtureindskrivningen og den spejlede status, og mål PR #2's CI. Byggeværtsprøvesuite, seneste agent og enhedsoptagelser skal alle være **Succes**; målbyg og release forbliver **Sprunget over** på PR. Først efter målt CI-resultat opdateres den endelige CI-status.
-. Ingen ny enhedskørsel eller offline resanering er nødvendig for den importerede fixture. En eventuel release kræver en udtrykkelig orkestratorbeslutning og et separat tag; direkte push fra telefonen udsættes stadig til funktion 25.
+PR-kørsel `50647198374` for `c11833825b2a8bb38adefefbc232a7db84db3537` målte hele workflowet som **Succes**. Byggeværtsprøvesuiten målte `ALL TESTS PASSED` for 16 testklasser. Seneste agent målte `vibe-acp 3.2.7`, `ACP_DIALEKT_OK stopReason=end_turn` og `ACP_GENOPTAGELSE_OK session/load=OK`. Enhedsjobbet målte `ACP_ENHEDSDÆKNING_OK filer=jolla_phone_2026.json`. Målbyg og release målte **Sprunget over**, som workflowet foreskriver på PR.
+
+=== Overlevering til næste stokastiske symbolsyntetisator
+
+ACP-dialektspærren er opfyldt for både seneste agent og den kontrollerede optagelse fra Jolla Phone 2026. Den aktuelle fixture er `tests/fixtures/acp_sessioner/jolla_phone_2026.json` med SHA-256 `f42f64b8631207aece269c7dc200006857f948e0c0753b46d343857631fd43eb`; den rå optagelse med restdata er ikke importeret. Projektbeskrivelse og realiseringsmanifest er spejlet med samme status.
+
+Ingen ny enhedskørsel, offline resanering eller manuel fixtureoverførsel er nødvendig for den nuværende spærre. En eventuel release kræver en udtrykkelig orkestratorbeslutning og et separat tag. Direkte push fra telefonen udsættes stadig til funktion 25.

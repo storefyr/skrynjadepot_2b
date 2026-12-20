@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "lokal enhedsspærre opfyldt — den offline resanerede optagelse er manuelt kontrolleret og importeret uændret i 21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea; dækningskontrol og alle 16 lokale testklasser er grønne, mens CI-målingen afventer",
+    "status": "realiseret og målt grøn — den offline resanerede optagelse er manuelt kontrolleret og importeret uændret i 21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea; CI-kørsel 50647198374 for c11833825b2a8bb38adefefbc232a7db84db3537 målte byggeværtsprøvesuite, seneste agent og enhedsoptagelser som success; målbyg og release var skipped på PR",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -45,7 +45,7 @@
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "lokal kontrol grøn — tests/fixtures/acp_sessioner/jolla_phone_2026.json er importeret uændret efter manuel restdatakontrol; ACP_ENHEDSDÆKNING_OK og C++-signalafspilning er målt, og den rene lokale suite er grøn; CI-spærren afventer måling",
+      "status": "opfyldt — tests/fixtures/acp_sessioner/jolla_phone_2026.json er importeret uændret efter manuel restdatakontrol; lokal kontrol, C++-signalafspilning og CI-kørsel 50647198374 måler ACP_ENHEDSDÆKNING_OK og grøn enhedsspærre",
       "seneste_enhedskørsel": {
         "dato": "2026-12-20",
         "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
@@ -74,7 +74,7 @@
         "kilde_fixture_sha256": "548847713d806d841586c2bbaddf5e0b0275be7bd4c977e0847a7f1bcce27147",
         "udfil_sha256": "f42f64b8631207aece269c7dc200006857f948e0c0753b46d343857631fd43eb",
         "manuel_kontrol": "46 chunks og 46 beskeder samt fem deterministiske ID'er er gennemgået; ingen resttekster, rå stier, rå UUID'er, _meta eller hemmelighedsmønstre; oprindelsesmetadata er enhed, Jolla Phone 2026, arm64 og agent 3.0.2; alle syv signaltal er uændrede",
-        "status": "Den fysiske offline resanering er gennemført, manuelt kontrolleret og importeret uændret; lokal dækningskontrol og ren suite med 16 testklasser er målt grønne, mens CI-målingen afventer"
+        "status": "Den fysiske offline resanering er gennemført, manuelt kontrolleret og importeret uændret; lokal dækningskontrol, ren suite med 16 testklasser og CI-kørsel 50647198374 er målt grønne"
       },
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
       "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
@@ -96,7 +96,7 @@
       "release_eller_tag": false,
       "byggested": "GitHub Actions med Sailfish SDK; ikke Jolla Phone 2026",
       "fjernelse": ".github/workflows/midlertidig_acp_enheds_rpm_resanering_20261220.yml og midlertidig_acp_enheds_rpm_resanering_20261220.marker er fjernet i samme indskrivning som scriptets nye standardmetadata; oprydningsindskrivning 158a849b7775645fb59457531250a44d21d55f57 målte efterfølgende ALL TESTS PASSED for 16 testklasser med exit 0; kun git-historikken og den beskrivende indskrivning bevarer omgåelsen",
-      "næste_skridt": "Ingen ny enhedskørsel eller offline resanering er nødvendig for den importerede fixture; mål CI for fixtureindskrivningen og den spejlede status. Ingen release eller tag oprettes uden udtrykkelig orkestratorbeslutning",
+      "næste_skridt": "Ingen ny enhedskørsel, offline resanering eller manuel fixtureoverførsel er nødvendig; ACP-spærren er målt grøn. Ingen release eller tag oprettes uden udtrykkelig orkestratorbeslutning",
       "automatisering": {
         "script": "værktøjer/gennemfør_acp_enhedsoptagelse.sh",
         "selvstændig": true,
@@ -115,7 +115,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50645917762 for 217516ed376a1f1f927376fd52929963c1c05e3d før fixtureimport: byggeværtsprøvesuite og seneste agent success; enhedsoptagelser failure som tilsigtet; målbyg og release skipped. Efter import i 21f11b4a8ccf02e35ef2d07d39ddc2a0e770f0ea er lokal dækningskontrol og suite grøn; ny CI-måling afventer",
+      "seneste_målte_pr_kørsel": "50647198374 for c11833825b2a8bb38adefefbc232a7db84db3537 efter fixtureimport: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste agent success med vibe-acp 3.2.7, ACP_DIALEKT_OK og ACP_GENOPTAGELSE_OK; enhedsoptagelser success med ACP_ENHEDSDÆKNING_OK filer=jolla_phone_2026.json; målbyg og release skipped",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
     },
