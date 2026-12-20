@@ -16,7 +16,7 @@
     "permissionRequestReceived": 1,
     "agentMessageChunk": 1,
     "promptResponded": 1,
-    "roundEnded": 1
+    "roundEnded": 2
   },
   "chunks": [
     [

@@ -45,9 +45,17 @@
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "blokeret — appintegreret optagelse er realiseret og målt grøn på byggeværten, og en midlertidig aarch64-RPM er leveret som Actions-artefakt fra CI-kørsel 50535100095; ingen optagelse er endnu kørt på Jolla Phone 2026, og syntetisk_runde.json opfylder ikke kravet",
+      "status": "blokeret — første fysiske kørsel på Jolla Phone 2026 installerede den midlertidige RPM, men fixture blev afvist for forkert oprindelse, maskinel og manglende roundEnded; ingen godkendt enhedsoptagelse findes endnu",
+      "seneste_enhedskørsel": {
+        "dato": "2026-12-20",
+        "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
+        "målt_resultat": "pkcon-installation success; validator afviste oprindelse, maskinel og roundEnded; ingen fixture kopieret",
+        "kendt_årsag": "Kildeinspection påviste manglende arm64-genkendelse og manglende roundEnded-tælling ved prompt-svar med stopReason=end_turn; den faktiske cpu_arkitektur fra den gamle fixture er ukendt",
+        "rettelse": "aarch64 og arm64 genkendes; cpu_arkitektur registreres; AcpProtokol og begge importveje tæller stopReason=end_turn som roundEnded, men ikke cancelled; scriptet viser diagnostiske metadata",
+        "verifikation": "Nye regressionstests målt røde før rettelsen og funktionelle C++- samt Python-prøver grønne efter; ny midlertidig mål-artefakt og CI afventer"
+      },
       "krævede_signaler": ["sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"],
-      "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden aarch64 mærkes optagelsen oprindelse: sandkasse.",
+      "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
       "sekundær_import": "python3 værktøjer/indlæs_acp_sessionoptagelse.py --chunks-mappe <chunks> --udfil tests/fixtures/acp_sessioner/<session>.json --oprindelse enhed --agent-version <version> (beholdes til ældre chunk-optagelser)",
       "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
     },

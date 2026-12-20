@@ -36,6 +36,7 @@ def make_case(parent, name, origin="enhed", secret=False):
     fixture = json.loads((ROOT / "tests/fixtures/acp_sessioner/syntetisk_runde.json").read_text(encoding="utf-8"))
     fixture["oprindelse"] = origin
     fixture["maskinel"] = "Jolla Phone 2026" if origin == "enhed" else "ikke en enhedsoptagelse"
+    fixture["cpu_arkitektur"] = "arm64"
     if secret:
         fixture["beskrivelse"] = "ghp_" + "A" * 32
     fixture_path = case / "fixture.json"
@@ -168,6 +169,8 @@ def main():
         result = run(["bash", str(bad_script), "--artefakt", str(bad_rpm), "--udfil", str(bad_output), "--sha256", bad_digest], bad_env, cwd=bad_script.parent)
         if result.returncode == 0 or bad_output.exists():
             raise AssertionError("forkert fixtureoprindelse blev ikke afvist")
+        if "sandkasse" not in result.stderr or "arm64" not in result.stderr:
+            raise AssertionError("afvisningen mangler diagnostiske metadata: " + result.stderr)
         secret_case, secret_env, secret_rpm, secret_digest, _ = make_case(parent, "hemmelighed", secret=True)
         secret_script = standalone(secret_case)
         secret_output = secret_case / "afvist-hemmelighed.json"

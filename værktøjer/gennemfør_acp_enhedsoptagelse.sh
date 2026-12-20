@@ -195,15 +195,17 @@ if verdict.get("resultat") != "pass":
 if verdict.get("acp_optagelse_skrevet") is not True:
     fejl.append("acp_optagelse_skrevet er ikke true")
 if fixture.get("oprindelse") != "enhed":
-    fejl.append("fixture har ikke oprindelse enhed")
+    fejl.append("fixture har oprindelse {!r} og cpu_arkitektur={!r}; forventede 'enhed'".format(
+        fixture.get("oprindelse"), fixture.get("cpu_arkitektur", "ukendt")))
 if fixture.get("maskinel") != "Jolla Phone 2026":
-    fejl.append("fixture har forkert maskinel")
+    fejl.append("fixture har maskinel {!r}; forventede 'Jolla Phone 2026'".format(
+        fixture.get("maskinel")))
 if not fixture.get("chunks"):
     fejl.append("fixture har ingen chunks")
 signaler = fixture.get("forventede_signaler", {})
 for navn in ("sessionEstablished", "permissionRequestReceived", "promptResponded", "roundEnded"):
     if signaler.get(navn, 0) < 1:
-        fejl.append("mangler signal " + navn)
+        fejl.append("mangler signal {} (målt {})".format(navn, signaler.get(navn, 0)))
 for tekst in fejl:
     print("FEJL: " + tekst, file=sys.stderr)
 sys.exit(1 if fejl else 0)

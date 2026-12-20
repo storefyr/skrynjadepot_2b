@@ -59,7 +59,6 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     connect(m_protokol, SIGNAL(outputContent(QString)), this, SLOT(onOutputContent(QString)));
     connect(m_protokol, SIGNAL(roundEnded()), this, SLOT(onRoundEnded()));
     connect(m_protokol, SIGNAL(configOptionResponded(QJsonObject)), this, SIGNAL(configOptionResponded(QJsonObject)));
-    connect(m_protokol, SIGNAL(promptResponded(QString)), this, SLOT(onRoundEnded()));
 }
 
 AcpClient::~AcpClient()

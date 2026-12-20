@@ -38,8 +38,9 @@ private slots:
     void alle_metoder_er_konstanter();
     void acp_sessionoptagelser_giver_forventede_signaler();
     void acp_sessionoptagelse_import_sanerer_og_beholder_signaler();
-    void acp_optagelse_skriver_enhedsfixture_uden_private_data();
+    void acp_optagelse_skriver_enhedsfixture_uden_privatinformation();
     void acp_optagelse_skrivefejl_returnerer_false();
+    void acp_optagelse_genkender_aarch64_og_arm64();
     void acp_optagelse_har_komplet_qvariant_type();
 private:
     QString logFil(const QString& navn);
@@ -437,7 +438,7 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
     QCOMPARE(signaler.value("sessionEstablished").toInt(), 1);
     QCOMPARE(signaler.value("permissionRequestReceived").toInt(), 1);
     QCOMPARE(signaler.value("promptResponded").toInt(), 1);
-    QCOMPARE(signaler.value("roundEnded").toInt(), 1);
+    QCOMPARE(signaler.value("roundEnded").toInt(), 2);
 
     QProcess daekning;
     daekning.start("python3", QStringList()
@@ -447,7 +448,7 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
     QCOMPARE(daekning.exitCode(), 0);
 }
 
-void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_private_data()
+void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_privatinformation()
 {
     QTemporaryDir midlertidig;
     QVERIFY(midlertidig.isValid());
@@ -517,7 +518,6 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_private_data()
     QJsonObject updateParams;
     updateParams.insert("update", update);
     optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kSessionUpdate, updateParams));
-    optagelse.optagModtaget(AcpMessage::notification(AcpProtokol::kEndTurn, QJsonObject()));
     QJsonObject stop;
     stop.insert("stopReason", "end_turn");
     optagelse.optagModtaget(AcpMessage::response(4, stop));
@@ -535,6 +535,7 @@ void TestAcpRygrad::acp_optagelse_skriver_enhedsfixture_uden_private_data()
     QJsonObject fixture = QJsonDocument::fromJson(raw).object();
     QCOMPARE(fixture.value("oprindelse").toString(), QString("enhed"));
     QCOMPARE(fixture.value("maskinel").toString(), QString("Jolla Phone 2026"));
+    QVERIFY(!fixture.value("cpu_arkitektur").toString().isEmpty());
     QCOMPARE(fixture.value("agent_version").toString(), QString("3.2.7"));
     QJsonArray forespoergsler = fixture.value("klientforespørgsler").toArray();
     QCOMPARE(forespoergsler.size(), 4);
@@ -593,6 +594,14 @@ void TestAcpRygrad::acp_optagelse_skrivefejl_returnerer_false()
     AcpOptagelse optagelse("/definitivt/ikke/eksisterende/acp/optagelse.json",
                            "syntetisk", "ikke en enhedsoptagelse");
     QVERIFY(!optagelse.skriv());
+}
+
+void TestAcpRygrad::acp_optagelse_genkender_aarch64_og_arm64()
+{
+    QVERIFY(AcpOptagelse::erAarch64Arkitektur(QString("aarch64")));
+    QVERIFY(AcpOptagelse::erAarch64Arkitektur(QString("arm64")));
+    QVERIFY(!AcpOptagelse::erAarch64Arkitektur(QString("x86_64")));
+    QVERIFY(!AcpOptagelse::erAarch64Arkitektur(QString("arm")));
 }
 
 void TestAcpRygrad::acp_optagelse_har_komplet_qvariant_type()

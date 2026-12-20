@@ -186,6 +186,8 @@ def forventede_signaler(chunks, forespørgsler):
                 tæller["configOptionResponded"] += 1
             elif metode == "session/prompt" and "result" in besked:
                 tæller["promptResponded"] += 1
+                if besked["result"].get("stopReason") == "end_turn":
+                    tæller["roundEnded"] += 1
             elif metode == "session/request_permission":
                 tæller["permissionRequestReceived"] += 1
             elif metode == "end_turn":

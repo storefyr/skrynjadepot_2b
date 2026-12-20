@@ -17,6 +17,8 @@ public:
     AcpOptagelse(const QString& udfil, const QString& oprindelse,
                  const QString& maskinel, QObject* parent = 0);
 
+    static bool erAarch64Arkitektur(const QString& arkitektur);
+
     void optagUdsendt(const AcpMessage& message);
     void optagModtaget(const AcpMessage& message);
     bool skriv();

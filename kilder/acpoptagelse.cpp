@@ -72,10 +72,15 @@ QJsonValue sanerValue(const QJsonValue& value, const QString& key)
 
 }
 
+bool AcpOptagelse::erAarch64Arkitektur(const QString& arkitektur)
+{
+    return arkitektur == "aarch64" || arkitektur == "arm64";
+}
+
 AcpOptagelse::AcpOptagelse(const QString& udfil, QObject* parent)
     : AcpOptagelse(udfil,
-                   QSysInfo::currentCpuArchitecture() == "aarch64" ? "enhed" : "sandkasse",
-                   QSysInfo::currentCpuArchitecture() == "aarch64" ? "Jolla Phone 2026" : "ikke en enhedsoptagelse",
+                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "enhed" : "sandkasse",
+                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "Jolla Phone 2026" : "ikke en enhedsoptagelse",
                    parent)
 {
 }
@@ -176,9 +181,11 @@ QJsonObject AcpOptagelse::forventedeSignaler() const
                 counts.insert("sessionEstablished", counts.value("sessionEstablished").toInt() + 1);
             else if (method == AcpProtokol::kSetConfigOption && object.contains("result"))
                 counts.insert("configOptionResponded", counts.value("configOptionResponded").toInt() + 1);
-            else if (method == AcpProtokol::kSessionPrompt && object.contains("result"))
+            else if (method == AcpProtokol::kSessionPrompt && object.contains("result")) {
                 counts.insert("promptResponded", counts.value("promptResponded").toInt() + 1);
-            else if (method == AcpProtokol::kRequestPermission)
+                if (object.value("result").toObject().value("stopReason").toString() == AcpProtokol::kEndTurn)
+                    counts.insert("roundEnded", counts.value("roundEnded").toInt() + 1);
+            } else if (method == AcpProtokol::kRequestPermission)
                 counts.insert("permissionRequestReceived", counts.value("permissionRequestReceived").toInt() + 1);
             else if (method == AcpProtokol::kEndTurn)
                 counts.insert("roundEnded", counts.value("roundEnded").toInt() + 1);
@@ -201,6 +208,7 @@ bool AcpOptagelse::skriv()
     QJsonObject root;
     root.insert("oprindelse", m_oprindelse);
     root.insert("maskinel", m_maskinel);
+    root.insert("cpu_arkitektur", QSysInfo::currentCpuArchitecture());
     root.insert("agent_version", m_agentVersion);
     root.insert("beskrivelse", "Optaget direkte fra appens ACP-trafik; én besked pr. chunk. Saneret før skrivning.");
     root.insert("sanering", QJsonArray() << "samtaletekster" << "stier" << "sessionsidentifikatorer"
