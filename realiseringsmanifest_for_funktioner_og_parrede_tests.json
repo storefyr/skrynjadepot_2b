@@ -149,7 +149,20 @@
         "årsag": "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget",
         "kilde": "Orkestratorens fremlagte enhedsuddata via chatten; målingen er ikke genkørt fra sandkassen"
       },
-      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret. Opstartsfejlen er rettet i 0528781 med SailfishApp og eksplicit vinduesvisning efter målt kørende proces uden synligt vindue. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Test-RPM 99.0.3 fra 149ec64c005e09a75595ee6eff6ab4d0aa55c91f har SHA-256 f50d7df71da271ca9ef8a7ab011c3cb46571d17da18b669af8cdd18587d9e33e. Synlig enhedsopstart og enhedsevaluering afventer stadig"
+      "opstartsrettelse_enhedsverifikation": {
+        "dato": "2026-12-22",
+        "maskinel": "Jolla Phone 2026",
+        "pakke": "harbour-skrynja-2-99.0.3-1.aarch64",
+        "kildecommit": "149ec64c005e09a75595ee6eff6ab4d0aa55c91f",
+        "rpm_sha256": "f50d7df71da271ca9ef8a7ab011c3cb46571d17da18b669af8cdd18587d9e33e",
+        "installation": "pkcon meldte Afsluttet og Installeret harbour-skrynja-2-99.0.3-1.aarch64",
+        "skærmbillede_filnavn": "Screenshot_20261222_155649_001.png",
+        "skærmbillede_sha256": "e7ab6dd0bda4595fff4c05ad677b12c9fa56b4be31ac987f56bd6bc35e67106a",
+        "synlige_elementer": ["Skrynja 2", "Ny samtale", "promptfelt", "Send", "Skærmbillede", "Diff", "Stop runde", "Status: klar (runde 0)"],
+        "resultat": "pass for synlig opstart; den tidligere kørende proces uden synligt vindue er rettet",
+        "kilde": "Orkestratorens installationsoutput og kontrollerede vedhæftede skærmbillede via chatten; skærmbilledet er ikke tilføjet til depotet"
+      },
+      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret. Opstartsfejlen er rettet i 0528781 og målt løst på Jolla Phone 2026 med test-RPM 99.0.3 og kontrolleret skærmbillede af startsiden. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Funktion 24's fulde skærmbillede-session og evaluerings-JSON afventer stadig"
     },
     "artefakter": [
       "tests/acp_dialektprøve.cpp",
@@ -1588,7 +1601,7 @@
           "forventet_uddata": "session kører med skærmbilleder; --selvtest exit=0; vurderings-JSON'er ført hjem og committet via PR"
         }
       ],
-      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Opstartsfejlen er rettet i 0528781 efter målt kørende proces uden synligt vindue. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Test-RPM 99.0.3 er verificeret som aarch64 med SHA-256 f50d7df71da271ca9ef8a7ab011c3cb46571d17da18b669af8cdd18587d9e33e. Synlig enhedsopstart og enhedsevaluering afventer stadig",
+      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Opstartsfejlen er rettet i 0528781 og målt løst på Jolla Phone 2026 med test-RPM 99.0.3 samt kontrolleret skærmbillede af startsiden med SHA-256 e7ab6dd0bda4595fff4c05ad677b12c9fa56b4be31ac987f56bd6bc35e67106a. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Funktion 24's fulde skærmbillede-session og evaluerings-JSON afventer stadig",
       "host_verifikation": "Uændret lokal baseline ALL TESTS PASSED for 16 klasser; ny manifestkontrol målt rød på skærmbilledslottet og grøn efter navnerettelse; begge funktion 24-tests PASS; ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser med exit 0; CI-kørsel 51058808787 for 699ef741bb0dbeff9cc45c8aeab605ffd7082f7a målte success for værtssuite, seneste agent og enhedsoptagelser; release-RPM med SHA-256 0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319 havde byte-identisk StartSide.qml med depotfilen på kontroltidspunktet og billedmetoder i binæren",
       "passerer": false
     },
