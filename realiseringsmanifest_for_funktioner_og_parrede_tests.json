@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret, integreret og publiceret — PR #2 er integreret med integrationscommit 3f73f47ed9f5a423a13fee78b4e4f4b57cde323e, og release v1.0.21 er publiceret efter grøn kørsel 50665419879; den kontrollerede enhedsfixture og alle ACP-job er grønne, mens installation af RPM’en fra releasen på Jolla Phone 2026 og funktion 24 afventer separate beslutninger",
+    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; den kontrollerede enhedsfixture og alle ACP-job er grønne, mens funktion 24 fortsat er pauset",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -136,7 +136,19 @@
       "rpm_størrelse_bytes": 205748,
       "rpm_sha256": "0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319",
       "rpm_verifikation": "Downloadet release-artefakt er verificeret som RPM v3.0 bin AArch64; rpm-forespørgsel var ikke tilgængelig i sandkassen",
-      "status": "Release er publiceret og artefaktet verificeret; RPM’en er ikke installeret på Jolla Phone 2026, og en ny enhedsselvtest er ikke målt",
+      "status": "Release er publiceret, artefaktet er verificeret, og RPM’en er installeret på Jolla Phone 2026; pkcon og selvtest målte exitkode 0, og resultatet er pass",
+      "enhedsverifikation": {
+        "dato": "2026-12-22",
+        "tidsstempel_fra_enhed": "2026-12-22T12:59:38",
+        "maskinel": "Jolla Phone 2026",
+        "script": "værktøjer/verificer_paa_enhed.sh",
+        "pakke": "harbour-skrynja-2-1.0.21-1.aarch64",
+        "pkcon_exitkode": 0,
+        "selvtest_exitkode": 0,
+        "resultat": "pass",
+        "årsag": "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget",
+        "kilde": "Orkestratorens fremlagte enhedsuddata via chatten; målingen er ikke genkørt fra sandkassen"
+      },
       "funktion_24": "Pauset efter udtrykkelig orkestratorbesked og må ikke startes uden ny instruks"
     },
     "artefakter": [
@@ -1530,7 +1542,8 @@
         }
       ],
       "passerer": true,
-      "maaling_on_enhed": "2026-12-19T14:31:13Z Jolla Phone 2026, tag v1.0.20: verificer_paa_enhed.sh exit=0; selvtest verdict {\"resultat\":\"pass\",\"årsag\":\"prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget\"}"
+      "maaling_on_enhed": "2026-12-19T14:31:13Z Jolla Phone 2026, tag v1.0.20: verificer_paa_enhed.sh exit=0; selvtest verdict {\"resultat\":\"pass\",\"årsag\":\"prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget\"}",
+      "seneste_maaling_on_enhed": "2026-12-22T12:59:38 (enhedens tidsstempel) Jolla Phone 2026, tag v1.0.21: verificer_paa_enhed.sh med pkcon exit=0 og selvtest exit=0; resultat-JSON {\"resultat\":\"pass\",\"årsag\":\"prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget\"}"
     },
     {
       "id": "skærmbillede_i_session",
