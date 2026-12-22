@@ -1,0 +1,11 @@
+MIDLERTIDIG OMGÅELSE — verifikation af startvindue
+
+Formål: Kun at bygge kilden som aarch64-RPM i Qt 5.6/Sailfish SDK via GitHub Actions, så den synlige opstart kan kontrolleres manuelt på Jolla Phone 2026.
+
+Denne markør og .github/workflows/midlertidig_startvindue_rpm.yml er midlertidige og skal fjernes fra grenen umiddelbart efter den målte artefaktkørsel. Ingen release, intet tag og ingen ændring af den blivende release-workflow må oprettes.
+
+Artefakt: MIDLERTIDIG-startvindue-rpm
+Artefaktlevetid: 1 dag
+Midlertidig RPM-version: 99.0.3
+
+Den rene byggeværtsprøvesuite er målt grøn lokalt i 0528781 med ALL TESTS PASSED for 16 testklasser. Enhedsvisning er endnu ikke målt og må ikke markeres som bestået før manuelt kontrolleret enhedsoutput foreligger.
