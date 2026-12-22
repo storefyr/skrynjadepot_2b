@@ -149,7 +149,7 @@
         "årsag": "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget",
         "kilde": "Orkestratorens fremlagte enhedsuddata via chatten; målingen er ikke genkørt fra sandkassen"
       },
-      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret, mens enhedsevalueringen afventer"
+      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret. Skrynja 2 er meldt som ikke-startende, og enhedsevalueringen afventer fejlsøgning"
     },
     "artefakter": [
       "tests/acp_dialektprøve.cpp",
@@ -1562,7 +1562,7 @@
         "testfil": "tests/proeve_prompt_og_svar.cpp",
         "testklasse": "TestPromptOgSvar",
         "testslots": [
-          "skaerbillede_sendes_som_billedblok_i_session_prompt",
+          "skaermbillede_sendes_som_billedblok_i_session_prompt",
           "clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25"
         ],
         "fixtures": [
@@ -1587,8 +1587,8 @@
           "forventet_uddata": "session kører med skærmbilleder; --selvtest exit=0; vurderings-JSON'er ført hjem og committet via PR"
         }
       ],
-      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Enhedsevalueringen afventer",
-      "host_verifikation": "Uændret lokal baseline ALL TESTS PASSED for 16 klasser; ny manifestkontrol målt rød på skærmbilledslottet og grøn efter navnerettelse; begge funktion 24-tests PASS; ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser med exit 0; CI-kørsel 51058808787 for 699ef741bb0dbeff9cc45c8aeab605ffd7082f7a målte success for værtssuite, seneste agent og enhedsoptagelser; release-RPM med SHA-256 0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319 har byte-identisk StartSide.qml og billedmetoder i binæren",
+      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Skrynja 2 er meldt som ikke-startende, og enhedsevalueringen afventer fejlsøgning",
+      "host_verifikation": "Uændret lokal baseline ALL TESTS PASSED for 16 klasser; ny manifestkontrol målt rød på skærmbilledslottet og grøn efter navnerettelse; begge funktion 24-tests PASS; ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser med exit 0; CI-kørsel 51058808787 for 699ef741bb0dbeff9cc45c8aeab605ffd7082f7a målte success for værtssuite, seneste agent og enhedsoptagelser; release-RPM med SHA-256 0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319 havde byte-identisk StartSide.qml med depotfilen på kontroltidspunktet og billedmetoder i binæren",
       "passerer": false
     },
     {

@@ -20,7 +20,7 @@ private slots:
     void svar_korreleres_paa_request_id();
     void end_turn_afslutter_runde();
     void messageSent_kun_ved_faktisk_skrevet();
-    void skaerbillede_sendes_som_billedblok_i_session_prompt();
+    void skaermbillede_sendes_som_billedblok_i_session_prompt();
     void clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25();
 private:
 };
@@ -138,7 +138,7 @@ void TestPromptOgSvar::messageSent_kun_ved_faktisk_skrevet()
     QVERIFY(!client.lastSentForTest().isEmpty());
 }
 
-void TestPromptOgSvar::skaerbillede_sendes_som_billedblok_i_session_prompt()
+void TestPromptOgSvar::skaermbillede_sendes_som_billedblok_i_session_prompt()
 {
     QString sessionSrc = testReadSource("kilder/acpsession.cpp");
     QVERIFY2(sessionSrc.contains("\"image\""), "acpsession.cpp bygger ikke et image-blok i prompt-payloaden");
