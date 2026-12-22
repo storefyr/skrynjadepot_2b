@@ -115,7 +115,7 @@
       "job_enhedsoptagelser": "acp_dialekt_enhedsoptagelser",
       "spærrer": ["maalbyg-rpm", "udgiv-release"],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "50647744927 for 617886a933e2aa7b14d3974a575a5d23dcc03f7a før integration: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste agent success med vibe-acp 3.2.7, ACP_DIALEKT_OK og ACP_GENOPTAGELSE_OK; enhedsoptagelser success med ACP_ENHEDSDÆKNING_OK filer=jolla_phone_2026.json; målbyg og release skipped",
+      "seneste_målte_pr_kørsel": "51112011411 for a36d83fec1dcaad62486544e656fed37f0dda5a3: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste agent success med ACP_DIALEKT_OK og ACP_GENOPTAGELSE_OK; enhedsoptagelser success med ACP_ENHEDSDÆKNING_OK; målbyg og release skipped",
       "seneste_målte_release_kørsel": "50665419879 for tag v1.0.21 og commit 3f73f47ed9f5a423a13fee78b4e4f4b57cde323e: byggeværtsprøvesuite, seneste agent, enhedsoptagelser, Sailfish SDK-målbyg og oprettelse af GitHub Release alle success",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
@@ -1620,8 +1620,34 @@
           "forventet_uddata": "evaluering.json med faktisk release, maskinel, PNG-hash, agentrespons, allow_once, verificeret filindhold, round_ended, selvtest_exitkode=0 og vurdering=pass; ACP-optagelse kontrolleres manuelt før import"
         }
       ],
-      "status": "Automatiseret funktion 24-tilstand og ét samlet enhedsscript er implementeret med syntetisk QML, frisk session, verificeret PNG-billedblok, streng allow_once-korrelation og evaluering af faktisk filindhold, agentrespons og end_turn. Nye prøver er målt røde før implementation og grønne efter. Opstartsfejlen er rettet i 0528781, og GUI-sessionstart er rettet i 1b5c9e0. Qt 5.6/Sailfish SDK-byg og reel automatiseret enhedskørsel afventer; funktion 24 har fortsat passerer: false",
-      "host_verifikation": "De nye automatiseringsprøver målte røde før implementation med manglende SelfTest-tilstand og script; efter implementation målte TestPromptOgSvar 19 passed og 0 failed, herunder positiv PNG-kæde, terminalafvisning, forkert fil, allow_always, manglende tool-detaljer, ekstra tilladelse, tom PNG og isoleret scriptprøve. Før indskrivning fejler kun de to clean-tree-kontroller på de aktuelle ændringer. Python-prøverne ACP_ENHEDSDÆKNING_OK, ACP_RESANERINGSPRØVE_OK, ACP_ENHEDSAUTOMATISERING_OK og FUNKTION24_ENHEDSAUTOMATISERING_OK er grønne. Tidligere baseline og releasekontrol er bevaret: ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser, og CI-kørsel 51058808787 målte success for værtssuite, seneste agent og enhedsoptagelser",
+      "status": "Automatiseret funktion 24-tilstand og ét samlet enhedsscript er implementeret med syntetisk QML, frisk session, verificeret PNG-billedblok, streng allow_once-korrelation og evaluering af faktisk filindhold, agentrespons og end_turn. Nye prøver er målt røde før implementation og grønne efter. Opstartsfejlen er rettet i 0528781, og GUI-sessionstart er rettet i 1b5c9e0. Qt 5.6/Sailfish SDK-kørsel 51112011568 er grøn for kilde a36d83fec1dcaad62486544e656fed37f0dda5a3, og den midlertidige workflow er fjernet. Reel automatiseret enhedskørsel og manuel saneringskontrol afventer; funktion 24 har fortsat passerer: false",
+      "host_verifikation": "De nye automatiseringsprøver målte røde før implementation med manglende SelfTest-tilstand og script; efter implementation målte TestPromptOgSvar 19 passed og 0 failed, herunder positiv PNG-kæde, terminalafvisning, forkert fil, allow_always, manglende tool-detaljer, ekstra tilladelse, tom PNG og isoleret scriptprøve. Før indskrivning fejler kun de to clean-tree-kontroller på de aktuelle ændringer. Python-prøverne ACP_ENHEDSDÆKNING_OK, ACP_RESANERINGSPRØVE_OK, ACP_ENHEDSAUTOMATISERING_OK og FUNKTION24_ENHEDSAUTOMATISERING_OK er grønne. Ren suite i a36d83fec1dcaad62486544e656fed37f0dda5a3 målte ALL TESTS PASSED for 16 klasser med exit 0, og CI-kørsel 51112011411 målte success for værtssuite, seneste agent og enhedsoptagelser. Tidligere baseline og releasekontrol er bevaret: ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser, og CI-kørsel 51058808787 målte success for værtssuite, seneste agent og enhedsoptagelser",
+      "midlertidig_enhedsartefakt": {
+        "status": "MIDLERTIDIG OMGÅELSE — Qt 5.6/Sailfish SDK-bygget er verificeret, workflow og markør er fjernet, og artefaktet afventer automatiseret enhedskørsel",
+        "kilde_indskrivning": "a36d83fec1dcaad62486544e656fed37f0dda5a3",
+        "ci_kørsel": "51112011568",
+        "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/51112011568",
+        "artefakt_id": "17569203065",
+        "artefakt_navn": "MIDLERTIDIG-funktion24-selvtest-rpm",
+        "rpm_fil": "harbour-skrynja-2-99.0.5-1.aarch64.rpm",
+        "rpm_sha256": "b0cfebbac7714b2e6254e110ea94bdda98c64ce37bb49031d290364070f9d66b",
+        "artefaktlevetid_dage": 1,
+        "udløber": "2026-12-23T16:39:59Z",
+        "release_eller_tag": false,
+        "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 99.0.5 1 aarch64; begge nye QML-filer er byte-identiske; binæren linker til libsailfishapp.so.1 og indeholder --selvtest-skaermbillede, QQuickWindow::grabWindow, toolCallObserved, skaermbilledeAfterspurgt og allow_once",
+        "fjernelse": ".github/workflows/midlertidig_funktion24_selvtest_rpm.yml og midlertidig_funktion24_selvtest_rpm.marker er fjernet i samme oprydningsindskrivning som scriptets endelige standardmetadata"
+      },
+      "automatisering": {
+        "script": "værktøjer/gennemfør_funktion24_enhedsprøve.sh",
+        "script_sha256": "8b1788394e0b5b55d5026d58bc8f27f37f59d2a1885b0f65308224c6ba461f36",
+        "standardkommando": "bash gennemfør_funktion24_enhedsprøve.sh fra scriptmappen",
+        "standardkilde": "Indbygget run-ID 51112011568, artefakt MIDLERTIDIG-funktion24-selvtest-rpm, RPM-navn og SHA-256; ingen depotrod eller manifest kræves",
+        "lokal_fallback": "bash gennemfør_funktion24_enhedsprøve.sh --artefakt <sti>",
+        "resultatmappe": "$HOME/funktion24-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, verdict.json, acp.json, skaermbillede.png, funktion24.txt og programmel.log",
+        "manuel_grænse": "Evaluering og ACP-optagelse returneres via chatten; kun en manuelt kontrolleret og saneret optagelse må overføres til tests/fixtures/acp_sessioner/; scriptet importerer ikke og pusher ikke",
+        "parrede_prøver": "tests/proeve_funktion24_enhedsautomatisering.py og slots i TestPromptOgSvar for positiv kæde samt terminal, forkert fil, allow_always, manglende detaljer, ekstra tilladelse og tom PNG",
+        "målt_resultat": "FUNKTION24_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, sandkasseafvisning og manglende billedblok"
+      },
       "passerer": false
     },
     {

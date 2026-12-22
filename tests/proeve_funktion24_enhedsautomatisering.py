@@ -163,6 +163,9 @@ def hoved():
     assert "--optag-acp" in tekst
     assert "git push" not in tekst
     assert "tests/fixtures/acp_sessioner" not in tekst
+    assert "UDSKIFT_MED" not in tekst
+    assert "51112011568" in tekst
+    assert "b0cfebbac7714b2e6254e110ea94bdda98c64ce37bb49031d290364070f9d66b" in tekst
 
     with tempfile.TemporaryDirectory(prefix="funktion24-script-") as midlertidig:
         basis = Path(midlertidig)
