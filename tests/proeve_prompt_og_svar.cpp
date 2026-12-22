@@ -21,6 +21,7 @@ private slots:
     void end_turn_afslutter_runde();
     void messageSent_kun_ved_faktisk_skrevet();
     void skaermbillede_sendes_som_billedblok_i_session_prompt();
+    void gui_starter_session_naar_agent_er_klar();
     void clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25();
 private:
 };
@@ -181,6 +182,16 @@ void TestPromptOgSvar::skaermbillede_sendes_som_billedblok_i_session_prompt()
 
     client.feedBytesForTest(testReadFixture("fixture_prompt_svar.ndjson"));
     QVERIFY(client.conversationModel()->lastText().size() > 0);
+}
+
+void TestPromptOgSvar::gui_starter_session_naar_agent_er_klar()
+{
+    QString main = testReadSource("kilder/main.cpp");
+    QString forbindelse = "QObject::connect(&client, &AcpClient::agentReady, &client, &AcpClient::startSession);";
+    int forbindelsen = main.indexOf(forbindelse);
+    QVERIFY2(forbindelsen >= 0, "main.cpp forbinder ikke agentReady med startSession");
+    int agentstart = main.indexOf("client.startAgent()", forbindelsen);
+    QVERIFY2(agentstart > forbindelsen, "forbindelsen til startSession skal være oprettet før startAgent");
 }
 
 void TestPromptOgSvar::clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25()

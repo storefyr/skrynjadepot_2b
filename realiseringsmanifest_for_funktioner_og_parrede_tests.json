@@ -1567,6 +1567,7 @@
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
         "kilder/acpsession.cpp",
+        "kilder/main.cpp",
         "kilder/samtalemodel.h",
         "qml/harbour-skrynja-2.qml",
         "qml/pages/StartSide.qml",
@@ -1577,6 +1578,7 @@
         "testklasse": "TestPromptOgSvar",
         "testslots": [
           "skaermbillede_sendes_som_billedblok_i_session_prompt",
+          "gui_starter_session_naar_agent_er_klar",
           "clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25"
         ],
         "fixtures": [

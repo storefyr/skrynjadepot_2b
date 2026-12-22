@@ -108,6 +108,7 @@ int main(int argc, char *argv[])
         LogFile::instance()->writeLine("fejl: QML kunne ikke indlæses: " + qmlPath);
         return 1;
     }
+    QObject::connect(&client, &AcpClient::agentReady, &client, &AcpClient::startSession);
     if (!client.startAgent()) {
         qWarning("agent kunne ikke startes: %s", qPrintable(client.lastError()));
         LogFile::instance()->writeLine("fejl: startAgent fejlede: " + client.lastError());
