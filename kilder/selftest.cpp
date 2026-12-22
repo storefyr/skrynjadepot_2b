@@ -122,6 +122,7 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     m_fsSkriveKald = 0;
     m_fsLeseKald = 0;
     m_tilladelse.clear();
+    m_configHistorik.clear();
     m_billedePng.clear();
     m_toolCallOpdateringer.clear();
     connect(m_client, SIGNAL(agentReady()), this, SLOT(onAgentReady()));
@@ -199,10 +200,22 @@ void SelfTest::onSessionCreated(const QString& sessionId)
     m_client->setConfigOption("mode", QString("ask"));
 }
 
-void SelfTest::onConfigOptionResponded(QJsonObject)
+void SelfTest::onConfigOptionResponded(QJsonObject result)
 {
     if (m_promptSent || m_verdictWritten)
         return;
+    if (m_skaermbilledeModus) {
+        QJsonArray optioner = result.value("configOptions").toArray();
+        for (int i = 0; i < optioner.size(); ++i) {
+            QJsonObject option = optioner.at(i).toObject();
+            QString id = option.value("id").toString();
+            if (id == "mode" || id == "model")
+                m_configHistorik.append(id + "=" + option.value("currentValue").toString());
+        }
+        QString currentMode = result.value("modes").toObject().value("currentModeId").toString();
+        if (!currentMode.isEmpty())
+            m_configHistorik.append("modes.currentModeId=" + currentMode);
+    }
     if (!m_skaermbilledeModus) {
         m_client->setConfigOption("model", QString("mistral-5-0-flash"));
         m_client->sendSessionPrompt(m_prompt);
@@ -554,6 +567,7 @@ void SelfTest::writeVerdict(bool pass, const QString& reason)
                  QString(QCryptographicHash::hash(m_billedePng, QCryptographicHash::Sha256).toHex()));
         o.insert("agent_respons", m_client->conversationText());
         o.insert("tilladelse", m_tilladelse);
+        o.insert("konfiguration", QJsonArray::fromStringList(m_configHistorik));
         o.insert("fil_skrevet", m_fileWritten);
         o.insert("klient_fs_skrivning", m_fileWritten && m_fsSkriveKald == 1);
         o.insert("fs_skrivekald", m_fsSkriveKald);

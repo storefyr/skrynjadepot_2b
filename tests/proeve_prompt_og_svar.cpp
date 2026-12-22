@@ -263,12 +263,26 @@ static qint64 feedFunktion24Session(TestClient& client, QString* modelVaerdi = 0
     client.feedBytesForTest(testResponseJson(sessionId, sessionResult) + "\n");
 
     qint64 modusId = testIdOf(client.lastSentForTest());
-    client.feedBytesForTest(testResponseJson(modusId, QJsonObject()) + "\n");
+    QJsonObject modusOption;
+    modusOption.insert("id", "mode");
+    modusOption.insert("currentValue", "ask");
+    QJsonObject modusResult;
+    modusResult.insert("configOptions", QJsonArray() << modusOption);
+    QJsonObject modes;
+    modes.insert("currentModeId", "ask");
+    modusResult.insert("modes", modes);
+    client.feedBytesForTest(testResponseJson(modusId, modusResult) + "\n");
     QJsonObject modelRequest = testJsonObj(client.lastSentForTest());
+    QString model = modelRequest.value("params").toObject().value("value").toString();
     if (modelVaerdi)
-        *modelVaerdi = modelRequest.value("params").toObject().value("value").toString();
+        *modelVaerdi = model;
+    QJsonObject modelOption;
+    modelOption.insert("id", "model");
+    modelOption.insert("currentValue", model);
+    QJsonObject modelResult;
+    modelResult.insert("configOptions", QJsonArray() << modelOption);
     qint64 modelId = testIdOf(client.lastSentForTest());
-    client.feedBytesForTest(testResponseJson(modelId, QJsonObject()) + "\n");
+    client.feedBytesForTest(testResponseJson(modelId, modelResult) + "\n");
     return testIdOf(client.lastSentForTest());
 }
 
@@ -507,6 +521,9 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     QCOMPARE(verdict.value("funktion").toString(), QString("skærmbillede_i_session"));
     QCOMPARE(verdict.value("skærmbillede_sendt").toBool(), true);
     QCOMPARE(verdict.value("tilladelse").toString(), QString("allow_once"));
+    QJsonArray konfiguration = verdict.value("konfiguration").toArray();
+    QVERIFY(konfiguration.contains(QString("mode=ask")));
+    QVERIFY(konfiguration.contains(QString("model=mistral-5-0-flash")));
     QCOMPARE(verdict.value("fil_skrevet").toBool(), true);
     QCOMPARE(verdict.value("klient_fs_skrivning").toBool(), true);
     QCOMPARE(verdict.value("round_ended").toBool(), true);

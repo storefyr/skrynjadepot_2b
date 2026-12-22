@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 class AcpClient;
 class QTimer;
@@ -76,6 +77,7 @@ private:
     QString m_billedeSti;
     QString m_filSti;
     QString m_tilladelse;
+    QStringList m_configHistorik;
     QByteArray m_billedePng;
     QHash<QString, QJsonObject> m_toolCallOpdateringer;
     QTimer* m_watchdog;

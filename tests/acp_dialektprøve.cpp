@@ -106,6 +106,12 @@ int main(int argc, char** argv)
             QString aarsag = verdict.value("årsag").toString();
             if (aarsag.isEmpty())
                 aarsag = QString("selvtest eller klientfil-bevis fejlede med kode %1").arg(kode);
+            QJsonArray konfiguration = verdict.value("konfiguration").toArray();
+            for (int i = 0; i < konfiguration.size(); ++i)
+                aarsag += " | konfiguration: " + konfiguration.at(i).toString();
+            QString respons = verdict.value("agent_respons").toString().trimmed();
+            if (!respons.isEmpty())
+                aarsag += " | agentrespons: " + respons;
             std::fprintf(stderr, "ACP_DIALEKT_FEJL: %s\n", qPrintable(renset(aarsag)));
             app.exit(kode == 0 ? 1 : kode);
         });
