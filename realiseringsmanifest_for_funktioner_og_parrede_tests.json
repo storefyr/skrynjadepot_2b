@@ -149,7 +149,7 @@
         "årsag": "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget",
         "kilde": "Orkestratorens fremlagte enhedsuddata via chatten; målingen er ikke genkørt fra sandkassen"
       },
-      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret. Skrynja 2 er meldt som ikke-startende, og enhedsevalueringen afventer fejlsøgning"
+      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret. Opstartsfejlen er rettet i 0528781 med SailfishApp og eksplicit vinduesvisning efter målt kørende proces uden synligt vindue. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Test-RPM 99.0.3 fra 149ec64c005e09a75595ee6eff6ab4d0aa55c91f har SHA-256 f50d7df71da271ca9ef8a7ab011c3cb46571d17da18b669af8cdd18587d9e33e. Synlig enhedsopstart og enhedsevaluering afventer stadig"
     },
     "artefakter": [
       "tests/acp_dialektprøve.cpp",
@@ -1588,7 +1588,7 @@
           "forventet_uddata": "session kører med skærmbilleder; --selvtest exit=0; vurderings-JSON'er ført hjem og committet via PR"
         }
       ],
-      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Skrynja 2 er meldt som ikke-startende, og enhedsevalueringen afventer fejlsøgning",
+      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Opstartsfejlen er rettet i 0528781 efter målt kørende proces uden synligt vindue. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Test-RPM 99.0.3 er verificeret som aarch64 med SHA-256 f50d7df71da271ca9ef8a7ab011c3cb46571d17da18b669af8cdd18587d9e33e. Synlig enhedsopstart og enhedsevaluering afventer stadig",
       "host_verifikation": "Uændret lokal baseline ALL TESTS PASSED for 16 klasser; ny manifestkontrol målt rød på skærmbilledslottet og grøn efter navnerettelse; begge funktion 24-tests PASS; ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser med exit 0; CI-kørsel 51058808787 for 699ef741bb0dbeff9cc45c8aeab605ffd7082f7a målte success for værtssuite, seneste agent og enhedsoptagelser; release-RPM med SHA-256 0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319 havde byte-identisk StartSide.qml med depotfilen på kontroltidspunktet og billedmetoder i binæren",
       "passerer": false
     },
