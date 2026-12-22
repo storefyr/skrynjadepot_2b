@@ -256,6 +256,11 @@ void AcpClient::setKlientFiladgangAktiveret(bool aktiv)
     m_session->setKlientFiladgangAktiveret(aktiv);
 }
 
+void AcpClient::setAktiveredeAgentVaerktoejer(const QStringList& vaerktoejer)
+{
+    m_process->setAktiveredeVaerktoejer(vaerktoejer);
+}
+
 void AcpClient::svarFilrequest(qint64 id, const QJsonObject& result,
                                int fejlKode, const QString& fejl)
 {

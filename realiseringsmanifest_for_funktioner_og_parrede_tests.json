@@ -1562,11 +1562,13 @@
     {
       "id": "skærmbillede_i_session",
       "navn": "Skærmbillede i session (slutbruger-sondering på enhed)",
-      "beskrivelse": "Klienten sender et skærmbillede af brugerfladen som billedindhold i ACP-sessionen. Den automatiserede tilstand --selvtest-skaermbillede viser en syntetisk side uden private data, opretter en frisk session, venter på konfigurationssvar, optager PNG i programmellet og verificerer den faktiske billedblok. Kun denne selvtest annoncerer readTextFile og writeTextFile. Kun filesystem/write med kind edit samt filesystem/read med kind read accepteres. Kun allow_once for skrivning af 'funktion 24 OK' til /home/defaultuser/funktion24.txt kan besvares automatisk; efterfølgende fs/write_text_file kræver samme session, sti og indhold, atomar skrivning og verificering. Højst ét fs/read_text_file tillades efter verificeret skrivning. Indbyggede filværktøjer, terminal, allow_always, manglende tool-detaljer, afvigende stier eller indhold og ekstra tilladelser afvises. Seneste-agent-CI bruger --selvtest-skaermbillede-med-klientfiladgang. Ét samlet script downloader, verificerer, installerer, kører og evaluerer på Jolla Phone 2026. ACP-optagelsen forbliver bag manuel saneringskontrol før fixture-import; scriptet importerer ikke og pusher ikke.",
+      "beskrivelse": "Klienten sender et skærmbillede af brugerfladen som billedindhold i ACP-sessionen. Den automatiserede tilstand --selvtest-skaermbillede viser en syntetisk side uden private data, opretter en frisk session, venter på konfigurationssvar, optager PNG i programmellet og verificerer den faktiske billedblok. Kun denne selvtest annoncerer readTextFile og writeTextFile. Agentprocessen får samtidig VIBE_ENABLED_TOOLS med kun filesystem/write og filesystem/read, mens normal GUI og standardprocessen arver uændret miljø. Kun filesystem/write med kind edit samt filesystem/read med kind read accepteres. Kun allow_once for skrivning af 'funktion 24 OK' til /home/defaultuser/funktion24.txt kan besvares automatisk; efterfølgende fs/write_text_file kræver samme session, sti og indhold, atomar skrivning og verificering. Højst ét fs/read_text_file tillades efter verificeret skrivning. Indbyggede filværktøjer, terminal, allow_always, manglende tool-detaljer, afvigende stier eller indhold og ekstra tilladelser afvises. Seneste-agent-CI bruger --selvtest-skaermbillede-med-klientfiladgang. Ét samlet script downloader, verificerer, installerer, kører og evaluerer på Jolla Phone 2026. ACP-optagelsen forbliver bag manuel saneringskontrol før fixture-import; scriptet importerer ikke og pusher ikke.",
       "filer": [
         "harbour-skrynja-2.pro",
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
+        "kilder/agentprocess.h",
+        "kilder/agentprocess.cpp",
         "kilder/acpprotokol.h",
         "kilder/acpprotokol.cpp",
         "kilder/acpoptagelse.cpp",
@@ -1587,6 +1589,7 @@
         "tests/acp_dialektprøve.cpp",
         "tests/acp_dialektprøve.pro",
         "tests/proeve_prompt_og_svar.cpp",
+        "tests/proeve_agentproces_og_initialisering.cpp",
         "tests/proeve_acp_rygrad.cpp",
         "tests/proeve_funktion24_enhedsautomatisering.py",
         "tests/proeve_resaner_acp_enhedsoptagelse.py",

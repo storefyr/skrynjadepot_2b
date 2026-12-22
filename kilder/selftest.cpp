@@ -138,6 +138,7 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     connect(m_client, SIGNAL(unsupportedRequestReceived(qint64,QString)), this, SLOT(onUnsupportedRequestReceived(qint64,QString)));
     connect(m_client, SIGNAL(diffsChanged()), this, SLOT(onDiffsChanged()));
     if (m_skaermbilledeModus) {
+        m_client->setAktiveredeAgentVaerktoejer(QStringList() << "filesystem/write" << "filesystem/read");
         if (m_billedeSti.isEmpty())
             m_billedeSti = "/tmp/skrynja-2-skaermbillede.png";
         if (m_filSti.isEmpty())

@@ -360,6 +360,10 @@ static void feedFunktion24FsRead(TestClient& client, const QString& sti, qint64 
 
 void TestPromptOgSvar::klient_filadgang_annonceres_kun_i_skaermbillede_selvtest()
 {
+    QString selftestKilde = testReadSource("kilder/selftest.cpp");
+    QVERIFY(selftestKilde.contains("setAktiveredeAgentVaerktoejer"));
+    QVERIFY(selftestKilde.contains("\"filesystem/write\""));
+    QVERIFY(selftestKilde.contains("\"filesystem/read\""));
     TestClient normal;
     injectTestModels(&normal, this);
     normal.setTestMode(true);

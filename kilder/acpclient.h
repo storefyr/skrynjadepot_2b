@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QList>
 #include <QObject>
+#include <QStringList>
 #include <QVariantList>
 
 #include "acpmessage.h"
@@ -71,6 +72,7 @@ public:
     Q_INVOKABLE void sessionCancel();
     Q_INVOKABLE void stopAgent();
     void setKlientFiladgangAktiveret(bool aktiv);
+    void setAktiveredeAgentVaerktoejer(const QStringList& vaerktoejer);
     void svarFilrequest(qint64 id, const QJsonObject& result,
                         int fejlKode = 0, const QString& fejl = QString());
     PermissionModel* permissionModel() const;

@@ -1,8 +1,10 @@
 #include <QtTest/QtTest>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcessEnvironment>
 #include <QSettings>
 
 #include "acpclient.h"
@@ -19,6 +21,7 @@ private slots:
     void initialize_payload_fs_tilladt_terminal_spaerret();
     void initialize_svar_parses_og_giver_config_options();
     void startfejl_giver_lastError_uden_haeng();
+    void procesmiljoe_begraenser_kun_naar_filter_saettes();
 };
 
 REGISTER_TEST(TestAgentprocesOgInitialisering)
@@ -95,6 +98,43 @@ void TestAgentprocesOgInitialisering::startfejl_giver_lastError_uden_haeng()
     client.agentProcess()->setAgentPath("/definitivt/ikke/eksisterende-agent");
     QVERIFY(!client.startAgent());
     QVERIFY(!client.lastError().isEmpty());
+}
+
+class MiljoeBevarelse
+{
+public:
+    MiljoeBevarelse()
+        : m_havde(qEnvironmentVariableIsSet("VIBE_ENABLED_TOOLS"))
+        , m_vaerdi(qgetenv("VIBE_ENABLED_TOOLS"))
+    {
+        qunsetenv("VIBE_ENABLED_TOOLS");
+    }
+    ~MiljoeBevarelse()
+    {
+        if (m_havde)
+            qputenv("VIBE_ENABLED_TOOLS", m_vaerdi);
+        else
+            qunsetenv("VIBE_ENABLED_TOOLS");
+    }
+private:
+    bool m_havde;
+    QByteArray m_vaerdi;
+};
+
+void TestAgentprocesOgInitialisering::procesmiljoe_begraenser_kun_naar_filter_saettes()
+{
+    MiljoeBevarelse bevarelse;
+    AgentProcess standard("/bin/sh", QStringList() << "-c" << "sleep 1");
+    QVERIFY(standard.start());
+    QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLED_TOOLS"));
+    QVERIFY(standard.stopAgent());
+
+    AgentProcess filtreret("/bin/sh", QStringList() << "-c" << "sleep 1");
+    filtreret.setAktiveredeVaerktoejer(QStringList() << "filesystem/write" << "filesystem/read");
+    QVERIFY(filtreret.start());
+    QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLED_TOOLS"),
+             QString("[\"filesystem/write\",\"filesystem/read\"]"));
+    QVERIFY(filtreret.stopAgent());
 }
 
 #include "proeve_agentproces_og_initialisering.moc"

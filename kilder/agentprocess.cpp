@@ -1,7 +1,10 @@
 #include "agentprocess.h"
 
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QProcess>
+#include <QProcessEnvironment>
 
 #include "konfiguration.h"
 
@@ -37,6 +40,11 @@ void AgentProcess::setAgentPath(const QString& path)
     Konfiguration::instance()->setAgentPath(path);
 }
 
+void AgentProcess::setAktiveredeVaerktoejer(const QStringList& vaerktoejer)
+{
+    m_aktiveredeVaerktoejer = vaerktoejer;
+}
+
 bool AgentProcess::start()
 {
     m_lastError.clear();
@@ -48,6 +56,15 @@ bool AgentProcess::start()
     }
     if (m_process->state() != QProcess::NotRunning)
         return true;
+    if (!m_aktiveredeVaerktoejer.isEmpty()) {
+        QJsonArray vaerktoejer;
+        for (int i = 0; i < m_aktiveredeVaerktoejer.size(); ++i)
+            vaerktoejer.append(m_aktiveredeVaerktoejer.at(i));
+        QProcessEnvironment miljoe = QProcessEnvironment::systemEnvironment();
+        miljoe.insert("VIBE_ENABLED_TOOLS",
+                      QString::fromUtf8(QJsonDocument(vaerktoejer).toJson(QJsonDocument::Compact)));
+        m_process->setProcessEnvironment(miljoe);
+    }
     m_process->setProgram(program);
     m_process->setArguments(m_args);
     m_process->start();
