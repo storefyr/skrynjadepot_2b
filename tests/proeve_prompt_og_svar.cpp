@@ -246,7 +246,7 @@ static bool aktiverFunktion24Selvtest(SelfTest& selvtest, const QByteArray& png,
     return modus && billede && fil;
 }
 
-static qint64 feedFunktion24Session(TestClient& client)
+static qint64 feedFunktion24Session(TestClient& client, QString* modelVaerdi = 0)
 {
     QList<QByteArray> sendt = client.sentForTest();
     if (sendt.isEmpty())
@@ -264,6 +264,9 @@ static qint64 feedFunktion24Session(TestClient& client)
 
     qint64 modusId = testIdOf(client.lastSentForTest());
     client.feedBytesForTest(testResponseJson(modusId, QJsonObject()) + "\n");
+    QJsonObject modelRequest = testJsonObj(client.lastSentForTest());
+    if (modelVaerdi)
+        *modelVaerdi = modelRequest.value("params").toObject().value("value").toString();
     qint64 modelId = testIdOf(client.lastSentForTest());
     client.feedBytesForTest(testResponseJson(modelId, QJsonObject()) + "\n");
     return testIdOf(client.lastSentForTest());
@@ -398,6 +401,9 @@ void TestPromptOgSvar::klient_filadgang_annonceres_kun_i_skaermbillede_selvtest(
 
 void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
 {
+    QString selftestKilde = testReadSource("kilder/selftest.cpp");
+    QVERIFY(!selftestKilde.contains("mistral-large-4-0-3"));
+    QCOMPARE(selftestKilde.count("QString(\"mistral-large-4-0\")"), 2);
     QString mappe = funktion24TestMappe("positiv");
     QString verdictSti = mappe + "/verdict.json";
     QString optagSti = mappe + "/acp.json";
@@ -417,7 +423,9 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     selvtest.setOptagAcp(optagSti);
     QSignalSpy afsluttet(&selvtest, SIGNAL(finished(int)));
     selvtest.start("Beskriv det syntetiske billede og skriv funktion 24 OK", verdictSti);
-    qint64 promptId = feedFunktion24Session(client);
+    QString modelVaerdi;
+    qint64 promptId = feedFunktion24Session(client, &modelVaerdi);
+    QCOMPARE(modelVaerdi, QString("mistral-large-4-0"));
 
     QJsonObject prompt = testJsonObj(client.lastSentForTest());
     QCOMPARE(prompt.value("method").toString(), QString("session/prompt"));

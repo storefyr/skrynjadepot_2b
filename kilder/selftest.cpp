@@ -198,13 +198,13 @@ void SelfTest::onConfigOptionResponded(QJsonObject)
     if (m_promptSent || m_verdictWritten)
         return;
     if (!m_skaermbilledeModus) {
-        m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
+        m_client->setConfigOption("model", QString("mistral-large-4-0"));
         m_client->sendSessionPrompt(m_prompt);
         return;
     }
     ++m_configOptionSvar;
     if (m_configOptionSvar == 1) {
-        m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
+        m_client->setConfigOption("model", QString("mistral-large-4-0"));
         return;
     }
     if (m_configOptionSvar < 2)
