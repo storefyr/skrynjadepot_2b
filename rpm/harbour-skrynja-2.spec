@@ -9,6 +9,7 @@ BuildRequires: pkgconfig(Qt5Core)
 BuildRequires: pkgconfig(Qt5Gui)
 BuildRequires: pkgconfig(Qt5Qml)
 BuildRequires: pkgconfig(Qt5Quick)
+BuildRequires: pkgconfig(sailfishapp)
 
 %description
 Skrynja_2 er en ACP-klient til Sailfish OS: den starter agenten

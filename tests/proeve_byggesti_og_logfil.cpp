@@ -22,6 +22,7 @@ private slots:
     void kilder_filnavne_matcher_klassenavne();
     void manglende_qml_giver_ikke_exit_0();
     void startAgent_fejl_signaleres();
+    void sailfish_vindue_vises_ved_start();
     void ikoner_findes_i_fire_stoerrelser_og_er_png();
     void ikoner_wired_i_pro_spec_og_yaml();
     void spec_og_yaml_er_konsistente_med_pro();
@@ -162,6 +163,19 @@ void TestByggestiOgLogfil::startAgent_fejl_signaleres()
     QVERIFY(!main.isEmpty());
     QVERIFY2(main.contains("if (!client.startAgent())"), "main.cpp tjekker ikke startAgent()-resultatet");
     QVERIFY2(main.contains("return 3"), "main.cpp giver ikke exit != 0 ved startAgent-fejl");
+}
+
+void TestByggestiOgLogfil::sailfish_vindue_vises_ved_start()
+{
+    QString main = testReadSource("kilder/main.cpp");
+    QString pro = testReadSource("harbour-skrynja-2.pro");
+    QString spec = testReadSource("rpm/harbour-skrynja-2.spec");
+    QVERIFY2(main.contains("#include <sailfishapp.h>"), "main.cpp bruger ikke SailfishApp-initialisering");
+    QVERIFY2(main.contains("SailfishApp::application(argc, argv)"), "main.cpp opretter ikke Sailfish-programmet");
+    QVERIFY2(main.contains("SailfishApp::createView()"), "main.cpp opretter ikke Sailfish-vinduet");
+    QVERIFY2(main.contains("view->showFullScreen()"), "main.cpp viser ikke vinduet explicit");
+    QVERIFY2(pro.contains("CONFIG += sailfishapp"), "pro-filen linker ikke med libsailfishapp");
+    QVERIFY2(spec.contains("BuildRequires: pkgconfig(sailfishapp)"), "spec mangler buildkrav for libsailfishapp");
 }
 
 void TestByggestiOgLogfil::ikoner_findes_i_fire_stoerrelser_og_er_png()

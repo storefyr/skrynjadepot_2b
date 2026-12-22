@@ -3,6 +3,7 @@ TARGET = harbour-skrynja-2
 QT += core gui qml quick
 
 CONFIG += c++11
+CONFIG += sailfishapp
 
 SOURCES += \
     kilder/main.cpp \

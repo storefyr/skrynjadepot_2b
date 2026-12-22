@@ -547,6 +547,7 @@
           "logfil_roerer_ikke_transskripter",
           "manglende_qml_giver_ikke_exit_0",
           "startAgent_fejl_signaleres",
+          "sailfish_vindue_vises_ved_start",
           "verificeringsskript_paa_enhed_findes_og_bestaaer_bash_n"
         ],
         "fixtures": [],
