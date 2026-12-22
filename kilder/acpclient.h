@@ -94,6 +94,7 @@ signals:
     void roundFinished();
     void historyChanged();
     void toolCallsChanged();
+    void toolCallObserved(const QJsonObject& update);
     void conversationChanged();
     void permissionRequested();
     void permissionChanged();

@@ -1562,16 +1562,25 @@
     {
       "id": "skærmbillede_i_session",
       "navn": "Skærmbillede i session (slutbruger-sondering på enhed)",
-      "beskrivelse": "Klienten (Skrynja_2) sender et skærmbillede af brugerfladen som billed-indhold i ACP-sessionen. Agenten må ikke selv tage skærmbilleder: indtil funktion 25 gælder tom clientCapabilities, så agenten ikke må kalde fs/* eller terminal/* — skærmbilleder kommer altid fra klienten. Forudsætning: funktion 23 grøn (.rpm mål-byg, GitHub Release, installeret og kørt igennem på Jolla Phone 2026). Slutbrugeranvendelighedssonderingsstokastikeren kører derefter en session inde i Skrynja_2 på enheden og måler med skærmbilleder + --selvtest; vurderings-JSON'erne føres hjem via chatten og committes via PR fra en sandkasse — agenten på telefonen må ikke selv skrive filer. Trin fra plan-revision PR #36.",
+      "beskrivelse": "Klienten sender et skærmbillede af brugerfladen som billedindhold i ACP-sessionen. Den automatiserede tilstand --selvtest-skaermbillede viser en syntetisk side uden private data, opretter en frisk session, venter på konfigurationssvar, optager PNG i programmellet og verificerer den faktiske billedblok. Kun allow_once for skrivning af 'funktion 24 OK' til /home/defaultuser/funktion24.txt med filværktøjet kan besvares automatisk; terminal, allow_always, manglende tool-detaljer og afvigende stier afvises. Ét samlet script downloader, verificerer, installerer, kører og evaluerer på Jolla Phone 2026. ACP-optagelsen forbliver bag manuel saneringskontrol før fixture-import; scriptet importerer ikke og pusher ikke.",
       "filer": [
+        "harbour-skrynja-2.pro",
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
+        "kilder/acpprotokol.h",
+        "kilder/acpprotokol.cpp",
         "kilder/acpsession.cpp",
         "kilder/main.cpp",
-        "kilder/samtalemodel.h",
+        "kilder/selftest.h",
+        "kilder/selftest.cpp",
+        "kilder/conversationmodel.h",
         "qml/harbour-skrynja-2.qml",
+        "qml/Funktion24Selvtest.qml",
         "qml/pages/StartSide.qml",
-        "tests/tst_prompt_og_svar.cpp"
+        "qml/pages/Funktion24TestSide.qml",
+        "værktøjer/gennemfør_funktion24_enhedsprøve.sh",
+        "tests/proeve_prompt_og_svar.cpp",
+        "tests/proeve_funktion24_enhedsautomatisering.py"
       ],
       "parret_test": {
         "testfil": "tests/proeve_prompt_og_svar.cpp",
@@ -1579,6 +1588,14 @@
         "testslots": [
           "skaermbillede_sendes_som_billedblok_i_session_prompt",
           "gui_starter_session_naar_agent_er_klar",
+          "skaermbillede_selvtest_sender_png_og_maler_kaeden",
+          "skaermbillede_selvtest_afviser_terminal",
+          "skaermbillede_selvtest_afviser_forkert_fil",
+          "skaermbillede_selvtest_afviser_allow_always",
+          "skaermbillede_selvtest_afviser_manglende_tooldetaljer",
+          "skaermbillede_selvtest_afviser_ekstra_tilladelse",
+          "skaermbillede_selvtest_kraever_png",
+          "funktion24_enhedsautomatisering_koerer_isolerede_proever",
           "clientCapabilities_fs_tilladt_terminal_spaerret_indtil_funktion_25"
         ],
         "fixtures": [
@@ -1598,13 +1615,13 @@
           "forventet_uddata": "rækkefølge ok; exit 0"
         },
         {
-          "trin": "Enhedsløkke: slutbruger-sondering i session på Jolla Phone 2026 (efter funktion 23 er grøn)",
-          "kommando": "kør en stokastiker-session inde i Skrynja_2 på enheden med skærmbilleder; mål opgaver (prompt → tilladelse → fil skrevet → end_turn) + --selvtest",
-          "forventet_uddata": "session kører med skærmbilleder; --selvtest exit=0; vurderings-JSON'er ført hjem og committet via PR"
+          "trin": "Automatiseret enhedsløkke på Jolla Phone 2026",
+          "kommando": "bash værktøjer/gennemfør_funktion24_enhedsprøve.sh",
+          "forventet_uddata": "evaluering.json med faktisk release, maskinel, PNG-hash, agentrespons, allow_once, verificeret filindhold, round_ended, selvtest_exitkode=0 og vurdering=pass; ACP-optagelse kontrolleres manuelt før import"
         }
       ],
-      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Opstartsfejlen er rettet i 0528781 og målt løst på Jolla Phone 2026 med test-RPM 99.0.3 samt kontrolleret skærmbillede af startsiden med SHA-256 e7ab6dd0bda4595fff4c05ad677b12c9fa56b4be31ac987f56bd6bc35e67106a. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Funktion 24's fulde skærmbillede-session og evaluerings-JSON afventer stadig",
-      "host_verifikation": "Uændret lokal baseline ALL TESTS PASSED for 16 klasser; ny manifestkontrol målt rød på skærmbilledslottet og grøn efter navnerettelse; begge funktion 24-tests PASS; ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser med exit 0; CI-kørsel 51058808787 for 699ef741bb0dbeff9cc45c8aeab605ffd7082f7a målte success for værtssuite, seneste agent og enhedsoptagelser; release-RPM med SHA-256 0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319 havde byte-identisk StartSide.qml med depotfilen på kontroltidspunktet og billedmetoder i binæren",
+      "status": "Automatiseret funktion 24-tilstand og ét samlet enhedsscript er implementeret med syntetisk QML, frisk session, verificeret PNG-billedblok, streng allow_once-korrelation og evaluering af faktisk filindhold, agentrespons og end_turn. Nye prøver er målt røde før implementation og grønne efter. Opstartsfejlen er rettet i 0528781, og GUI-sessionstart er rettet i 1b5c9e0. Qt 5.6/Sailfish SDK-byg og reel automatiseret enhedskørsel afventer; funktion 24 har fortsat passerer: false",
+      "host_verifikation": "De nye automatiseringsprøver målte røde før implementation med manglende SelfTest-tilstand og script; efter implementation målte TestPromptOgSvar 19 passed og 0 failed, herunder positiv PNG-kæde, terminalafvisning, forkert fil, allow_always, manglende tool-detaljer, ekstra tilladelse, tom PNG og isoleret scriptprøve. Før indskrivning fejler kun de to clean-tree-kontroller på de aktuelle ændringer. Python-prøverne ACP_ENHEDSDÆKNING_OK, ACP_RESANERINGSPRØVE_OK, ACP_ENHEDSAUTOMATISERING_OK og FUNKTION24_ENHEDSAUTOMATISERING_OK er grønne. Tidligere baseline og releasekontrol er bevaret: ren suite i 23dd5a8 målte ALL TESTS PASSED for 16 klasser, og CI-kørsel 51058808787 målte success for værtssuite, seneste agent og enhedsoptagelser",
       "passerer": false
     },
     {

@@ -1,9 +1,11 @@
 #include "selftest.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QTimer>
 #include <QVariantList>
@@ -13,8 +15,40 @@
 #include "logfile.h"
 #include "diffmodel.h"
 
+static QJsonObject fletToolCall(QJsonObject basis, const QJsonObject& overlay)
+{
+    for (QJsonObject::const_iterator it = overlay.constBegin(); it != overlay.constEnd(); ++it)
+        basis.insert(it.key(), it.value());
+    return basis;
+}
+
+static void findFilVaerdier(const QJsonValue& value, const QString& forventetSti,
+                            bool& stiFundet, bool& indholdFundet)
+{
+    if (value.isObject()) {
+        QJsonObject objekt = value.toObject();
+        for (QJsonObject::const_iterator it = objekt.constBegin(); it != objekt.constEnd(); ++it) {
+            QString key = it.key().toLower();
+            if (it.value().isString()) {
+                QString tekst = it.value().toString();
+                if ((key.contains("path") || key.contains("file")) && tekst == forventetSti)
+                    stiFundet = true;
+                if ((key.contains("content") || key.contains("text") || key.contains("string"))
+                    && tekst.trimmed() == "funktion 24 OK")
+                    indholdFundet = true;
+            }
+            findFilVaerdier(it.value(), forventetSti, stiFundet, indholdFundet);
+        }
+    } else if (value.isArray()) {
+        QJsonArray array = value.toArray();
+        for (int i = 0; i < array.size(); ++i)
+            findFilVaerdier(array.at(i), forventetSti, stiFundet, indholdFundet);
+    }
+}
+
 SelfTest::SelfTest(AcpClient* client, QObject* parent)
     : QObject(parent)
+    , m_watchdogMs(110000)
     , m_client(client)
     , m_optagAcpStartet(false)
     , m_optagAcpSkrevet(false)
@@ -22,8 +56,12 @@ SelfTest::SelfTest(AcpClient* client, QObject* parent)
     , m_promptSent(false)
     , m_permissionAnswered(false)
     , m_fileWritten(false)
+    , m_skaermbilledeModus(false)
+    , m_billedeSendt(false)
+    , m_agentResponsModtaget(false)
+    , m_roundEnded(false)
+    , m_configOptionSvar(0)
     , m_watchdog(new QTimer(this))
-    , m_watchdogMs(110000)
 {
     m_watchdog->setSingleShot(true);
     connect(m_watchdog, SIGNAL(timeout()), this, SLOT(onWatchdogTimeout()));
@@ -34,10 +72,40 @@ void SelfTest::setOptagAcp(const QString& udfil)
     m_optagAcpUdfil = udfil;
 }
 
+void SelfTest::setSkaermbilledeModus(bool aktiv)
+{
+    m_skaermbilledeModus = aktiv;
+}
+
+void SelfTest::setBilledeSti(const QString& sti)
+{
+    m_billedeSti = sti;
+}
+
+void SelfTest::setFilSti(const QString& sti)
+{
+    m_filSti = sti;
+}
+
+void SelfTest::setSkaermbillede(const QByteArray& png)
+{
+    m_billedePng = png;
+}
+
 void SelfTest::start(const QString& prompt, const QString& verdictPath)
 {
     m_prompt = prompt;
     m_verdictPath = verdictPath;
+    m_promptSent = false;
+    m_permissionAnswered = false;
+    m_fileWritten = false;
+    m_billedeSendt = false;
+    m_agentResponsModtaget = false;
+    m_roundEnded = false;
+    m_configOptionSvar = 0;
+    m_tilladelse.clear();
+    m_billedePng.clear();
+    m_toolCallOpdateringer.clear();
     connect(m_client, SIGNAL(agentReady()), this, SLOT(onAgentReady()));
     connect(m_client, SIGNAL(sessionCreated(QString)), this, SLOT(onSessionCreated(QString)));
     connect(m_client, SIGNAL(configOptionResponded(QJsonObject)), this, SLOT(onConfigOptionResponded(QJsonObject)));
@@ -46,7 +114,17 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     connect(m_client, SIGNAL(agentError(QString)), this, SLOT(onAgentError(QString)));
     connect(m_client, SIGNAL(agentDied(int)), this, SLOT(onAgentDied(int)));
     connect(m_client, SIGNAL(messageSent(QByteArray)), this, SLOT(onMessageSent(QByteArray)));
+    connect(m_client, SIGNAL(toolCallObserved(QJsonObject)), this, SLOT(onToolCallObserved(QJsonObject)));
     connect(m_client, SIGNAL(diffsChanged()), this, SLOT(onDiffsChanged()));
+    if (m_skaermbilledeModus) {
+        if (m_billedeSti.isEmpty())
+            m_billedeSti = "/tmp/skrynja-2-skaermbillede.png";
+        if (m_filSti.isEmpty())
+            m_filSti = QDir::homePath() + "/funktion24.txt";
+        QFile::remove(m_billedeSti);
+        QFile::remove(m_filSti);
+        QFile::remove(m_verdictPath);
+    }
     m_watchdog->start(m_watchdogMs);
     if (!m_optagAcpUdfil.isEmpty()) {
         m_optagAcpStartet = m_client->startAcpOptagelse(m_optagAcpUdfil);
@@ -90,30 +168,153 @@ void SelfTest::onAgentReady()
 
 void SelfTest::onSessionCreated(const QString& sessionId)
 {
-    Q_UNUSED(sessionId);
+    if (m_skaermbilledeModus && sessionId.trimmed().isEmpty()) {
+        finish(false, "session-ID mangler før skærmbillede-prompt");
+        return;
+    }
     LogFile::instance()->writeLine("selvtest: session oprettet");
     m_client->setConfigOption("mode", QString("ask"));
 }
 
 void SelfTest::onConfigOptionResponded(QJsonObject)
 {
-    if (m_promptSent)
+    if (m_promptSent || m_verdictWritten)
         return;
-    m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
-    m_client->sendSessionPrompt(m_prompt);
+    if (!m_skaermbilledeModus) {
+        m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
+        m_client->sendSessionPrompt(m_prompt);
+        return;
+    }
+    ++m_configOptionSvar;
+    if (m_configOptionSvar == 1) {
+        m_client->setConfigOption("model", QString("mistral-large-4-0-3"));
+        return;
+    }
+    if (m_configOptionSvar < 2)
+        return;
+    if (m_client->sessionId().trimmed().isEmpty()) {
+        finish(false, "session-ID mangler før skærmbillede-prompt");
+        return;
+    }
+    emit skaermbilledeAfterspurgt();
+    if (m_billedePng.isEmpty()) {
+        finish(false, "skærmbillede kunne ikke optages");
+        return;
+    }
+    if (!m_billedePng.startsWith(QByteArray("\x89PNG\r\n\x1a\n", 8))) {
+        finish(false, "skærmbillede er ikke en PNG");
+        return;
+    }
+    m_client->sendSessionPromptMedBillede(m_prompt, m_billedePng);
 }
 
 void SelfTest::onMessageSent(const QByteArray& line)
 {
     LogFile::instance()->writeLine("selvtest: sendt: " + QString::fromUtf8(line.left(140)));
-    if (line.contains("\"session/prompt\""))
+    if (!line.contains("\"session/prompt\""))
+        return;
+    if (!m_skaermbilledeModus) {
         m_promptSent = true;
+        return;
+    }
+    QJsonObject besked = QJsonDocument::fromJson(line).object();
+    QJsonObject params = besked.value("params").toObject();
+    QString sessionsId = params.value("sessionId").toString();
+    bool harTekst = false;
+    bool harBillede = false;
+    QJsonArray blokke = params.value("prompt").toArray();
+    for (int i = 0; i < blokke.size(); ++i) {
+        QJsonObject blok = blokke.at(i).toObject();
+        if (blok.value("type").toString() == "text"
+            && !blok.value("text").toString().trimmed().isEmpty())
+            harTekst = true;
+        if (blok.value("type").toString() == "image"
+            && blok.value("mimeType").toString() == "image/png") {
+            QByteArray data = QByteArray::fromBase64(blok.value("data").toString().toLatin1());
+            harBillede = harBillede || data == m_billedePng;
+        }
+    }
+    m_billedeSendt = harBillede;
+    m_promptSent = harTekst && harBillede && !sessionsId.isEmpty()
+                   && sessionsId == m_client->sessionId();
+}
+
+void SelfTest::onToolCallObserved(const QJsonObject& update)
+{
+    QString id = update.value("toolCallId").toString();
+    if (id.isEmpty())
+        return;
+    QJsonObject samlet = m_toolCallOpdateringer.value(id);
+    m_toolCallOpdateringer.insert(id, fletToolCall(samlet, update));
+}
+
+bool SelfTest::forventetFilTilladelse(QString& optionId, QString& reason) const
+{
+    QVariantMap pending = m_client->pendingPermission();
+    QJsonObject request = QJsonObject::fromVariantMap(pending.value("toolCall").toMap());
+    QString id = request.value("toolCallId").toString();
+    QJsonObject toolCall = fletToolCall(m_toolCallOpdateringer.value(id), request);
+    QString kind = toolCall.value("kind").toString();
+    QString toolName = toolCall.value("_meta").toObject().value("tool_name").toString();
+    QString normaliseretNavn = toolName.toLower();
+    if (id.isEmpty() || kind != "edit" || toolName.trimmed().isEmpty()) {
+        reason = "tilladelse mangler entydige file-tool-detaljer";
+        return false;
+    }
+    if (normaliseretNavn.contains("bash") || normaliseretNavn.contains("shell")
+        || normaliseretNavn.contains("terminal") || normaliseretNavn.contains("execute")
+        || normaliseretNavn.contains("command")) {
+        reason = "terminal eller kommandoudførelse er ikke tilladt i funktion 24";
+        return false;
+    }
+    bool stiFundet = false;
+    bool indholdFundet = false;
+    findFilVaerdier(toolCall.value("rawInput"), m_filSti, stiFundet, indholdFundet);
+    if (!stiFundet || !indholdFundet) {
+        reason = "tilladelsen matcher ikke den forventede fil og det forventede indhold";
+        return false;
+    }
+    QVariantList options = pending.value("options").toList();
+    for (int i = 0; i < options.size(); ++i) {
+        QVariantMap option = options.at(i).toMap();
+        if (option.value("optionId").toString() == "allow_once"
+            && option.value("kind").toString() == "allow_once") {
+            optionId = "allow_once";
+            return true;
+        }
+    }
+    reason = "allow_once mangler for den forventede filskrivning";
+    return false;
 }
 
 void SelfTest::onPermissionRequested()
 {
     LogFile::instance()->writeLine("selvtest: tilladelse anmodet");
     QVariantMap pending = m_client->pendingPermission();
+    if (m_skaermbilledeModus) {
+        if (m_permissionAnswered) {
+            m_tilladelse = "afvist: flere tilladelser";
+            m_client->declinePermission();
+            finish(false, "flere tilladelsesanmodninger i funktion 24");
+            return;
+        }
+        QString optionId;
+        QString reason;
+        if (!forventetFilTilladelse(optionId, reason)) {
+            m_tilladelse = "afvist: " + reason;
+            m_client->declinePermission();
+            finish(false, reason);
+            return;
+        }
+        if (m_client->answerPermissionSelvtest(optionId) || m_client->answerPermission(optionId)) {
+            m_permissionAnswered = true;
+            m_tilladelse = optionId;
+        } else {
+            m_tilladelse = "fejl";
+            finish(false, "tilladelse kunne ikke besvares");
+        }
+        return;
+    }
     QVariantList options = pending.value("options").toList();
     QString optionId;
     for (int i = 0; i < options.size(); ++i) {
@@ -133,8 +334,16 @@ void SelfTest::onPermissionRequested()
 
 void SelfTest::onDiffsChanged()
 {
-    if (m_client->diffModel()->diffCount() > 0)
+    if (!m_skaermbilledeModus && m_client->diffModel()->diffCount() > 0)
         m_fileWritten = true;
+}
+
+bool SelfTest::laesForventetFil() const
+{
+    QFile fil(m_filSti);
+    if (!fil.open(QIODevice::ReadOnly))
+        return false;
+    return QString::fromUtf8(fil.readAll()).trimmed() == "funktion 24 OK";
 }
 
 void SelfTest::onRoundFinished()
@@ -142,6 +351,20 @@ void SelfTest::onRoundFinished()
     LogFile::instance()->writeLine("selvtest: runde færdig");
     if (!m_optagAcpUdfil.isEmpty() && m_client->stopReason().isEmpty())
         return;
+    m_roundEnded = true;
+    if (m_skaermbilledeModus) {
+        m_agentResponsModtaget = !m_client->conversationText().trimmed().isEmpty();
+        m_fileWritten = laesForventetFil();
+        bool pass = m_promptSent && m_billedeSendt && m_permissionAnswered
+                    && m_tilladelse == "allow_once" && m_fileWritten && m_agentResponsModtaget;
+        if (pass)
+            finish(true, "skærmbillede sendt, agent svaret, allow_once givet, fil verificeret, end_turn modtaget");
+        else
+            finish(false, QString("kæde ufuldstændig: prompt=%1 billede=%2 tilladelse=%3 fil=%4 respons=%5")
+                   .arg(m_promptSent).arg(m_billedeSendt).arg(m_permissionAnswered)
+                   .arg(m_fileWritten).arg(m_agentResponsModtaget));
+        return;
+    }
     if (QFileInfo::exists(QDir::homePath() + "/selvtest.txt"))
         m_fileWritten = true;
     if (m_promptSent && m_permissionAnswered && m_fileWritten)
@@ -192,10 +415,30 @@ void SelfTest::writeVerdict(bool pass, const QString& reason)
     if (m_verdictWritten)
         return;
     m_verdictWritten = true;
+    if (m_skaermbilledeModus) {
+        m_agentResponsModtaget = m_agentResponsModtaget
+                                 || !m_client->conversationText().trimmed().isEmpty();
+        m_fileWritten = laesForventetFil();
+    }
     QJsonObject o;
     o.insert("resultat", pass ? QString("pass") : QString("fail"));
     o.insert("årsag", reason);
     o.insert("tidsstempel", QDateTime::currentDateTime().toString(Qt::ISODate));
+    if (m_skaermbilledeModus) {
+        o.insert("funktion", "skærmbillede_i_session");
+        o.insert("skærmbillede_sendt", m_billedeSendt);
+        o.insert("skærmbillede_sti", m_billedeSti);
+        o.insert("skærmbillede_sha256",
+                 QString(QCryptographicHash::hash(m_billedePng, QCryptographicHash::Sha256).toHex()));
+        o.insert("agent_respons", m_client->conversationText());
+        o.insert("tilladelse", m_tilladelse);
+        o.insert("fil_skrevet", m_fileWritten);
+        o.insert("fil_sti", m_filSti);
+        o.insert("round_ended", m_roundEnded);
+        o.insert("selvtest_exitkode", pass ? 0 : 1);
+        o.insert("selvtest_resultat", pass ? QString("pass") : QString("fail"));
+        o.insert("vurdering", pass ? QString("pass") : QString("fail"));
+    }
     if (!m_optagAcpUdfil.isEmpty()) {
         o.insert("acp_optagelse", m_optagAcpUdfil);
         o.insert("acp_optagelse_skrevet", m_optagAcpSkrevet);

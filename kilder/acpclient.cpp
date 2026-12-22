@@ -55,6 +55,7 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     connect(m_protokol, SIGNAL(agentMessageChunk(QString)), this, SLOT(onAgentMessageChunk(QString)));
     connect(m_protokol, SIGNAL(toolCallAdded(QString,QString,QString)), this, SLOT(onToolCallAdded(QString,QString,QString)));
     connect(m_protokol, SIGNAL(toolCallUpdated(QString,QString,QString)), this, SLOT(onToolCallUpdated(QString,QString,QString)));
+    connect(m_protokol, SIGNAL(toolCallObserved(QJsonObject)), this, SIGNAL(toolCallObserved(QJsonObject)));
     connect(m_protokol, SIGNAL(diffContent(QString,QString)), this, SLOT(onDiffContent(QString,QString)));
     connect(m_protokol, SIGNAL(outputContent(QString)), this, SLOT(onOutputContent(QString)));
     connect(m_protokol, SIGNAL(roundEnded()), this, SLOT(onRoundEnded()));

@@ -1,8 +1,10 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QImage>
 #include <QQmlContext>
 #include <QQuickView>
 #include <QScopedPointer>
@@ -34,10 +36,15 @@ static void injectModels(AcpClient& client, ConversationModel* samtale, ToolCall
 int main(int argc, char *argv[])
 {
     bool selfTest = false;
+    bool skaermbilledeTest = false;
     bool optagAcp = false;
     for (int i = 1; i < argc; ++i) {
         if (QByteArray(argv[i]) == "--selvtest")
             selfTest = true;
+        if (QByteArray(argv[i]) == "--selvtest-skaermbillede") {
+            selfTest = true;
+            skaermbilledeTest = true;
+        }
         if (QByteArray(argv[i]) == "--optag-acp")
             optagAcp = true;
         if (QByteArray(argv[i]) == "--diagnose")
@@ -47,7 +54,7 @@ int main(int argc, char *argv[])
         qWarning("--optag-acp kræver --selvtest");
         return 2;
     }
-    if (selfTest) {
+    if (selfTest && !skaermbilledeTest) {
         QCoreApplication app(argc, argv);
         QCoreApplication::setOrganizationName("harbour");
         QCoreApplication::setApplicationName("harbour-skrynja-2");
@@ -87,12 +94,14 @@ int main(int argc, char *argv[])
     AcpClient client;
     injectModels(client, &samtale, &vaerktoejskald, &tilladelse, &diff, &konfiguration);
 
+    QString qmlFil = skaermbilledeTest ? QString("Funktion24Selvtest.qml")
+                                       : QString("harbour-skrynja-2.qml");
     QString qmlPath = QCoreApplication::applicationDirPath()
-                     + "/../share/harbour-skrynja-2/qml/harbour-skrynja-2.qml";
+                     + "/../share/harbour-skrynja-2/qml/" + qmlFil;
     if (!QFileInfo::exists(qmlPath))
-        qmlPath = QCoreApplication::applicationDirPath() + "/qml/harbour-skrynja-2.qml";
+        qmlPath = QCoreApplication::applicationDirPath() + "/qml/" + qmlFil;
     if (!QFileInfo::exists(qmlPath))
-        qmlPath = "qml/harbour-skrynja-2.qml";
+        qmlPath = "qml/" + qmlFil;
 
     if (!QFileInfo::exists(qmlPath)) {
         qWarning("QML-fil ikke fundet: %s", qPrintable(qmlPath));
@@ -107,6 +116,37 @@ int main(int argc, char *argv[])
         qWarning("QML kunne ikke indlæses: %s", qPrintable(qmlPath));
         LogFile::instance()->writeLine("fejl: QML kunne ikke indlæses: " + qmlPath);
         return 1;
+    }
+    if (skaermbilledeTest) {
+        QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        if (base.isEmpty())
+            base = QDir::tempPath();
+        QString billedeSti = "/tmp/skrynja-2-skaermbillede.png";
+        SelfTest selvtest(&client);
+        selvtest.setSkaermbilledeModus(true);
+        selvtest.setBilledeSti(billedeSti);
+        if (optagAcp)
+            selvtest.setOptagAcp(base + "/funktion24-acp.json");
+        QQuickView* vindue = view.data();
+        SelfTest* test = &selvtest;
+        QObject::connect(&selvtest, &SelfTest::skaermbilledeAfterspurgt, app.data(),
+                         [vindue, test, billedeSti]() {
+                             QByteArray png;
+                             QImage billede = vindue->grabWindow();
+                             if (!billede.isNull() && billede.save(billedeSti, "PNG")) {
+                                 QFile fil(billedeSti);
+                                 if (fil.open(QIODevice::ReadOnly))
+                                     png = fil.readAll();
+                             }
+                             test->setSkaermbillede(png);
+                         });
+        QObject::connect(&selvtest, &SelfTest::finished, app.data(), [](int kode) {
+            QCoreApplication::exit(kode);
+        });
+        view->showFullScreen();
+        selvtest.start("Funktion 24: Beskriv kort det vedlagte syntetiske skærmbillede. Brug derefter filværktøjet, ikke terminal, til at skrive præcis teksten 'funktion 24 OK' i '/home/defaultuser/funktion24.txt'. Afslut runden med end_turn.",
+                       base + "/funktion24-verdict.json");
+        return app->exec();
     }
     QObject::connect(&client, &AcpClient::agentReady, &client, &AcpClient::startSession);
     if (!client.startAgent()) {

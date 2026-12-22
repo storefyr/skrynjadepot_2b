@@ -1,0 +1,11 @@
+MIDLERTIDIG OMGÅELSE — verifikation af funktion 24-selvtest
+
+Formål: Kun at bygge kilden som aarch64-RPM i Qt 5.6/Sailfish SDK via GitHub Actions, så den automatiserede funktion 24-prøve kan køres på Jolla Phone 2026.
+
+Denne markør og .github/workflows/midlertidig_funktion24_selvtest_rpm.yml er midlertidige og skal fjernes fra grenen umiddelbart efter den målte artefaktkørsel. Ingen release, intet tag og ingen ændring af den blivende release-workflow må oprettes.
+
+Artefakt: MIDLERTIDIG-funktion24-selvtest-rpm
+Artefaktlevetid: 1 dag
+Midlertidig RPM-version: 99.0.5
+
+Reel enhedskørsel og manuel saneringskontrol er ikke udført. Funktion 24 har fortsat passerer: false, og funktion 25 er ikke påbegyndt.

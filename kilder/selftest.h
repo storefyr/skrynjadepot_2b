@@ -1,6 +1,7 @@
 #ifndef SELFTEST_H
 #define SELFTEST_H
 
+#include <QHash>
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
@@ -16,12 +17,17 @@ public:
 
     void start(const QString& prompt, const QString& verdictPath);
     void setOptagAcp(const QString& udfil);
+    Q_INVOKABLE void setSkaermbilledeModus(bool aktiv);
+    Q_INVOKABLE void setBilledeSti(const QString& sti);
+    Q_INVOKABLE void setFilSti(const QString& sti);
+    Q_INVOKABLE void setSkaermbillede(const QByteArray& png);
     bool verdictWritten() const;
     QJsonObject verdict() const;
     QString verdictPath() const;
 
 signals:
     void finished(int exitKode);
+    void skaermbilledeAfterspurgt();
 
 private slots:
     void onAgentReady();
@@ -32,6 +38,7 @@ private slots:
     void onAgentError(const QString& error);
     void onAgentDied(int kode);
     void onMessageSent(const QByteArray& line);
+    void onToolCallObserved(const QJsonObject& update);
     void onDiffsChanged();
     void onWatchdogTimeout();
 
@@ -41,6 +48,8 @@ protected:
 private:
     void writeVerdict(bool pass, const QString& reason);
     void finish(bool pass, const QString& reason);
+    bool forventetFilTilladelse(QString& optionId, QString& reason) const;
+    bool laesForventetFil() const;
 
     AcpClient* m_client;
     QString m_prompt;
@@ -52,6 +61,16 @@ private:
     bool m_promptSent;
     bool m_permissionAnswered;
     bool m_fileWritten;
+    bool m_skaermbilledeModus;
+    bool m_billedeSendt;
+    bool m_agentResponsModtaget;
+    bool m_roundEnded;
+    int m_configOptionSvar;
+    QString m_billedeSti;
+    QString m_filSti;
+    QString m_tilladelse;
+    QByteArray m_billedePng;
+    QHash<QString, QJsonObject> m_toolCallOpdateringer;
     QTimer* m_watchdog;
 };
 
