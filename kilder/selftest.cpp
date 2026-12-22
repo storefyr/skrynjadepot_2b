@@ -105,7 +105,7 @@ void SelfTest::setSkaermbillede(const QByteArray& png)
 
 QString SelfTest::funktion24Prompt(const QString& filSti)
 {
-    return QString("Funktion 24: Beskriv kort vedlagte syntetiske skærmbillede. Udfør derefter værktøjskæden uden at nøjes med en beskrivelse: Brug filesystem/write med kind edit til at skrive præcis 'funktion 24 OK' i '%1'. Klienten besvarer tilladelsen med allow_once. Efter tilladelsessvaret skal klientens fs/write_text_file anvendes med samme session, sti og indhold. Verificér højst én gang med filesystem/read og fs/read_text_file. Brug ikke indbyggede filværktøjer eller terminal. Afslut først efter filrespons og agentsvar med end_turn.").arg(filSti);
+    return QString("Funktion 24: Beskriv kort vedlagte syntetiske skærmbillede. Første værktøjskald skal være filesystem/write med kind edit til at skrive præcis 'funktion 24 OK' i '%1'. Udfør kaldet uden at nøjes med en beskrivelse og uden forudgående planlægningskald. Klienten besvarer tilladelsen med allow_once. Efter tilladelsessvaret skal klientens fs/write_text_file anvendes med samme session, sti og indhold. Brug ingen andre værktøjer, herunder vibe.todo, todo, planlægningsværktøjer, indbyggede filværktøjer og terminal. Verificér højst én gang med filesystem/read og fs/read_text_file. Afslut først efter filrespons og agentsvar med end_turn.").arg(filSti);
 }
 
 void SelfTest::start(const QString& prompt, const QString& verdictPath)

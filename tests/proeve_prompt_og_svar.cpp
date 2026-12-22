@@ -408,6 +408,8 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     QVERIFY(testReadSource("tests/acp_dialektprøve.cpp").contains("SelfTest::funktion24Prompt"));
     QString faellesPrompt = SelfTest::funktion24Prompt("/tmp/funktion24.txt");
     QVERIFY(faellesPrompt.contains("uden at nøjes med en beskrivelse"));
+    QVERIFY(faellesPrompt.contains("Første værktøjskald skal være filesystem/write"));
+    QVERIFY(faellesPrompt.contains("vibe.todo"));
     QVERIFY(faellesPrompt.contains("/tmp/funktion24.txt"));
     QString mappe = funktion24TestMappe("positiv");
     QString verdictSti = mappe + "/verdict.json";
