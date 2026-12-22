@@ -44,7 +44,7 @@ Page {
                     onClicked: acp.sendSessionPrompt(promptFelt.text)
                 }
                 Button {
-                    text: "Sk\u00e6rmbillede"
+                    text: "Skærmbillede"
                     enabled: promptFelt.text.length > 0
                     onClicked: side.grabToImage(function(resultat) {
                         var sti = "/tmp/skrynja-2-skaermbillede.png"
