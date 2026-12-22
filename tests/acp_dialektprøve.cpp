@@ -112,7 +112,7 @@ int main(int argc, char** argv)
         QObject::connect(client.agentProcess()->process(), &QProcess::readyReadStandardError, [&]() {
             client.agentProcess()->process()->readAllStandardError();
         });
-        QString prompt = QString("Beskriv kort vedlagte syntetiske PNG. Annoncér filesystem/write med kind edit for '%1' og indholdet 'funktion 24 OK'. Afvent session/request_permission, og fortsæt først efter allow_once med fs/write_text_file til samme sti og indhold. Verificér højst én gang med filesystem/read og fs/read_text_file. Brug ikke indbyggede filværktøjer eller terminal. Afslut runden med end_turn.").arg(filSti);
+        QString prompt = SelfTest::funktion24Prompt(filSti);
         QTimer::singleShot(0, [&]() {
             selvtest.start(prompt, arbejdsmappe.path() + "/verdict.json");
         });

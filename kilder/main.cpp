@@ -144,7 +144,7 @@ int main(int argc, char *argv[])
             QCoreApplication::exit(kode);
         });
         view->showFullScreen();
-        selvtest.start("Funktion 24: Beskriv kort vedlagte syntetiske skærmbillede. Annoncér derefter filesystem/write med kind edit for '/home/defaultuser/funktion24.txt' og indholdet 'funktion 24 OK'. Afvent session/request_permission, og fortsæt først efter allow_once med fs/write_text_file til samme sti og indhold. Verificér højst én gang med filesystem/read og fs/read_text_file. Brug ikke indbyggede filværktøjer eller terminal. Afslut runden med end_turn.",
+        selvtest.start(SelfTest::funktion24Prompt("/home/defaultuser/funktion24.txt"),
                        base + "/funktion24-verdict.json");
         return app->exec();
     }

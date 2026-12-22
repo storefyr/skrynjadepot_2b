@@ -21,6 +21,7 @@ public:
     Q_INVOKABLE void setBilledeSti(const QString& sti);
     Q_INVOKABLE void setFilSti(const QString& sti);
     Q_INVOKABLE void setSkaermbillede(const QByteArray& png);
+    static QString funktion24Prompt(const QString& filSti);
     bool verdictWritten() const;
     QJsonObject verdict() const;
     QString verdictPath() const;

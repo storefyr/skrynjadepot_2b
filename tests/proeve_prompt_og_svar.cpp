@@ -402,8 +402,13 @@ void TestPromptOgSvar::klient_filadgang_annonceres_kun_i_skaermbillede_selvtest(
 void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
 {
     QString selftestKilde = testReadSource("kilder/selftest.cpp");
-    QVERIFY(!selftestKilde.contains("mistral-large-4-0-3"));
-    QCOMPARE(selftestKilde.count("QString(\"mistral-large-4-0\")"), 2);
+    QVERIFY(!selftestKilde.contains("mistral-large-4-0"));
+    QCOMPARE(selftestKilde.count("QString(\"mistral-5-0-flash\")"), 2);
+    QVERIFY(testReadSource("kilder/main.cpp").contains("SelfTest::funktion24Prompt"));
+    QVERIFY(testReadSource("tests/acp_dialektprøve.cpp").contains("SelfTest::funktion24Prompt"));
+    QString faellesPrompt = SelfTest::funktion24Prompt("/tmp/funktion24.txt");
+    QVERIFY(faellesPrompt.contains("uden at nøjes med en beskrivelse"));
+    QVERIFY(faellesPrompt.contains("/tmp/funktion24.txt"));
     QString mappe = funktion24TestMappe("positiv");
     QString verdictSti = mappe + "/verdict.json";
     QString optagSti = mappe + "/acp.json";
@@ -425,7 +430,7 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     selvtest.start("Beskriv det syntetiske billede og skriv funktion 24 OK", verdictSti);
     QString modelVaerdi;
     qint64 promptId = feedFunktion24Session(client, &modelVaerdi);
-    QCOMPARE(modelVaerdi, QString("mistral-large-4-0"));
+    QCOMPARE(modelVaerdi, QString("mistral-5-0-flash"));
 
     QJsonObject prompt = testJsonObj(client.lastSentForTest());
     QCOMPARE(prompt.value("method").toString(), QString("session/prompt"));

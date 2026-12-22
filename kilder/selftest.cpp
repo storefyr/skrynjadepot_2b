@@ -103,6 +103,11 @@ void SelfTest::setSkaermbillede(const QByteArray& png)
     m_billedePng = png;
 }
 
+QString SelfTest::funktion24Prompt(const QString& filSti)
+{
+    return QString("Funktion 24: Beskriv kort vedlagte syntetiske skærmbillede. Udfør derefter værktøjskæden uden at nøjes med en beskrivelse: Brug filesystem/write med kind edit til at skrive præcis 'funktion 24 OK' i '%1'. Klienten besvarer tilladelsen med allow_once. Efter tilladelsessvaret skal klientens fs/write_text_file anvendes med samme session, sti og indhold. Verificér højst én gang med filesystem/read og fs/read_text_file. Brug ikke indbyggede filværktøjer eller terminal. Afslut først efter filrespons og agentsvar med end_turn.").arg(filSti);
+}
+
 void SelfTest::start(const QString& prompt, const QString& verdictPath)
 {
     m_prompt = prompt;
@@ -198,13 +203,13 @@ void SelfTest::onConfigOptionResponded(QJsonObject)
     if (m_promptSent || m_verdictWritten)
         return;
     if (!m_skaermbilledeModus) {
-        m_client->setConfigOption("model", QString("mistral-large-4-0"));
+        m_client->setConfigOption("model", QString("mistral-5-0-flash"));
         m_client->sendSessionPrompt(m_prompt);
         return;
     }
     ++m_configOptionSvar;
     if (m_configOptionSvar == 1) {
-        m_client->setConfigOption("model", QString("mistral-large-4-0"));
+        m_client->setConfigOption("model", QString("mistral-5-0-flash"));
         return;
     }
     if (m_configOptionSvar < 2)
