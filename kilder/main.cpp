@@ -3,11 +3,14 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
-#include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickView>
+#include <QScopedPointer>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QUrl>
+
+#include <sailfishapp.h>
 
 #include "acpclient.h"
 #include "diffmodel.h"
@@ -70,7 +73,7 @@ int main(int argc, char *argv[])
         return app.exec();
     }
 
-    QGuiApplication app(argc, argv);
+    QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     QCoreApplication::setOrganizationName("harbour");
     QCoreApplication::setApplicationName("harbour-skrynja-2");
 
@@ -97,15 +100,19 @@ int main(int argc, char *argv[])
         return 2;
     }
 
-    QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty("acp", &client);
-    engine.load(QUrl::fromLocalFile(qmlPath));
-    if (engine.rootObjects().isEmpty())
+    QScopedPointer<QQuickView> view(SailfishApp::createView());
+    view->rootContext()->setContextProperty("acp", &client);
+    view->setSource(QUrl::fromLocalFile(qmlPath));
+    if (view->status() == QQuickView::Error) {
+        qWarning("QML kunne ikke indlæses: %s", qPrintable(qmlPath));
+        LogFile::instance()->writeLine("fejl: QML kunne ikke indlæses: " + qmlPath);
         return 1;
+    }
     if (!client.startAgent()) {
         qWarning("agent kunne ikke startes: %s", qPrintable(client.lastError()));
         LogFile::instance()->writeLine("fejl: startAgent fejlede: " + client.lastError());
         return 3;
     }
-    return app.exec();
+    view->showFullScreen();
+    return app->exec();
 }
