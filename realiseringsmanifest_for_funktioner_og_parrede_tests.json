@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; den kontrollerede enhedsfixture og alle ACP-job er grønne, mens funktion 24 fortsat er pauset",
+    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; den kontrollerede enhedsfixture og alle ACP-job er grønne, mens funktion 24 er påbegyndt med grønne hosttests og afventer enhedsevaluering",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.7",
@@ -149,7 +149,7 @@
         "årsag": "prompt sendt, tilladelse besvaret, fil skrevet, end_turn modtaget",
         "kilde": "Orkestratorens fremlagte enhedsuddata via chatten; målingen er ikke genkørt fra sandkassen"
       },
-      "funktion_24": "Pauset efter udtrykkelig orkestratorbesked og må ikke startes uden ny instruks"
+      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret, mens enhedsevalueringen afventer"
     },
     "artefakter": [
       "tests/acp_dialektprøve.cpp",
@@ -1587,6 +1587,8 @@
           "forventet_uddata": "session kører med skærmbilleder; --selvtest exit=0; vurderings-JSON'er ført hjem og committet via PR"
         }
       ],
+      "status": "Produktionssti og release-artefakt er verificeret; testslottets stavemåde er rettet, og hosttests er grønne. Enhedsevalueringen afventer",
+      "host_verifikation": "Uændret lokal baseline ALL TESTS PASSED for 16 klasser; ny manifestkontrol målt rød på skærmbilledslottet og grøn efter navnerettelse; begge funktion 24-tests PASS; release-RPM med SHA-256 0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319 har byte-identisk StartSide.qml og billedmetoder i binæren; CI afventer",
       "passerer": false
     },
     {

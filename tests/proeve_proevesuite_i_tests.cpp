@@ -64,6 +64,15 @@ void TestProevesuiteITests::manifest_har_13_parrede_tests()
         QVERIFY2(!pt.value("testfil").toString().isEmpty(), qPrintable(fn.value("id").toString()));
         QVERIFY2(!pt.value("testklasse").toString().isEmpty(), qPrintable(fn.value("id").toString()));
         QVERIFY2(!pt.value("testslots").toArray().isEmpty(), qPrintable(fn.value("id").toString()));
+        QString testfil = pt.value("testfil").toString();
+        QString testklasse = pt.value("testklasse").toString();
+        QString kilde = testReadSource(testfil);
+        QJsonArray testslots = pt.value("testslots").toArray();
+        for (int j = 0; j < testslots.size(); ++j) {
+            QString slot = testslots.at(j).toString();
+            QVERIFY2(kilde.contains("void " + testklasse + "::" + slot + "("),
+                     qPrintable(testfil + ": mangler " + testklasse + "::" + slot));
+        }
     }
 }
 
