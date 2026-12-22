@@ -277,7 +277,7 @@ Strategi godkendt af orkestratoren (2026-11-21): slutbruger-vurderingerne venter
 
 *Uafhængig reserve:* afprøvning via Vibe-chat med orkestratoren beholdes som supplement, så de to målinger kan sammenlignes (en syntetisator, der kører inden i appen, kan påvirkes af appens egne fejl).
 
-* *Aktuel status 2026-12-22:* Funktion 24 er påbegyndt efter udtrykkelig orkestratorinstruks. Den senere målte testkontrakt er `fs.available: true` med `terminal` spærret indtil funktion 25. Produktionsstien og release-RPM’en er verificeret, og begge parrede tests samt en ny generel manifestkontrol er grønne efter rettelse af testslottets stavemåde. Slutbruger-evalueringen på enheden mangler, så funktionen har fortsat `passerer: false`. Den rene suite i `23dd5a8` målte `ALL TESTS PASSED` for 16 testklasser med exit 0.
+* *Aktuel status 2026-12-22:* Funktion 24 er påbegyndt efter udtrykkelig orkestratorinstruks. Den senere målte testkontrakt er `fs.available: true` med `terminal` spærret indtil funktion 25. Produktionsstien og release-RPM’en er verificeret, og begge parrede tests samt en ny generel manifestkontrol er grønne efter rettelse af testslottets stavemåde. Slutbruger-evalueringen på enheden mangler, så funktionen har fortsat `passerer: false`. Den rene suite i `23dd5a8` målte `ALL TESTS PASSED` for 16 testklasser med exit 0. CI-kørsel `51058808787` for `699ef741bb0dbeff9cc45c8aeab605ffd7082f7a` målte også **Succes** for værtssuite, seneste agent og enhedsoptagelser.
 
 == Terminal-tilladelse på enheden (funktion 25)
 

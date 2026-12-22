@@ -210,7 +210,7 @@ Orkestratoren har instrukset gennemførelse af funktion 24. Den eksisterende pro
 
 * Den uændrede lokale suite målte `ALL TESTS PASSED` for 16 testklasser. En ny generel manifestkontrol måltes derefter rød på mismatch mellem manifestets `skaerbillede_sendes_som_billedblok_i_session_prompt` og kildens `skraerbillede_sendes_som_billedblok_i_session_prompt`. Testslottet er rettet til manifestets ascii-navn, hvorefter manifestkontrollen og begge funktion 24-tests er grønne. Før indskrivning reagerer kun de to renhedstests på de uindskrevne ændringer. Efter indskrivning `23dd5a8` målte den rene suite også `ALL TESTS PASSED` for 16 testklasser med exit 0.
 * Release-RPM’en for `v1.0.21` er hentet på ny med SHA-256 `0ad0317defc024cfdd67ee3adec5f05871432f5138b453f3a7e3045c44b86319` og identificeret som `harbour-skrynja-2 1.0.21 1 aarch64`. Den udpakkede `StartSide.qml` er byte-identisk med depotfilen, og binæren indeholder `sendSessionPromptMedBillede`, `sendSessionPromptMedBilledeFraFil` og `image/png`.
-* CI for testsporbarheden og den krævede slutbruger-evaluering på Jolla Phone 2026 afventer. Funktion 24 har derfor fortsat `passerer: false`.
+* CI-kørsel `51058808787` for `699ef741bb0dbeff9cc45c8aeab605ffd7082f7a` målte **Succes** for byggeværtsprøvesuite, seneste agent og enhedsoptagelser, herunder `ALL TESTS PASSED`, manifestkontrollen og skærmbilledslottet. Den krævede slutbruger-evaluering på Jolla Phone 2026 afventer. Funktion 24 har derfor fortsat `passerer: false`.
 
 === Overlevering til næste stokastiske symbolsyntetisator
 
