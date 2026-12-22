@@ -401,6 +401,7 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
       {"jsonrpc":"2.0","id":9,"result":{"configOptions":[]}},
       {"jsonrpc":"2.0","id":42,"method":"session/request_permission","params":{"sessionId":"rå-session","toolCall":{"toolCallId":"effect-privat"},"input":{"hint":"privat hint"},"details":"privat detalje","options":[{"optionId":"allow","title":"UDSKIFT_HEMMELIGHED","path":"/home/defaultuser/privat/fil"}]}},
       {"jsonrpc":"2.0","id":10,"method":"session/prompt","params":{"sessionId":"rå-session","prompt":[{"type":"text","text":"hemmelig prompt"}]}},
+      {"jsonrpc":"2.0","id":11,"method":"fs/write_text_file","params":{"sessionId":"rå-session","path":"/home/defaultuser/privat/fil","filePath":"/home/defaultuser/privat/fil","file_path":"/home/defaultuser/privat/fil","content":"privat filindhold","previousContent":"privat tidligere indhold","rawInput":"privat råinput"}},
       {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"agent_message_chunk","messageId":"assistant-privat","updatedAt":"privat tid","content":{"type":"text","text":"hemmeligt svar"}}}},
       {"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"rå-session","update":{"sessionUpdate":"tool_call_update","toolCallId":"effect-privat","rawOutput":{"stdout":"selvtest\n","stderr":"privat fejl"}}}},
       {"jsonrpc":"2.0","id":10,"result":{"stopReason":"end_turn"}},
@@ -437,6 +438,9 @@ void TestAcpRygrad::acp_sessionoptagelse_import_sanerer_og_beholder_signaler()
     QVERIFY(!raw.contains("selvtest"));
     QVERIFY(!raw.contains("privat fejl"));
     QVERIFY(!raw.contains("privat tid"));
+    QVERIFY(!raw.contains("privat filindhold"));
+    QVERIFY(!raw.contains("privat tidligere indhold"));
+    QVERIFY(!raw.contains("privat råinput"));
     QVERIFY(raw.contains("saneret-besked-1"));
     QVERIFY(raw.contains("saneret-toolskald-1"));
     QJsonObject fixture = QJsonDocument::fromJson(raw).object();

@@ -29,6 +29,7 @@ public:
     void sendSessionPrompt(const QString& prompt);
     void sendSessionPrompt(const QString& prompt, const QByteArray& billedePng);
     void sessionCancel();
+    void setKlientFiladgangAktiveret(bool aktiv);
 
 signals:
     void messageOut(const AcpMessage& message);
@@ -51,6 +52,7 @@ private:
     QString m_cwd;
     QString m_stopReason;
     bool m_hadRestoredHistory;
+    bool m_klientFiladgangAktiveret;
 };
 
 #endif

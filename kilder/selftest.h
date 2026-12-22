@@ -39,6 +39,9 @@ private slots:
     void onAgentDied(int kode);
     void onMessageSent(const QByteArray& line);
     void onToolCallObserved(const QJsonObject& update);
+    void onFsReadTextFileRequested(qint64 requestId, const QJsonObject& params);
+    void onFsWriteTextFileRequested(qint64 requestId, const QJsonObject& params);
+    void onUnsupportedRequestReceived(qint64 requestId, const QString& method);
     void onDiffsChanged();
     void onWatchdogTimeout();
 
@@ -50,6 +53,7 @@ private:
     void finish(bool pass, const QString& reason);
     bool forventetFilTilladelse(QString& optionId, QString& reason) const;
     bool laesForventetFil() const;
+    void afvisFilrequest(qint64 requestId, const QString& reason);
 
     AcpClient* m_client;
     QString m_prompt;
@@ -66,6 +70,8 @@ private:
     bool m_agentResponsModtaget;
     bool m_roundEnded;
     int m_configOptionSvar;
+    int m_fsSkriveKald;
+    int m_fsLeseKald;
     QString m_billedeSti;
     QString m_filSti;
     QString m_tilladelse;

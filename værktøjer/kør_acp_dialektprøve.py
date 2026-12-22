@@ -13,7 +13,11 @@ def main():
     parser.add_argument("--agent", help="Absolut sti til vibe-acp; standard er PATH-opslag.")
     parser.add_argument("--kun-genoptagelse", action="store_true",
                         help="Kør initialize → session/new → session/load uden prompt.")
+    parser.add_argument("--selvtest-skaermbillede-med-klientfiladgang", action="store_true",
+                        help="Kør PNG → allow_once → fs/write_text_file → end_turn med streng klientfilpolicy.")
     args = parser.parse_args()
+    if args.kun_genoptagelse and args.selvtest_skaermbillede_med_klientfiladgang:
+        parser.error("--kun-genoptagelse og --selvtest-skaermbillede-med-klientfiladgang kan ikke kombineres")
     root = Path(__file__).resolve().parents[1]
     agent = args.agent or shutil.which("vibe-acp")
     if not agent:
@@ -59,6 +63,8 @@ def main():
             command = [str(binary), agent]
             if args.kun_genoptagelse:
                 command.append("--kun-genoptagelse")
+            if args.selvtest_skaermbillede_med_klientfiladgang:
+                command.append("--selvtest-skaermbillede-med-klientfiladgang")
             result = subprocess.run(command, cwd=build, env=env, check=False)
             return result.returncode
     except subprocess.CalledProcessError as error:

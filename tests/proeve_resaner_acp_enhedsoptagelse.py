@@ -40,6 +40,15 @@ def make_fixture():
             request(10001, "session/request_permission", {"toolCall": {"toolCallId": tool_id}, "options": []}),
             response(10001, {"outcome": {"outcome": "selected", "optionId": "allow_once"}}),
         ],
+        [request(10002, "fs/write_text_file", {
+            "sessionId": "rå-session",
+            "path": "/privat/fil",
+            "filePath": "/privat/fil",
+            "file_path": "/privat/fil",
+            "content": "privat filindhold",
+            "previousContent": "privat tidligere indhold",
+            "rawInput": "privat råinput",
+        })],
         [
             update("available_commands_update", availableCommands=[{"input": {"hint": "privat hint"}}]),
             update("tool_call_update", toolCallId=tool_id,
@@ -127,7 +136,8 @@ def main():
             "privat-klient", "privat-agent", "rå-session", "/privat", "privat prompt",
             "assistant-hemmelig-1", "assistant-hemmelig-2", "effect-hemmelig",
             "privat hint", "selvtest\n", "privat fejl", "privat detalje", "hemmelig tekst",
-            "2026-12-20T15:08:03+00:00",
+            "2026-12-20T15:08:03+00:00", "/privat/fil", "privat filindhold",
+            "privat tidligere indhold", "privat råinput",
         ]
         for value in sensitive:
             if value and value in raw:
@@ -144,8 +154,9 @@ def main():
         tool_ids = collect(sanitized["chunks"], "toolCallId")
         if not tool_ids or any(value != "saneret-toolskald-1" for value in tool_ids):
             raise AssertionError("toolkalds-ID'er bevarer ikke relationen")
-        for key in ("stdout", "stderr", "hint", "details", "updatedAt"):
-            values = collect(sanitized["chunks"], key)
+        for key in ("stdout", "stderr", "hint", "details", "updatedAt", "path", "filePath",
+                    "file_path", "content", "previousContent", "rawInput"):
+            values = [value for value in collect(sanitized["chunks"], key) if isinstance(value, str)]
             if not values or any(value != "[SANERET]" for value in values):
                 raise AssertionError("resttekst er ikke saneret: " + key)
         metadata = sanitized.get("offline_resanering", {})

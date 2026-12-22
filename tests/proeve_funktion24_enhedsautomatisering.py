@@ -96,6 +96,7 @@ verdict = {
     'agent_respons': 'En grøn firkant med hvid tekst.',
     'tilladelse': 'allow_once',
     'fil_skrevet': True,
+    'klient_fs_skrivning': True,
     'round_ended': True,
     'selvtest_exitkode': 0,
     'selvtest_resultat': 'pass',
@@ -119,8 +120,20 @@ optagelse = {
         'jsonrpc': '2.0',
         'method': 'session/prompt',
         'params': {'sessionId': 'saneret-session', 'prompt': blokke}
+    }], [{
+        'id': 10001,
+        'jsonrpc': '2.0',
+        'method': 'session/request_permission',
+        'params': {'sessionId': 'saneret-session', 'toolCall': {'toolCallId': 'saneret-toolskald-1'}, 'options': []}
     }]]
 }
+if os.environ.get('STUB_OMIT_FS_WRITE') != '1':
+    optagelse['chunks'].append([{
+        'id': 10002,
+        'jsonrpc': '2.0',
+        'method': 'fs/write_text_file',
+        'params': {'sessionId': 'saneret-session', 'path': '[SANERET]', 'content': '[SANERET]'}
+    }])
 (appdata / 'funktion24-acp.json').write_text(json.dumps(optagelse, ensure_ascii=False), encoding='utf-8')
 sys.exit(int(os.environ.get('STUB_APP_RC', '0')))
 """)
@@ -166,6 +179,12 @@ def hoved():
     assert "UDSKIFT_MED" not in tekst
     assert "51112011568" in tekst
     assert "b0cfebbac7714b2e6254e110ea94bdda98c64ce37bb49031d290364070f9d66b" in tekst
+    dialektscript = (ROD / "værktøjer" / "kør_acp_dialektprøve.py").read_text(encoding="utf-8")
+    dialektkilde = (ROD / "tests" / "acp_dialektprøve.cpp").read_text(encoding="utf-8")
+    workflow = (ROD / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "--selvtest-skaermbillede-med-klientfiladgang" in dialektscript
+    assert "SelfTest" in dialektkilde
+    assert "--selvtest-skaermbillede-med-klientfiladgang" in workflow
 
     with tempfile.TemporaryDirectory(prefix="funktion24-script-") as midlertidig:
         basis = Path(midlertidig)
@@ -188,6 +207,7 @@ def hoved():
         assert evaluering["agent_respons"]
         assert evaluering["tilladelse"] == "allow_once"
         assert evaluering["fil_skrevet"] is True
+        assert evaluering["klient_fs_skrivning"] is True
         assert evaluering["round_ended"] is True
         assert evaluering["selvtest_exitkode"] == 0
         assert evaluering["selvtest_resultat"] == "pass"
@@ -233,6 +253,17 @@ def hoved():
         proces = kør(SCRIPT, miljø, "--artefakt", str(rpm), "--udmappe", str(resultatmappe))
         assert proces.returncode != 0, proces.stdout
         assert læs_evaluering(resultatmappe)["acp_optagelse_valideret"] is False
+
+        sag = basis / "uden-klient-fs-skrivning"
+        sag.mkdir()
+        miljø, rpm, log = lav_sag(sag)
+        miljø["STUB_OMIT_FS_WRITE"] = "1"
+        resultatmappe = sag / "resultat"
+        proces = kør(SCRIPT, miljø, "--artefakt", str(rpm), "--udmappe", str(resultatmappe))
+        assert proces.returncode != 0, proces.stdout
+        evaluering = læs_evaluering(resultatmappe)
+        assert evaluering["klient_fs_skrivning"] is False
+        assert evaluering["acp_optagelse_valideret"] is False
 
     print("FUNKTION24_ENHEDSAUTOMATISERING_OK")
 

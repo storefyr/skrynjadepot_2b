@@ -25,9 +25,10 @@ KRÆVEDE_SIGNALER = (
 )
 TEKSTNØGLER = {
     "text", "title", "description", "cwd", "uri", "url", "data", "diff",
-    "output", "command", "args", "prompt", "sessionId", "name", "path",
+    "output", "command", "args", "prompt", "sessionid", "name", "path",
     "file", "filename", "filepath", "source", "message", "reason", "hint",
-    "details", "stdout", "stderr", "updatedAt",
+    "details", "stdout", "stderr", "updatedat", "content", "previouscontent",
+    "newtext", "oldtext", "filetext", "newstring", "oldstring", "rawinput", "rawoutput",
 }
 ID_NØGLER = {"messageId", "toolCallId"}
 HEMMELIG_NØGLE = re.compile(
@@ -58,6 +59,10 @@ def saner_streng(værdi):
     return værdi
 
 
+def normaliser_nøgle(nøgle):
+    return (nøgle or "").lower().replace("_", "").replace("-", "")
+
+
 class Sanering:
     def __init__(self):
         self.ider = {}
@@ -65,7 +70,7 @@ class Sanering:
         self.oprindelige = {}
 
     def registrer(self, nøgle, værdi):
-        if nøgle not in TEKSTNØGLER and nøgle not in ID_NØGLER:
+        if normaliser_nøgle(nøgle) not in TEKSTNØGLER and nøgle not in ID_NØGLER:
             return
         if len(værdi) < 4 or værdi in ("[SANERET]", "[FILTRERET]", "saneret-session"):
             return
@@ -100,7 +105,7 @@ class Sanering:
                 return "saneret-session"
             if nøgle in ID_NØGLER:
                 return self.saner_id(nøgle, værdi)
-            if nøgle in TEKSTNØGLER:
+            if normaliser_nøgle(nøgle) in TEKSTNØGLER:
                 return "[SANERET]"
             return saner_streng(værdi)
         return værdi

@@ -1,6 +1,7 @@
 #include <QtTest/QtTest>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -9,6 +10,7 @@
 #include <QCryptographicHash>
 
 #include "acpclient.h"
+#include "acpoptagelse.h"
 #include "conversationmodel.h"
 #include "selftest.h"
 #include "testregistrering.h"
@@ -26,8 +28,12 @@ private slots:
     void messageSent_kun_ved_faktisk_skrevet();
     void skaermbillede_sendes_som_billedblok_i_session_prompt();
     void gui_starter_session_naar_agent_er_klar();
+    void klient_filadgang_annonceres_kun_i_skaermbillede_selvtest();
     void skaermbillede_selvtest_sender_png_og_maler_kaeden();
     void skaermbillede_selvtest_afviser_terminal();
+    void skaermbillede_selvtest_afviser_indbygget_filvaerktoej();
+    void skaermbillede_selvtest_afviser_uventet_fs_sti();
+    void skaermbillede_optagelse_sanererer_camelcase_og_indhold();
     void skaermbillede_selvtest_afviser_forkert_fil();
     void skaermbillede_selvtest_afviser_allow_always();
     void skaermbillede_selvtest_afviser_manglende_tooldetaljer();
@@ -270,7 +276,7 @@ static void feedFunktion24ToolCall(TestClient& client, const QString& kind,
     if (kind == "execute")
         rawInput.insert("command", "printf funktion24 > " + sti);
     else {
-        rawInput.insert("file_path", sti);
+        rawInput.insert("path", sti);
         rawInput.insert("content", "funktion 24 OK\n");
     }
     QJsonObject meta;
@@ -321,6 +327,75 @@ static void feedFunktion24Permission(TestClient& client, const QString& optionTy
     client.feedBytesForTest(QJsonDocument(besked).toJson(QJsonDocument::Compact) + "\n");
 }
 
+static void feedFunktion24FsWrite(TestClient& client, const QString& sti,
+                                  const QString& indhold, qint64 id = 60)
+{
+    QJsonObject params;
+    params.insert("sessionId", "session-funktion24");
+    params.insert("path", sti);
+    params.insert("content", indhold);
+    QJsonObject besked;
+    besked.insert("jsonrpc", "2.0");
+    besked.insert("id", QJsonValue(id));
+    besked.insert("method", "fs/write_text_file");
+    besked.insert("params", params);
+    client.feedBytesForTest(QJsonDocument(besked).toJson(QJsonDocument::Compact) + "\n");
+}
+
+static void feedFunktion24FsRead(TestClient& client, const QString& sti, qint64 id = 61)
+{
+    QJsonObject params;
+    params.insert("sessionId", "session-funktion24");
+    params.insert("path", sti);
+    QJsonObject besked;
+    besked.insert("jsonrpc", "2.0");
+    besked.insert("id", QJsonValue(id));
+    besked.insert("method", "fs/read_text_file");
+    besked.insert("params", params);
+    client.feedBytesForTest(QJsonDocument(besked).toJson(QJsonDocument::Compact) + "\n");
+}
+
+void TestPromptOgSvar::klient_filadgang_annonceres_kun_i_skaermbillede_selvtest()
+{
+    TestClient normal;
+    injectTestModels(&normal, this);
+    normal.setTestMode(true);
+    normal.sendInitialize();
+    QJsonObject normalFs = testJsonObj(normal.lastSentForTest()).value("params").toObject()
+                              .value("clientCapabilities").toObject().value("fs").toObject();
+    QCOMPARE(normalFs.value("available").toBool(), true);
+    QVERIFY(!normalFs.contains("readTextFile"));
+    QVERIFY(!normalFs.contains("writeTextFile"));
+    QJsonObject fsParams;
+    fsParams.insert("sessionId", "normal-session");
+    fsParams.insert("path", "/tmp/skrynja-normal-ikke-skrevet");
+    fsParams.insert("content", "ikke tilladt");
+    QJsonObject fsRequest;
+    fsRequest.insert("jsonrpc", "2.0");
+    fsRequest.insert("id", 77);
+    fsRequest.insert("method", "fs/write_text_file");
+    fsRequest.insert("params", fsParams);
+    normal.feedBytesForTest(QJsonDocument(fsRequest).toJson(QJsonDocument::Compact) + "\n");
+    QJsonObject fsFejl = testJsonObj(normal.lastSentForTest());
+    QCOMPARE(fsFejl.value("id").toInt(), 77);
+    QVERIFY(fsFejl.contains("error"));
+    QVERIFY(!QFileInfo::exists("/tmp/skrynja-normal-ikke-skrevet"));
+
+    QString mappe = funktion24TestMappe("capabilities");
+    TestClient client;
+    injectTestModels(&client, this);
+    client.setTestMode(true);
+    TestSelfTest selvtest(&client);
+    QVERIFY(aktiverFunktion24Selvtest(selvtest, QByteArray("\x89PNG\r\n\x1a\n", 8) + "test",
+                                      mappe + "/billede.png", mappe + "/funktion24.txt"));
+    selvtest.start("funktion24", mappe + "/verdict.json");
+    QJsonObject fs = testJsonObj(client.sentForTest().first()).value("params").toObject()
+                        .value("clientCapabilities").toObject().value("fs").toObject();
+    QCOMPARE(fs.value("available").toBool(), true);
+    QCOMPARE(fs.value("readTextFile").toBool(), true);
+    QCOMPARE(fs.value("writeTextFile").toBool(), true);
+}
+
 void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
 {
     QString mappe = funktion24TestMappe("positiv");
@@ -363,17 +438,28 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     QVERIFY(harTekst);
     QVERIFY(harBillede);
 
-    feedFunktion24ToolCall(client, "edit", filSti, "file_editor");
+    feedFunktion24ToolCall(client, "edit", filSti, "filesystem/write");
     feedFunktion24Permission(client);
     QJsonObject tilladelsessvar = testJsonObj(client.lastSentForTest());
     QCOMPARE(tilladelsessvar.value("id").toInt(), 50);
     QCOMPARE(tilladelsessvar.value("result").toObject().value("outcome").toObject()
                  .value("optionId").toString(), QString("allow_once"));
 
+    feedFunktion24FsWrite(client, filSti, "funktion 24 OK");
+    QJsonObject skriveSvar = testJsonObj(client.lastSentForTest());
+    QCOMPARE(skriveSvar.value("id").toInt(), 60);
+    QVERIFY(skriveSvar.contains("result"));
+    QVERIFY(!skriveSvar.contains("error"));
     QFile udfil(filSti);
-    QVERIFY(udfil.open(QIODevice::WriteOnly | QIODevice::Truncate));
-    udfil.write("funktion 24 OK\n");
+    QVERIFY(udfil.open(QIODevice::ReadOnly));
+    QCOMPARE(QString::fromUtf8(udfil.readAll()).trimmed(), QString("funktion 24 OK"));
     udfil.close();
+
+    feedFunktion24FsRead(client, filSti);
+    QJsonObject laeseSvar = testJsonObj(client.lastSentForTest());
+    QCOMPARE(laeseSvar.value("id").toInt(), 61);
+    QCOMPARE(laeseSvar.value("result").toObject().value("content").toString(),
+             QString("funktion 24 OK"));
 
     QJsonObject indhold;
     indhold.insert("type", "text");
@@ -403,6 +489,7 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     QCOMPARE(verdict.value("skærmbillede_sendt").toBool(), true);
     QCOMPARE(verdict.value("tilladelse").toString(), QString("allow_once"));
     QCOMPARE(verdict.value("fil_skrevet").toBool(), true);
+    QCOMPARE(verdict.value("klient_fs_skrivning").toBool(), true);
     QCOMPARE(verdict.value("round_ended").toBool(), true);
     QCOMPARE(verdict.value("selvtest_exitkode").toInt(), 0);
     QCOMPARE(verdict.value("selvtest_resultat").toString(), QString("pass"));
@@ -413,7 +500,40 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     QCOMPARE(verdict.value("acp_optagelse_skrevet").toBool(), true);
     QFile optagFil(optagSti);
     QVERIFY(optagFil.open(QIODevice::ReadOnly));
-    QVERIFY(!optagFil.readAll().contains(png.toBase64()));
+    QByteArray optagData = optagFil.readAll();
+    QVERIFY(!optagData.contains(png.toBase64()));
+    QVERIFY(!optagData.contains(filSti.toUtf8()));
+    QVERIFY(!optagData.contains("funktion 24 OK"));
+}
+
+void TestPromptOgSvar::skaermbillede_optagelse_sanererer_camelcase_og_indhold()
+{
+    QString mappe = funktion24TestMappe("sanering-camelcase");
+    QString udfil = mappe + "/acp.json";
+    AcpOptagelse optagelse(udfil, "sandkasse", "ikke en enhedsoptagelse");
+    QJsonObject params;
+    params.insert("sessionId", "rå-session");
+    params.insert("path", "/home/defaultuser/privat-sti");
+    params.insert("filePath", "/home/defaultuser/privat-sti");
+    params.insert("content", "hemmeligt indhold");
+    params.insert("previousContent", "tidligere hemmelighed");
+    QJsonObject besked;
+    besked.insert("jsonrpc", "2.0");
+    besked.insert("id", 60);
+    besked.insert("method", "fs/write_text_file");
+    besked.insert("params", params);
+    bool ok = false;
+    AcpMessage acpBesked = AcpMessage::fraJson(QJsonDocument(besked).toJson(QJsonDocument::Compact), &ok);
+    QVERIFY(ok);
+    optagelse.optagModtaget(acpBesked);
+    QVERIFY(optagelse.skriv());
+    QFile fil(udfil);
+    QVERIFY(fil.open(QIODevice::ReadOnly));
+    QByteArray data = fil.readAll();
+    QVERIFY(!data.contains("privat-sti"));
+    QVERIFY(!data.contains("hemmeligt indhold"));
+    QVERIFY(!data.contains("tidligere hemmelighed"));
+    QVERIFY(data.contains("[SANERET]"));
 }
 
 void TestPromptOgSvar::skaermbillede_selvtest_afviser_terminal()
@@ -431,17 +551,62 @@ void TestPromptOgSvar::skaermbillede_selvtest_afviser_terminal()
     selvtest.start("funktion24", verdictSti);
     feedFunktion24Session(client);
     feedFunktion24ToolCall(client, "execute", filSti, "bash");
-    feedFunktion24Permission(client);
     QCOMPARE(afsluttet.count(), 1);
     QCOMPARE(afsluttet.first().first().toInt(), 1);
-    QJsonObject svar = testJsonObj(client.lastSentForTest());
-    QCOMPARE(svar.value("result").toObject().value("outcome").toObject()
-                 .value("outcome").toString(), QString("cancelled"));
     QFile verdictFil(verdictSti);
     QVERIFY(verdictFil.open(QIODevice::ReadOnly));
     QJsonObject verdict = testJsonObj(verdictFil.readAll());
     QCOMPARE(verdict.value("resultat").toString(), QString("fail"));
     QVERIFY(verdict.value("tilladelse").toString().startsWith("afvist"));
+}
+
+void TestPromptOgSvar::skaermbillede_selvtest_afviser_indbygget_filvaerktoej()
+{
+    QString mappe = funktion24TestMappe("indbygget-fil");
+    QString verdictSti = mappe + "/verdict.json";
+    QString filSti = mappe + "/funktion24.txt";
+    TestClient client;
+    injectTestModels(&client, this);
+    client.setTestMode(true);
+    TestSelfTest selvtest(&client);
+    QVERIFY(aktiverFunktion24Selvtest(selvtest, QByteArray("\x89PNG\r\n\x1a\n", 8) + "test",
+                                      mappe + "/billede.png", filSti));
+    QSignalSpy afsluttet(&selvtest, SIGNAL(finished(int)));
+    selvtest.start("funktion24", verdictSti);
+    feedFunktion24Session(client);
+    feedFunktion24ToolCall(client, "edit", filSti, "write_file");
+    QCOMPARE(afsluttet.count(), 1);
+    QCOMPARE(afsluttet.first().first().toInt(), 1);
+    QVERIFY(!QFileInfo::exists(filSti));
+    QFile verdictFil(verdictSti);
+    QVERIFY(verdictFil.open(QIODevice::ReadOnly));
+    QCOMPARE(testJsonObj(verdictFil.readAll()).value("resultat").toString(), QString("fail"));
+}
+
+void TestPromptOgSvar::skaermbillede_selvtest_afviser_uventet_fs_sti()
+{
+    QString mappe = funktion24TestMappe("uventet-fs-sti");
+    QString verdictSti = mappe + "/verdict.json";
+    QString filSti = mappe + "/funktion24.txt";
+    TestClient client;
+    injectTestModels(&client, this);
+    client.setTestMode(true);
+    TestSelfTest selvtest(&client);
+    QVERIFY(aktiverFunktion24Selvtest(selvtest, QByteArray("\x89PNG\r\n\x1a\n", 8) + "test",
+                                      mappe + "/billede.png", filSti));
+    QSignalSpy afsluttet(&selvtest, SIGNAL(finished(int)));
+    selvtest.start("funktion24", verdictSti);
+    feedFunktion24Session(client);
+    feedFunktion24ToolCall(client, "edit", filSti, "filesystem/write");
+    feedFunktion24Permission(client);
+    QCOMPARE(afsluttet.count(), 0);
+    feedFunktion24FsWrite(client, mappe + "/andet.txt", "funktion 24 OK");
+    QCOMPARE(afsluttet.count(), 1);
+    QCOMPARE(afsluttet.first().first().toInt(), 1);
+    QJsonObject svar = testJsonObj(client.lastSentForTest());
+    QCOMPARE(svar.value("id").toInt(), 60);
+    QVERIFY(svar.contains("error"));
+    QVERIFY(!QFileInfo::exists(mappe + "/andet.txt"));
 }
 
 void TestPromptOgSvar::skaermbillede_selvtest_afviser_forkert_fil()
@@ -458,7 +623,7 @@ void TestPromptOgSvar::skaermbillede_selvtest_afviser_forkert_fil()
     QSignalSpy afsluttet(&selvtest, SIGNAL(finished(int)));
     selvtest.start("funktion24", verdictSti);
     feedFunktion24Session(client);
-    feedFunktion24ToolCall(client, "edit", mappe + "/andet.txt", "file_editor");
+    feedFunktion24ToolCall(client, "edit", mappe + "/andet.txt", "filesystem/write");
     feedFunktion24Permission(client);
     QCOMPARE(afsluttet.count(), 1);
     QCOMPARE(afsluttet.first().first().toInt(), 1);
@@ -481,7 +646,7 @@ void TestPromptOgSvar::skaermbillede_selvtest_afviser_allow_always()
     QSignalSpy afsluttet(&selvtest, SIGNAL(finished(int)));
     selvtest.start("funktion24", verdictSti);
     feedFunktion24Session(client);
-    feedFunktion24ToolCall(client, "edit", filSti, "file_editor");
+    feedFunktion24ToolCall(client, "edit", filSti, "filesystem/write");
     feedFunktion24Permission(client, "allow_always");
     QCOMPARE(afsluttet.count(), 1);
     QCOMPARE(afsluttet.first().first().toInt(), 1);
@@ -527,7 +692,7 @@ void TestPromptOgSvar::skaermbillede_selvtest_afviser_ekstra_tilladelse()
     QSignalSpy afsluttet(&selvtest, SIGNAL(finished(int)));
     selvtest.start("funktion24", verdictSti);
     feedFunktion24Session(client);
-    feedFunktion24ToolCall(client, "edit", filSti, "file_editor");
+    feedFunktion24ToolCall(client, "edit", filSti, "filesystem/write");
     feedFunktion24Permission(client);
     QCOMPARE(afsluttet.count(), 0);
     feedFunktion24Permission(client);

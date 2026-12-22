@@ -157,6 +157,20 @@ def find_billedblok(value):
     return False
 
 
+def find_method(value, method):
+    if isinstance(value, dict):
+        if value.get("method") == method:
+            return True
+        for barn in value.values():
+            if find_method(barn, method):
+                return True
+    elif isinstance(value, list):
+        for barn in value:
+            if find_method(barn, method):
+                return True
+    return False
+
+
 verdict = laes_json(os.environ["VERDICT_STI"])
 acp = laes_json(os.environ["ACP_STI"])
 try:
@@ -180,10 +194,14 @@ signaler = acp.get("forventede_signaler", {})
 signal_ok = all(int(signaler.get(navn, 0)) > 0 for navn in (
     "sessionEstablished", "permissionRequestReceived", "promptResponded",
     "roundEnded", "agentMessageChunk"))
+tilladelse_chunk = find_method(acp.get("chunks", []), "session/request_permission")
+fs_skrivning_chunk = find_method(acp.get("chunks", []), "fs/write_text_file")
+klient_fs_skrivning = verdict.get("klient_fs_skrivning") is True and fs_skrivning_chunk
 acp_ok = (acp.get("oprindelse") == "enhed"
           and acp.get("maskinel") == "Jolla Phone 2026"
           and acp.get("cpu_arkitektur") in ("arm64", "aarch64")
-          and signal_ok and find_billedblok(acp.get("chunks", [])))
+          and signal_ok and find_billedblok(acp.get("chunks", []))
+          and tilladelse_chunk and fs_skrivning_chunk)
 acp_skrevet = verdict.get("acp_optagelse_skrevet") is True
 betingelser = {
     "programmel_exitkode": selvtest_rc == 0,
@@ -192,6 +210,7 @@ betingelser = {
     "agent_respons": bool(agent_respons.strip()),
     "tilladelse": tilladelse == "allow_once",
     "fil": fil_skrevet,
+    "klient_fs": klient_fs_skrivning,
     "round_ended": round_ended,
     "acp_optagelse": acp_ok and acp_skrevet,
 }
@@ -205,6 +224,7 @@ evaluering = {
     "agent_respons": agent_respons,
     "tilladelse": tilladelse,
     "fil_skrevet": fil_skrevet,
+    "klient_fs_skrivning": klient_fs_skrivning,
     "round_ended": round_ended,
     "selvtest_exitkode": selvtest_rc,
     "selvtest_resultat": selvtest_resultat,

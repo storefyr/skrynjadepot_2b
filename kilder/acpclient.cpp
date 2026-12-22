@@ -38,6 +38,7 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     , m_permissionModel(0)
     , m_diff(0)
     , m_configModel(0)
+    , m_klientFiladgangAktiveret(false)
 {
     connect(m_reader, SIGNAL(messageReady(QByteArray)), this, SLOT(receiveLine(QByteArray)));
     connect(m_reader, SIGNAL(lineDropped(QByteArray,QString)), this, SLOT(onLineDropped(QByteArray,QString)));
@@ -48,6 +49,9 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     connect(m_protokol, SIGNAL(responseError(QString,QString)), this, SLOT(onResponseError(QString,QString)));
     connect(m_protokol, SIGNAL(initializeResponded(QJsonObject)), this, SLOT(onInitializeResponded(QJsonObject)));
     connect(m_protokol, SIGNAL(permissionRequestReceived(qint64,QJsonObject)), this, SLOT(onPermissionRequest(qint64,QJsonObject)));
+    connect(m_protokol, SIGNAL(fsReadTextFileRequested(qint64,QJsonObject)), this, SLOT(onFsReadTextFileRequest(qint64,QJsonObject)));
+    connect(m_protokol, SIGNAL(fsWriteTextFileRequested(qint64,QJsonObject)), this, SLOT(onFsWriteTextFileRequest(qint64,QJsonObject)));
+    connect(m_protokol, SIGNAL(unsupportedRequestReceived(qint64,QString)), this, SIGNAL(unsupportedRequestReceived(qint64,QString)));
     connect(m_session, SIGNAL(messageOut(AcpMessage)), this, SLOT(onMessageOut(AcpMessage)));
     connect(m_session, SIGNAL(sessionCreated(QString)), this, SIGNAL(sessionCreated(QString)));
     connect(m_session, SIGNAL(historyChanged()), this, SIGNAL(historyChanged()));
@@ -246,6 +250,21 @@ void AcpClient::stopAgent()
         emit agentError(m_process->lastError());
 }
 
+void AcpClient::setKlientFiladgangAktiveret(bool aktiv)
+{
+    m_klientFiladgangAktiveret = aktiv;
+    m_session->setKlientFiladgangAktiveret(aktiv);
+}
+
+void AcpClient::svarFilrequest(qint64 id, const QJsonObject& result,
+                               int fejlKode, const QString& fejl)
+{
+    if (fejlKode == 0)
+        sendMessage(AcpMessage::response(id, result));
+    else
+        sendMessage(AcpMessage::errorResponse(id, fejlKode, fejl));
+}
+
 PermissionModel* AcpClient::permissionModel() const
 {
     return m_permissionModel;
@@ -424,6 +443,20 @@ void AcpClient::onPermissionRequest(qint64 requestId, const QJsonObject& params)
     if (m_permissionModel)
         m_permissionModel->setRequest(requestId, params);
     emit permissionRequested();
+}
+
+void AcpClient::onFsReadTextFileRequest(qint64 requestId, const QJsonObject& params)
+{
+    emit fsReadTextFileRequested(requestId, params);
+    if (!m_klientFiladgangAktiveret)
+        svarFilrequest(requestId, QJsonObject(), -32601, "klientfiladgang er ikke aktiveret");
+}
+
+void AcpClient::onFsWriteTextFileRequest(qint64 requestId, const QJsonObject& params)
+{
+    emit fsWriteTextFileRequested(requestId, params);
+    if (!m_klientFiladgangAktiveret)
+        svarFilrequest(requestId, QJsonObject(), -32601, "klientfiladgang er ikke aktiveret");
 }
 
 void AcpClient::onAgentMessageChunk(const QString& text)

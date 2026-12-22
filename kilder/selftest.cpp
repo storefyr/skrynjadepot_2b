@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QSaveFile>
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
@@ -20,6 +21,14 @@ static QJsonObject fletToolCall(QJsonObject basis, const QJsonObject& overlay)
     for (QJsonObject::const_iterator it = overlay.constBegin(); it != overlay.constEnd(); ++it)
         basis.insert(it.key(), it.value());
     return basis;
+}
+
+static QString toolNavn(const QJsonObject& toolCall)
+{
+    QString navn = toolCall.value("_meta").toObject().value("tool_name").toString();
+    if (navn.isEmpty())
+        navn = toolCall.value("name").toString();
+    return navn;
 }
 
 static void findFilVaerdier(const QJsonValue& value, const QString& forventetSti,
@@ -61,6 +70,8 @@ SelfTest::SelfTest(AcpClient* client, QObject* parent)
     , m_agentResponsModtaget(false)
     , m_roundEnded(false)
     , m_configOptionSvar(0)
+    , m_fsSkriveKald(0)
+    , m_fsLeseKald(0)
     , m_watchdog(new QTimer(this))
 {
     m_watchdog->setSingleShot(true);
@@ -103,6 +114,8 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     m_agentResponsModtaget = false;
     m_roundEnded = false;
     m_configOptionSvar = 0;
+    m_fsSkriveKald = 0;
+    m_fsLeseKald = 0;
     m_tilladelse.clear();
     m_billedePng.clear();
     m_toolCallOpdateringer.clear();
@@ -115,6 +128,9 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
     connect(m_client, SIGNAL(agentDied(int)), this, SLOT(onAgentDied(int)));
     connect(m_client, SIGNAL(messageSent(QByteArray)), this, SLOT(onMessageSent(QByteArray)));
     connect(m_client, SIGNAL(toolCallObserved(QJsonObject)), this, SLOT(onToolCallObserved(QJsonObject)));
+    connect(m_client, SIGNAL(fsReadTextFileRequested(qint64,QJsonObject)), this, SLOT(onFsReadTextFileRequested(qint64,QJsonObject)));
+    connect(m_client, SIGNAL(fsWriteTextFileRequested(qint64,QJsonObject)), this, SLOT(onFsWriteTextFileRequested(qint64,QJsonObject)));
+    connect(m_client, SIGNAL(unsupportedRequestReceived(qint64,QString)), this, SLOT(onUnsupportedRequestReceived(qint64,QString)));
     connect(m_client, SIGNAL(diffsChanged()), this, SLOT(onDiffsChanged()));
     if (m_skaermbilledeModus) {
         if (m_billedeSti.isEmpty())
@@ -134,6 +150,7 @@ void SelfTest::start(const QString& prompt, const QString& verdictPath)
         }
     }
     m_client->clearStoredSessionForSelvtest();
+    m_client->setKlientFiladgangAktiveret(m_skaermbilledeModus);
     m_client->startAgent();
 }
 
@@ -245,7 +262,19 @@ void SelfTest::onToolCallObserved(const QJsonObject& update)
     if (id.isEmpty())
         return;
     QJsonObject samlet = m_toolCallOpdateringer.value(id);
-    m_toolCallOpdateringer.insert(id, fletToolCall(samlet, update));
+    samlet = fletToolCall(samlet, update);
+    m_toolCallOpdateringer.insert(id, samlet);
+    if (!m_skaermbilledeModus || update.value("sessionUpdate").toString() != "tool_call")
+        return;
+    QString navn = toolNavn(samlet);
+    QString kind = samlet.value("kind").toString();
+    bool forventetSkrivning = navn == "filesystem/write" && kind == "edit";
+    bool forventetLaesning = navn == "filesystem/read" && kind == "read";
+    if (!forventetSkrivning && !forventetLaesning) {
+        QString reason = QString("uventet tool i funktion 24: %1 (%2)").arg(navn, kind);
+        m_tilladelse = "afvist: " + reason;
+        finish(false, reason);
+    }
 }
 
 bool SelfTest::forventetFilTilladelse(QString& optionId, QString& reason) const
@@ -255,16 +284,9 @@ bool SelfTest::forventetFilTilladelse(QString& optionId, QString& reason) const
     QString id = request.value("toolCallId").toString();
     QJsonObject toolCall = fletToolCall(m_toolCallOpdateringer.value(id), request);
     QString kind = toolCall.value("kind").toString();
-    QString toolName = toolCall.value("_meta").toObject().value("tool_name").toString();
-    QString normaliseretNavn = toolName.toLower();
-    if (id.isEmpty() || kind != "edit" || toolName.trimmed().isEmpty()) {
-        reason = "tilladelse mangler entydige file-tool-detaljer";
-        return false;
-    }
-    if (normaliseretNavn.contains("bash") || normaliseretNavn.contains("shell")
-        || normaliseretNavn.contains("terminal") || normaliseretNavn.contains("execute")
-        || normaliseretNavn.contains("command")) {
-        reason = "terminal eller kommandoudførelse er ikke tilladt i funktion 24";
+    QString toolName = toolNavn(toolCall);
+    if (id.isEmpty() || kind != "edit" || toolName != "filesystem/write") {
+        reason = "tilladelse mangler entydige filesystem/write-detaljer";
         return false;
     }
     bool stiFundet = false;
@@ -332,6 +354,99 @@ void SelfTest::onPermissionRequested()
         m_permissionAnswered = true;
 }
 
+void SelfTest::afvisFilrequest(qint64 requestId, const QString& reason)
+{
+    m_client->svarFilrequest(requestId, QJsonObject(), -32602, reason);
+    finish(false, reason);
+}
+
+void SelfTest::onFsWriteTextFileRequested(qint64 requestId, const QJsonObject& params)
+{
+    if (!m_skaermbilledeModus)
+        return;
+    ++m_fsSkriveKald;
+    if (m_fsSkriveKald != 1) {
+        afvisFilrequest(requestId, "flere fs/write_text_file-kald i funktion 24");
+        return;
+    }
+    if (params.value("sessionId").toString() != m_client->sessionId()) {
+        afvisFilrequest(requestId, "fs/write_text_file har forkert session-ID");
+        return;
+    }
+    if (!m_permissionAnswered || m_tilladelse != "allow_once") {
+        afvisFilrequest(requestId, "fs/write_text_file kræver forudgående allow_once");
+        return;
+    }
+    if (params.value("path").toString() != m_filSti) {
+        afvisFilrequest(requestId, "fs/write_text_file har uventet sti");
+        return;
+    }
+    QString indhold = params.value("content").toString();
+    if (indhold.trimmed() != "funktion 24 OK") {
+        afvisFilrequest(requestId, "fs/write_text_file har uventet indhold");
+        return;
+    }
+    QByteArray data = indhold.toUtf8();
+    QSaveFile fil(m_filSti);
+    bool ok = fil.open(QIODevice::WriteOnly | QIODevice::Text);
+    if (ok)
+        ok = fil.write(data) == data.size();
+    if (ok)
+        ok = fil.commit();
+    else
+        fil.cancelWriting();
+    m_fileWritten = ok && laesForventetFil();
+    if (!m_fileWritten) {
+        m_client->svarFilrequest(requestId, QJsonObject(), -32603,
+                                 "filskrivningen kunne ikke verificeres");
+        finish(false, "filskrivningen kunne ikke verificeres");
+        return;
+    }
+    m_client->svarFilrequest(requestId, QJsonObject());
+}
+
+void SelfTest::onFsReadTextFileRequested(qint64 requestId, const QJsonObject& params)
+{
+    if (!m_skaermbilledeModus)
+        return;
+    ++m_fsLeseKald;
+    if (m_fsLeseKald != 1) {
+        afvisFilrequest(requestId, "flere fs/read_text_file-kald i funktion 24");
+        return;
+    }
+    if (params.value("sessionId").toString() != m_client->sessionId()) {
+        afvisFilrequest(requestId, "fs/read_text_file har forkert session-ID");
+        return;
+    }
+    if (!m_fileWritten || m_fsSkriveKald != 1) {
+        afvisFilrequest(requestId, "fs/read_text_file kræver verificeret klientfilskrivning");
+        return;
+    }
+    if (params.value("path").toString() != m_filSti) {
+        afvisFilrequest(requestId, "fs/read_text_file har uventet sti");
+        return;
+    }
+    QFile fil(m_filSti);
+    if (!fil.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        m_client->svarFilrequest(requestId, QJsonObject(), -32603,
+                                 "filen kunne ikke læses");
+        finish(false, "filen kunne ikke læses");
+        return;
+    }
+    QJsonObject result;
+    result.insert("content", QString::fromUtf8(fil.readAll()));
+    m_client->svarFilrequest(requestId, result);
+}
+
+void SelfTest::onUnsupportedRequestReceived(qint64 requestId, const QString& method)
+{
+    Q_UNUSED(requestId);
+    if (!m_skaermbilledeModus)
+        return;
+    m_tilladelse = "afvist: uventet ACP-metode";
+    finish(false, "uventet ACP-metode i funktion 24: " + method);
+}
+
 void SelfTest::onDiffsChanged()
 {
     if (!m_skaermbilledeModus && m_client->diffModel()->diffCount() > 0)
@@ -356,13 +471,14 @@ void SelfTest::onRoundFinished()
         m_agentResponsModtaget = !m_client->conversationText().trimmed().isEmpty();
         m_fileWritten = laesForventetFil();
         bool pass = m_promptSent && m_billedeSendt && m_permissionAnswered
-                    && m_tilladelse == "allow_once" && m_fileWritten && m_agentResponsModtaget;
+                    && m_tilladelse == "allow_once" && m_fileWritten && m_fsSkriveKald == 1
+                    && m_agentResponsModtaget;
         if (pass)
-            finish(true, "skærmbillede sendt, agent svaret, allow_once givet, fil verificeret, end_turn modtaget");
+            finish(true, "skærmbillede sendt, agent svaret, allow_once givet, klientfil skrevet og verificeret, end_turn modtaget");
         else
-            finish(false, QString("kæde ufuldstændig: prompt=%1 billede=%2 tilladelse=%3 fil=%4 respons=%5")
+            finish(false, QString("kæde ufuldstændig: prompt=%1 billede=%2 tilladelse=%3 fil=%4 fs=%5 respons=%6")
                    .arg(m_promptSent).arg(m_billedeSendt).arg(m_permissionAnswered)
-                   .arg(m_fileWritten).arg(m_agentResponsModtaget));
+                   .arg(m_fileWritten).arg(m_fsSkriveKald).arg(m_agentResponsModtaget));
         return;
     }
     if (QFileInfo::exists(QDir::homePath() + "/selvtest.txt"))
@@ -433,6 +549,9 @@ void SelfTest::writeVerdict(bool pass, const QString& reason)
         o.insert("agent_respons", m_client->conversationText());
         o.insert("tilladelse", m_tilladelse);
         o.insert("fil_skrevet", m_fileWritten);
+        o.insert("klient_fs_skrivning", m_fileWritten && m_fsSkriveKald == 1);
+        o.insert("fs_skrivekald", m_fsSkriveKald);
+        o.insert("fs_laesekald", m_fsLeseKald);
         o.insert("fil_sti", m_filSti);
         o.insert("round_ended", m_roundEnded);
         o.insert("selvtest_exitkode", pass ? 0 : 1);

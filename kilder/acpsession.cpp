@@ -13,6 +13,7 @@ AcpSession::AcpSession(AcpProtokol* protokol, QObject* parent)
     , m_protokol(protokol)
     , m_store(new SessionStore)
     , m_hadRestoredHistory(false)
+    , m_klientFiladgangAktiveret(false)
 {
     connect(m_protokol, SIGNAL(sessionLoadFailed()), this, SLOT(onSessionLoadFailed()));
     connect(m_protokol, SIGNAL(sessionEstablished(QString,bool)), this, SLOT(onSessionEstablished(QString,bool)));
@@ -41,6 +42,10 @@ void AcpSession::initialize()
     QJsonObject capabilities;
     QJsonObject fs;
     fs.insert("available", true);
+    if (m_klientFiladgangAktiveret) {
+        fs.insert("readTextFile", true);
+        fs.insert("writeTextFile", true);
+    }
     capabilities.insert("fs", fs);
     if (Konfiguration::instance()->terminalAktivPaaEnhed()) {
         capabilities.insert("terminal", true);
@@ -108,6 +113,11 @@ void AcpSession::sendSessionPrompt(const QString& prompt, const QByteArray& bill
     params.insert("sessionId", m_sessionId);
     params.insert("prompt", blokke);
     sendRequest(AcpProtokol::kSessionPrompt, params);
+}
+
+void AcpSession::setKlientFiladgangAktiveret(bool aktiv)
+{
+    m_klientFiladgangAktiveret = aktiv;
 }
 
 void AcpSession::sessionCancel()

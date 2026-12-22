@@ -26,7 +26,8 @@ SOURCES += \
     $$ACP_SOURCE_DIR/permissionmodel.cpp \
     $$ACP_SOURCE_DIR/diffmodel.cpp \
     $$ACP_SOURCE_DIR/configurationmodel.cpp \
-    $$ACP_SOURCE_DIR/konfiguration.cpp
+    $$ACP_SOURCE_DIR/konfiguration.cpp \
+    $$ACP_SOURCE_DIR/selftest.cpp
 
 HEADERS += \
     $$ACP_SOURCE_DIR/logfile.h \
@@ -43,4 +44,5 @@ HEADERS += \
     $$ACP_SOURCE_DIR/permissionmodel.h \
     $$ACP_SOURCE_DIR/diffmodel.h \
     $$ACP_SOURCE_DIR/configurationmodel.h \
-    $$ACP_SOURCE_DIR/konfiguration.h
+    $$ACP_SOURCE_DIR/konfiguration.h \
+    $$ACP_SOURCE_DIR/selftest.h
