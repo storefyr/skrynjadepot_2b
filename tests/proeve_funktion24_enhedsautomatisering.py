@@ -10,7 +10,7 @@ import tempfile
 
 ROD = Path(__file__).resolve().parents[1]
 SCRIPT = ROD / "værktøjer" / "gennemfør_funktion24_enhedsprøve.sh"
-RPM_NAVN = "harbour-skrynja-2-99.0.6-1.aarch64.rpm"
+RPM_NAVN = "harbour-skrynja-2-99.0.7-1.aarch64.rpm"
 
 
 def skriv_eksekverbar(sti, tekst):
@@ -35,11 +35,11 @@ if [ "$1" = "-qpl" ]; then
     exit 0
 fi
 if [ "$1" = "-q" ] && [ "$2" = "--qf" ]; then
-    printf '99.0.6-1\\n'
+    printf '99.0.7-1\\n'
     exit 0
 fi
 if [ "$1" = "-q" ]; then
-    printf 'harbour-skrynja-2-99.0.6-1.aarch64\\n'
+    printf 'harbour-skrynja-2-99.0.7-1.aarch64\\n'
     exit 0
 fi
 exit 1
@@ -207,8 +207,8 @@ def hoved():
     assert "git push" not in tekst
     assert "tests/fixtures/acp_sessioner" not in tekst
     assert "UDSKIFT_MED" not in tekst
-    assert "51840862402" in tekst
-    assert "439270c18cda38c7b819bb34d382d232b8504f5a155f258bee28cf89907c48b9" in tekst
+    assert "51847009923" in tekst
+    assert "3a109e5f68e9ac75ece9c564634ecda8db727076f21e38caf3a6bc1336cd6f2d" in tekst
     dialektscript = (ROD / "værktøjer" / "kør_acp_dialektprøve.py").read_text(encoding="utf-8")
     dialektkilde = (ROD / "tests" / "acp_dialektprøve.cpp").read_text(encoding="utf-8")
     workflow = (ROD / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
@@ -234,7 +234,7 @@ def hoved():
         assert proces.returncode == 0, proces.stdout
         evaluering = læs_evaluering(resultatmappe)
         assert evaluering["vurdering"] == "pass", evaluering
-        assert evaluering["release"] == "99.0.6-1", evaluering
+        assert evaluering["release"] == "99.0.7-1", evaluering
         assert evaluering["maskinel"] == "Jolla Phone 2026", evaluering
         assert evaluering["skærmbillede_sendt"] is True
         assert evaluering["agent_respons"]

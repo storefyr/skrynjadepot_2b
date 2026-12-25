@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 
-RUN_ID=${SKRYNJA_RUN_ID:-"51840862402"}
+RUN_ID=${SKRYNJA_RUN_ID:-"51847009923"}
 ARTEFAKT=${SKRYNJA_ARTEFAKT:-"MIDLERTIDIG-funktion24-edit-selvtest-rpm"}
-RPM_NAME=${SKRYNJA_RPM_NAME:-"harbour-skrynja-2-99.0.6-1.aarch64.rpm"}
-RPM_SHA=${SKRYNJA_RPM_SHA256:-"439270c18cda38c7b819bb34d382d232b8504f5a155f258bee28cf89907c48b9"}
+RPM_NAME=${SKRYNJA_RPM_NAME:-"harbour-skrynja-2-99.0.7-1.aarch64.rpm"}
+RPM_SHA=${SKRYNJA_RPM_SHA256:-"3a109e5f68e9ac75ece9c564634ecda8db727076f21e38caf3a6bc1336cd6f2d"}
 REPO=${SKRYNJA_REPO:-"storefyr/skrynjadepot_2b"}
 PROGRAM_BIN=${SKRYNJA_PROGRAM_BIN:-"/usr/bin/harbour-skrynja-2"}
 PROGRAM_DATA=${SKRYNJA_PROGRAM_DATA:-"$HOME/.local/share/harbour/harbour-skrynja-2"}
