@@ -1,6 +1,7 @@
 #include <QtTest/QtTest>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -104,21 +105,34 @@ class MiljoeBevarelse
 {
 public:
     MiljoeBevarelse()
-        : m_havde(qEnvironmentVariableIsSet("VIBE_ENABLED_TOOLS"))
-        , m_vaerdi(qgetenv("VIBE_ENABLED_TOOLS"))
     {
-        qunsetenv("VIBE_ENABLED_TOOLS");
+        const QStringList navne = QStringList() << "VIBE_ENABLED_TOOLS"
+                                                << "VIBE_ENABLE_MCP"
+                                                << "VIBE_ENABLE_CONNECTORS";
+        for (int i = 0; i < navne.size(); ++i) {
+            const QString& navn = navne.at(i);
+            const QByteArray kode = navn.toLatin1();
+            m_navne.append(navn);
+            m_havde.insert(navn, qEnvironmentVariableIsSet(kode.constData()));
+            m_vaerdier.insert(navn, qgetenv(kode.constData()));
+            qunsetenv(kode.constData());
+        }
     }
     ~MiljoeBevarelse()
     {
-        if (m_havde)
-            qputenv("VIBE_ENABLED_TOOLS", m_vaerdi);
-        else
-            qunsetenv("VIBE_ENABLED_TOOLS");
+        for (int i = 0; i < m_navne.size(); ++i) {
+            const QString& navn = m_navne.at(i);
+            const QByteArray kode = navn.toLatin1();
+            if (m_havde.value(navn))
+                qputenv(kode.constData(), m_vaerdier.value(navn));
+            else
+                qunsetenv(kode.constData());
+        }
     }
 private:
-    bool m_havde;
-    QByteArray m_vaerdi;
+    QStringList m_navne;
+    QHash<QString, bool> m_havde;
+    QHash<QString, QByteArray> m_vaerdier;
 };
 
 void TestAgentprocesOgInitialisering::procesmiljoe_begraenser_kun_naar_filter_saettes()
@@ -127,13 +141,17 @@ void TestAgentprocesOgInitialisering::procesmiljoe_begraenser_kun_naar_filter_sa
     AgentProcess standard("/bin/sh", QStringList() << "-c" << "sleep 1");
     QVERIFY(standard.start());
     QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLED_TOOLS"));
+    QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLE_MCP"));
+    QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLE_CONNECTORS"));
     QVERIFY(standard.stopAgent());
 
     AgentProcess filtreret("/bin/sh", QStringList() << "-c" << "sleep 1");
-    filtreret.setAktiveredeVaerktoejer(QStringList() << "filesystem/write" << "filesystem/read");
+    filtreret.setAktiveredeVaerktoejer(QStringList() << "edit" << "file_system.edit");
     QVERIFY(filtreret.start());
     QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLED_TOOLS"),
-             QString("[\"filesystem/write\",\"filesystem/read\"]"));
+             QString("[\"edit\",\"file_system.edit\"]"));
+    QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLE_MCP"), QString("false"));
+    QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLE_CONNECTORS"), QString("false"));
     QVERIFY(filtreret.stopAgent());
 }
 

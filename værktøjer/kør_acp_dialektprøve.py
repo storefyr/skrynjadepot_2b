@@ -52,6 +52,7 @@ def main():
             env = os.environ.copy()
             env.update({
                 "HOME": str(home),
+                "VIBE_HOME": str(home / "vibe"),
                 "XDG_CONFIG_HOME": str(home / "config"),
                 "XDG_DATA_HOME": str(home / "data"),
                 "XDG_CACHE_HOME": str(home / "cache"),

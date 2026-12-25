@@ -213,6 +213,7 @@ def hoved():
     dialektkilde = (ROD / "tests" / "acp_dialektprøve.cpp").read_text(encoding="utf-8")
     workflow = (ROD / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "--selvtest-skaermbillede-med-edit" in dialektscript
+    assert '"VIBE_HOME": str(home / "vibe")' in dialektscript
     assert "editBevisOk" in dialektkilde
     assert "--selvtest-skaermbillede-med-edit" in workflow
 

@@ -63,6 +63,8 @@ bool AgentProcess::start()
         QProcessEnvironment miljoe = QProcessEnvironment::systemEnvironment();
         miljoe.insert("VIBE_ENABLED_TOOLS",
                       QString::fromUtf8(QJsonDocument(vaerktoejer).toJson(QJsonDocument::Compact)));
+        miljoe.insert("VIBE_ENABLE_MCP", "false");
+        miljoe.insert("VIBE_ENABLE_CONNECTORS", "false");
         m_process->setProcessEnvironment(miljoe);
     }
     m_process->setProgram(program);
