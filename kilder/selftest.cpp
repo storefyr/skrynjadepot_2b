@@ -85,7 +85,7 @@ void SelfTest::setSkaermbillede(const QByteArray& png)
 
 QString SelfTest::funktion24Prompt(const QString& filSti)
 {
-    return QString("Funktion 24: Beskriv kort vedlagte syntetiske skærmbillede. Første værktøjskald skal være edit med filePath '%1', oldString 'UDGANGSPUNKT', newString 'funktion 24 OK' og replaceAll false. Udfør kaldet uden at nøjes med en beskrivelse og uden forudgående planlægningskald. Klienten besvarer kun den præcise tilladelse med allow_once. Brug ingen andre værktøjer, herunder vibe.todo, todo, søgning, planlægning, andre filværktøjer, klientens fs/read_text_file, fs/write_text_file og terminal. Afslut først efter edit er completed, filen er verificeret og agentsvaret er sendt med stopReason end_turn.").arg(filSti);
+    return QString("Funktion 24: Beskriv kort vedlagte syntetiske skærmbillede. Første værktøjskald skal være edit med filePath '%1', oldString 'UDGANGSPUNKT', newString 'funktion 24 OK' og replaceAll false. Det skal være det eneste værktøjskald. Udfør kaldet uden at nøjes med en beskrivelse og uden forudgående planlægningskald. Klienten besvarer kun den præcise tilladelse med allow_once. Klienten verificerer filindholdet efter edit; du skal ikke læse filen eller bruge et værktøj til verifikation. Brug ingen andre værktøjer, herunder vibe.todo, todo, søgning, planlægning, andre filværktøjer, klientens fs/read_text_file, fs/write_text_file og terminal. Afslut først efter edit er completed og agentsvaret er sendt med stopReason end_turn.").arg(filSti);
 }
 
 void SelfTest::start(const QString& prompt, const QString& verdictPath)

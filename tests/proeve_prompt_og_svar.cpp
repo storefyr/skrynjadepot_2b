@@ -552,6 +552,9 @@ void TestPromptOgSvar::skaermbillede_selvtest_sender_png_og_maler_kaeden()
     QVERIFY(faellesPrompt.contains("newString 'funktion 24 OK'"));
     QVERIFY(faellesPrompt.contains("replaceAll false"));
     QVERIFY(faellesPrompt.contains("vibe.todo"));
+    QVERIFY(faellesPrompt.contains("Klienten verificerer filindholdet"));
+    QVERIFY(faellesPrompt.contains("du skal ikke læse filen"));
+    QVERIFY(!faellesPrompt.contains("filen er verificeret"));
     QVERIFY(faellesPrompt.contains("/tmp/funktion24.txt"));
 
     Funktion24Fixture f(true);
