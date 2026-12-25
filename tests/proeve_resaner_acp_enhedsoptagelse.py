@@ -90,6 +90,68 @@ def make_fixture():
     }
 
 
+def make_edit_fixture():
+    tool_id = "effect-hemmelig-edit"
+    session_id = "rå-session"
+    chunks = [
+        [request(1, "initialize", {"clientInfo": {"name": "privat-klient"}})],
+        [response(1, {"protocolVersion": 1, "agentInfo": {"name": "privat-agent", "version": "3.2.9"}})],
+        [request(2, "session/new", {"cwd": "/privat"})],
+        [response(2, {"sessionId": session_id})],
+        [request(3, "session/set_config_option", {"configId": "mode", "value": "ask"})],
+        [response(3, {"configOptions": []})],
+        [request(4, "session/set_config_option", {"configId": "model", "value": "mistral-5-0-flash"})],
+        [response(4, {"configOptions": []})],
+        [request(5, "session/prompt", {"sessionId": session_id, "prompt": [
+            {"type": "text", "text": "privat prompt"},
+            {"type": "image", "mimeType": "image/png", "data": "aGVsbG8="},
+        ]})],
+        [update("tool_call", toolCallId=tool_id, kind="edit", status="in_progress",
+                name="[SANERET]", rawInput={
+                    "filePath": "/privat/fil",
+                    "oldString": "UDGANGSPUNKT",
+                    "newString": "funktion 24 OK",
+                    "replaceAll": False,
+                }, _meta={"tool_name": "edit"})],
+        [
+            request(10001, "session/request_permission", {
+                "sessionId": session_id,
+                "toolCall": {"toolCallId": tool_id},
+                "options": [{"optionId": "allow_once", "kind": "allow_once"}],
+            }),
+            response(10001, {"outcome": {"outcome": "selected", "optionId": "allow_once"}}),
+        ],
+        [update("tool_call_update", toolCallId=tool_id, kind="edit", status="completed")],
+        [update("agent_message_chunk", messageId="assistant-hemmelig-edit",
+                content={"type": "text", "text": "hemmelig respons"})],
+        [response(5, {"stopReason": "end_turn"})],
+    ]
+    return {
+        "oprindelse": "enhed",
+        "maskinel": "Jolla Phone 2026",
+        "cpu_arkitektur": "arm64",
+        "agent_version": "3.2.9",
+        "beskrivelse": "Syntetisk edit-resaneringsprøve",
+        "klientforespørgsler": [
+            {"id": 1, "metode": "initialize"},
+            {"id": 2, "metode": "session/new"},
+            {"id": 3, "metode": "session/set_config_option"},
+            {"id": 4, "metode": "session/set_config_option"},
+            {"id": 5, "metode": "session/prompt"},
+        ],
+        "forventede_signaler": {
+            "initializeResponded": 1,
+            "sessionEstablished": 1,
+            "configOptionResponded": 2,
+            "permissionRequestReceived": 1,
+            "agentMessageChunk": 1,
+            "promptResponded": 1,
+            "roundEnded": 1,
+        },
+        "chunks": chunks,
+    }
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -112,6 +174,79 @@ def collect(values, key):
     return found
 
 
+def afprøv_kompakt_status(script, parent, isolated):
+    source = parent / "edit-input.json"
+    fixture = make_edit_fixture()
+    write_json(source, fixture)
+    output = parent / "edit-output.json"
+    result = run(script, "--indfil", source, "--udfil", output, "--kompakt-status", cwd=isolated)
+    if result.returncode != 0:
+        raise AssertionError("kompakt status fejlede\n" + result.stdout + "\n" + result.stderr)
+    summary = json.loads(result.stdout.splitlines()[-1])
+    for key in ("oprindelse", "maskinel", "cpu_arkitektur", "agent_version"):
+        if summary.get(key) != fixture.get(key):
+            raise AssertionError("kompakt metadata afviger: " + key)
+    if summary.get("signaler") != fixture["forventede_signaler"]:
+        raise AssertionError("kompakte signaler afviger")
+    if summary.get("beskeder") != sum(len(chunk) for chunk in fixture["chunks"]):
+        raise AssertionError("kompakt beskedantal afviger")
+    if summary.get("kilde_sha256") != hashlib.sha256(source.read_bytes()).hexdigest():
+        raise AssertionError("kompakt kildehash afviger")
+    if summary.get("resaneret_sha256") != hashlib.sha256(output.read_bytes()).hexdigest():
+        raise AssertionError("kompakt outputhash afviger")
+    if summary.get("kildehash_match") is not True:
+        raise AssertionError("kompakt kildehashrelation mangler")
+    if summary.get("automatisk_restdata_kontrol") != "bestået":
+        raise AssertionError("kompakt restdata_status mangler")
+    if summary.get("manuel_kontrol_krævet") is not True:
+        raise AssertionError("manuel grænse mangler i kompakt status")
+    protocol = summary.get("protokol", {})
+    expected = {
+        "permission_requests": 1,
+        "allow_once_svar": 1,
+        "initial_edit": 1,
+        "completed_edit": 1,
+        "end_turn": 1,
+        "sanerede_billedblokke": 1,
+        "fs_read_text_file": 0,
+        "fs_write_text_file": 0,
+    }
+    for key, value in expected.items():
+        if protocol.get(key) != value:
+            raise AssertionError("kompakt protokolværdi afviger: " + key)
+    for key in ("edit_permission_korreleret", "session_korreleret", "edit_input_saneret"):
+        if protocol.get(key) is not True:
+            raise AssertionError("kompakt relation mangler: " + key)
+    if protocol.get("edit_raw_input_noegler") != ["filePath", "newString", "oldString", "replaceAll"]:
+        raise AssertionError("kompakte edit-nøgler afviger")
+    if protocol.get("edit_raw_input_noegler_forventet") is not True:
+        raise AssertionError("kompakt edit-nøglekontrol mangler")
+    for value in ("rå-session", "effect-hemmelig-edit", "/privat", "funktion 24 OK",
+                  "UDGANGSPUNKT", "hemmelig respons", "aGVsbG8="):
+        if value in result.stdout:
+            raise AssertionError("kompakt status lækker restdata")
+
+    fixture["agent_version"] = "3.2.9-privat"
+    collect(fixture, "rawInput")[0]["privat-ekstra-noegle"] = "privat værdi"
+    source = parent / "edit-input-afvigende.json"
+    output = parent / "edit-output-afvigende.json"
+    write_json(source, fixture)
+    result = run(script, "--indfil", source, "--udfil", output, "--kompakt-status", cwd=isolated)
+    if result.returncode != 0:
+        raise AssertionError("afvigende kompakt status fejlede\n" + result.stdout + "\n" + result.stderr)
+    summary = json.loads(result.stdout.splitlines()[-1])
+    protocol = summary.get("protokol", {})
+    if summary.get("agent_version") != "[SANERET]":
+        raise AssertionError("kompakt agentversion er ikke allowlistet")
+    if protocol.get("edit_raw_input_noegler") != ["[AFVIGENDE]"]:
+        raise AssertionError("afvigende edit-nøgler er ikke skjult")
+    if protocol.get("edit_raw_input_noegler_forventet") is not False:
+        raise AssertionError("afvigende edit-nøgler er ikke markeret")
+    for value in ("3.2.9-privat", "privat-ekstra-noegle", "privat værdi"):
+        if value in result.stdout:
+            raise AssertionError("kompakt status lækker afvigende metadata eller nøgler")
+
+
 def main():
     if not SCRIPT.is_file():
         raise AssertionError("offline resaneringsscript mangler")
@@ -129,6 +264,8 @@ def main():
         result = run(script, "--indfil", source, "--udfil", output, cwd=isolated)
         if result.returncode != 0:
             raise AssertionError("resanering fejlede\n" + result.stdout + "\n" + result.stderr)
+        if len(result.stdout.splitlines()) != 2:
+            raise AssertionError("standardoutput ændres uden kompakt flag")
         if not output.is_file() or output.stat().st_mode & 0o777 != 0o600:
             raise AssertionError("udfil mangler eller har forkert tilstand")
         raw = output.read_text(encoding="utf-8")
@@ -197,6 +334,7 @@ def main():
         rejected_secret = run(script, "--indfil", secret_path, "--udfil", secret_output, cwd=isolated)
         if rejected_secret.returncode == 0 or secret_output.exists():
             raise AssertionError("hemmelighedslignende indhold blev ikke afvist")
+        afprøv_kompakt_status(script, parent, isolated)
     print("ACP_RESANERINGSPRØVE_OK")
     return 0
 

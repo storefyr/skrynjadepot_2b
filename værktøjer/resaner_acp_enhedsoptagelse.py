@@ -196,6 +196,123 @@ def resaner(fixture, kildehash):
     return raw
 
 
+def gaa_med_session(værdi, sessionId=""):
+    if isinstance(værdi, dict):
+        aktiv = værdi.get("sessionId") if isinstance(værdi.get("sessionId"), str) else sessionId
+        yield værdi, aktiv
+        for item in værdi.values():
+            yield from gaa_med_session(item, aktiv)
+    elif isinstance(værdi, list):
+        for item in værdi:
+            yield from gaa_med_session(item, sessionId)
+
+
+def gaa_strenge(værdi):
+    if isinstance(værdi, dict):
+        for item in værdi.values():
+            yield from gaa_strenge(item)
+    elif isinstance(værdi, list):
+        for item in værdi:
+            yield from gaa_strenge(item)
+    elif isinstance(værdi, str):
+        yield værdi
+
+
+def kompakt_status(raw_bytes, kildehash):
+    resultat = json.loads(raw_bytes.decode("utf-8"))
+    objekter = list(gaa_med_session(resultat))
+    alle = [objekt for objekt, _ in objekter]
+
+    def felt(objekt, nøgle):
+        værdi = objekt.get(nøgle, {})
+        return værdi if isinstance(værdi, dict) else {}
+
+    def antal(predikat):
+        return sum(1 for objekt in alle if predikat(objekt))
+
+    def metode(navn):
+        return antal(lambda objekt: objekt.get("method") == navn)
+
+    permissioner = [objekt for objekt in alle if objekt.get("method") == "session/request_permission"]
+    allow_svar = [objekt for objekt in alle
+                  if felt(felt(objekt, "result"), "outcome").get("outcome") == "selected"
+                  and felt(felt(objekt, "result"), "outcome").get("optionId") == "allow_once"]
+    initiale_edit = [(objekt, session) for objekt, session in objekter
+                     if objekt.get("sessionUpdate") == "tool_call" and objekt.get("kind") == "edit"]
+    færdige_edit = [(objekt, session) for objekt, session in objekter
+                    if objekt.get("status") == "completed" and objekt.get("kind") == "edit"]
+    edit_obs = initiale_edit + færdige_edit
+    permission_ids = {objekt.get("id") for objekt in permissioner}
+    allow_ids = {objekt.get("id") for objekt in allow_svar}
+    permission_tool_ids = {felt(felt(objekt, "params"), "toolCall").get("toolCallId")
+                           for objekt in permissioner}
+    edit_tool_ids = {objekt.get("toolCallId") for objekt, _ in edit_obs}
+    permission_sessions = {felt(objekt, "params").get("sessionId") for objekt in permissioner}
+    edit_sessions = {session for _, session in edit_obs}
+    session_korreleret = (len(permission_sessions) == 1 and permission_sessions == edit_sessions
+                          and not any(value in (None, "") for value in permission_sessions | edit_sessions))
+    tool_korreleret = (len(permission_ids) == 1 and permission_ids == allow_ids
+                       and len(permission_tool_ids) == 1 and permission_tool_ids == edit_tool_ids
+                       and not any(value in (None, "") for value in permission_tool_ids | edit_tool_ids))
+    edit_korreleret = (session_korreleret and tool_korreleret and len(permissioner) == 1
+                       and len(allow_svar) == 1 and len(initiale_edit) == 1 and len(færdige_edit) == 1)
+    raw_nøgler = sorted({nøgle for objekt, _ in initiale_edit
+                         for nøgle in felt(objekt, "rawInput")})
+    forventede_raw_nøgler = ["filePath", "newString", "oldString", "replaceAll"]
+    raw_nøgler_forventet = raw_nøgler == forventede_raw_nøgler
+    agent_version = resultat.get("agent_version")
+    if not isinstance(agent_version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,3}", agent_version):
+        agent_version = "[SANERET]"
+    edit_input_saneret = bool(initiale_edit) and all(
+        felt(objekt, "rawInput").get("filePath") == "[SANERET]"
+        and felt(objekt, "rawInput").get("oldString") == "[SANERET]"
+        and felt(objekt, "rawInput").get("newString") == "[SANERET]"
+        and felt(objekt, "rawInput").get("replaceAll") is False
+        for objekt, _ in initiale_edit
+    )
+    chunks = resultat.get("chunks", [])
+    strenge = list(gaa_strenge(resultat))
+    raw_tekst = raw_bytes.decode("utf-8")
+    return {
+        "oprindelse": resultat.get("oprindelse"),
+        "maskinel": resultat.get("maskinel"),
+        "cpu_arkitektur": resultat.get("cpu_arkitektur"),
+        "agent_version": agent_version,
+        "chunks": len(chunks),
+        "beskeder": sum(len(chunk) for chunk in chunks if isinstance(chunk, list)),
+        "signaler": resultat.get("forventede_signaler", {}),
+        "kilde_sha256": kildehash,
+        "resaneret_sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        "kildehash_match": felt(resultat, "offline_resanering").get("kilde_fixture_sha256") == kildehash,
+        "sanerede_tekstfelter": sum(værdi == "[SANERET]" for værdi in strenge),
+        "filtrerede_felter": sum(værdi == "[FILTRERET]" for værdi in strenge),
+        "hemmelighedsmønstre": sum(len(mønster.findall(raw_tekst)) for mønster in HEMMELIGE_MØNSTRE),
+        "unikke_besked_ider": len({objekt.get("messageId") for objekt in alle
+                                   if isinstance(objekt.get("messageId"), str)}),
+        "unikke_toolkalds_ider": len({objekt.get("toolCallId") for objekt in alle
+                                      if isinstance(objekt.get("toolCallId"), str)}),
+        "automatisk_restdata_kontrol": "bestået",
+        "manuel_kontrol_krævet": True,
+        "protokol": {
+            "permission_requests": len(permissioner),
+            "allow_once_svar": len(allow_svar),
+            "initial_edit": len(initiale_edit),
+            "completed_edit": len(færdige_edit),
+            "edit_permission_korreleret": edit_korreleret,
+            "session_korreleret": session_korreleret,
+            "edit_input_saneret": edit_input_saneret,
+            "edit_raw_input_noegler": raw_nøgler if raw_nøgler_forventet else ["[AFVIGENDE]"],
+            "edit_raw_input_noegler_forventet": raw_nøgler_forventet,
+            "end_turn": antal(lambda objekt: felt(objekt, "result").get("stopReason") == "end_turn"),
+            "sanerede_billedblokke": antal(lambda objekt: objekt.get("type") == "image"
+                                           and objekt.get("mimeType") == "image/png"
+                                           and objekt.get("data") == "[SANERET]"),
+            "fs_read_text_file": metode("fs/read_text_file"),
+            "fs_write_text_file": metode("fs/write_text_file"),
+        },
+    }
+
+
 def skriv_atomart(udfil, raw):
     udfil.parent.mkdir(parents=True, exist_ok=True)
     deskriptor, midlertidig = tempfile.mkstemp(prefix=udfil.name + ".", dir=udfil.parent)
@@ -215,6 +332,8 @@ def main():
     parser.add_argument("--indfil", required=True)
     parser.add_argument("--udfil", required=True)
     parser.add_argument("--overskriv", action="store_true")
+    parser.add_argument("--kompakt-status", action="store_true",
+                        help="Udskriv kompakt JSON-status uden resttekster")
     args = parser.parse_args()
     indfil = Path(args.indfil)
     udfil = Path(args.udfil)
@@ -223,14 +342,17 @@ def main():
         kræv(indfil.resolve() != udfil.resolve(), "indfil og udfil skal være forskellige")
         kræv(args.overskriv or not udfil.exists(), "udfil findes allerede; brug --overskriv udtrykkeligt")
         kildebytes = indfil.read_bytes()
+        kildehash = hashlib.sha256(kildebytes).hexdigest()
         fixture = json.loads(kildebytes.decode("utf-8"))
-        raw = resaner(fixture, hashlib.sha256(kildebytes).hexdigest())
+        raw = resaner(fixture, kildehash)
         skriv_atomart(udfil, raw)
     except (OSError, UnicodeError, ValueError, Resaneringsfejl) as error:
         print("ACP_RESANERING_FEJL: " + str(error), file=sys.stderr)
         return 1
     print("ACP_RESANERING_OK udfil=" + str(udfil))
     print("MANUEL_SANERINGSKONTROL_KRÆVES: Kontrollér filen før den flyttes til tests/fixtures/acp_sessioner/.")
+    if args.kompakt_status:
+        print(json.dumps(kompakt_status(udfil.read_bytes(), kildehash), ensure_ascii=False, sort_keys=True))
     return 0
 
 
