@@ -96,10 +96,12 @@ signals:
     void initializeResponse(const QJsonObject& result);
     void sessionCreated(const QString& sessionId);
     void configOptionResponded(QJsonObject result);
+    void promptResponded(const QString& stopReason);
     void roundFinished();
     void historyChanged();
     void toolCallsChanged();
     void toolCallObserved(const QJsonObject& update);
+    void toolCallObservedForSession(const QJsonObject& update, const QString& sessionId);
     void conversationChanged();
     void permissionRequested();
     void permissionChanged();
@@ -133,6 +135,7 @@ protected:
     QString m_lastError;
     QVariantList m_configOptions;
     bool m_klientFiladgangAktiveret;
+    bool m_filrequestBesvaret;
 
 protected slots:
     void receiveLine(const QByteArray& line);

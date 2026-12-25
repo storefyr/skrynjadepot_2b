@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -eu
 
 RUN_ID=${SKRYNJA_RUN_ID:-"51112011568"}
@@ -99,7 +99,7 @@ RELEASE=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' harbour-skrynja-2 | head -n 1)
 
 rm -f "$PROGRAM_DATA/funktion24-verdict.json" "$PROGRAM_DATA/funktion24-acp.json" "$BILLEDE_STI" "$UFIL_STI"
 set +e
-"$PROGRAM_BIN" --selvtest-skaermbillede --optag-acp > "$ARBEJDSMAPPE/programmel.log" 2>&1
+"$PROGRAM_BIN" --selvtest-skaermbillede-med-edit --optag-acp > "$ARBEJDSMAPPE/programmel.log" 2>&1
 SELVTEST_RC=$?
 set -e
 
@@ -138,37 +138,98 @@ def laes_json(sti):
         return {}
 
 
-def find_billedblok(value):
+def gaa_rekursivt(value):
     if isinstance(value, dict):
-        if value.get("method") == "session/prompt":
-            params = value.get("params", {})
-            for blok in params.get("prompt", []):
-                if (isinstance(blok, dict) and blok.get("type") == "image"
-                        and blok.get("mimeType") == "image/png"
-                        and blok.get("data") == "[SANERET]"):
-                    return True
+        yield value
         for barn in value.values():
-            if find_billedblok(barn):
-                return True
+            yield from gaa_rekursivt(barn)
     elif isinstance(value, list):
         for barn in value:
-            if find_billedblok(barn):
+            yield from gaa_rekursivt(barn)
+
+
+def metode_antal(value, method):
+    return sum(1 for obj in gaa_rekursivt(value) if obj.get("method") == method)
+
+
+def billedblok_fundet(value):
+    for obj in gaa_rekursivt(value):
+        if obj.get("method") != "session/prompt":
+            continue
+        for blok in obj.get("params", {}).get("prompt", []):
+            if (isinstance(blok, dict) and blok.get("type") == "image"
+                    and blok.get("mimeType") == "image/png"
+                    and blok.get("data") == "[SANERET]"):
                 return True
     return False
 
 
-def find_method(value, method):
-    if isinstance(value, dict):
-        if value.get("method") == method:
-            return True
-        for barn in value.values():
-            if find_method(barn, method):
-                return True
-    elif isinstance(value, list):
-        for barn in value:
-            if find_method(barn, method):
-                return True
-    return False
+def edit_bevis(value):
+    objekter = list(gaa_rekursivt(value))
+    permissioner = [obj for obj in objekter if obj.get("method") == "session/request_permission"]
+    allow_svar = []
+    stop_svar = []
+    tools = []
+    prompts = []
+    for obj in objekter:
+        outcome = obj.get("result", {}).get("outcome", {})
+        if outcome.get("outcome") == "selected" and outcome.get("optionId") == "allow_once":
+            allow_svar.append(obj)
+        if obj.get("result", {}).get("stopReason") == "end_turn":
+            stop_svar.append(obj)
+        if obj.get("method") == "session/prompt":
+            prompts.append(obj)
+        if obj.get("sessionUpdate") in ("tool_call", "tool_call_update"):
+            tools.append(obj)
+    if len(permissioner) != 1 or len(allow_svar) != 1 or len(stop_svar) != 1 or len(prompts) != 1:
+        return False, "permission, allow_once, stopReason eller prompt har forkert antal"
+    permission = permissioner[0]
+    response = allow_svar[0]
+    if response.get("id") != permission.get("id"):
+        return False, "allow_once-svar er ikke korreleret med permission-request"
+    params = permission.get("params", {})
+    session_id = params.get("sessionId")
+    permission_tool = params.get("toolCall", {}).get("toolCallId")
+    if not session_id or not permission_tool:
+        return False, "permission mangler session eller toolkalds-ID"
+    options = params.get("options", [])
+    if not any(isinstance(option, dict) and option.get("optionId") == "allow_once"
+               and option.get("kind") == "allow_once" for option in options):
+        return False, "allow_once-option mangler"
+    initial = 0
+    completed = 0
+    edit_id = ""
+    for tool in tools:
+        tool_id = tool.get("toolCallId")
+        if not tool_id or tool.get("kind") != "edit":
+            return False, "uventet eller ufuldstændigt toolkald"
+        if not edit_id:
+            edit_id = tool_id
+        if tool_id != edit_id:
+            return False, "flere toolkalds-ID'er"
+        art = tool.get("sessionUpdate")
+        status = tool.get("status")
+        if art == "tool_call":
+            initial += 1
+            raw = tool.get("rawInput", {})
+            if (status != "in_progress" or set(raw) != {"filePath", "oldString", "newString", "replaceAll"}
+                    or raw.get("filePath") != "[SANERET]"
+                    or raw.get("oldString") != "[SANERET]"
+                    or raw.get("newString") != "[SANERET]"
+                    or raw.get("replaceAll") is not False):
+                return False, "edit-initialisering har forkert status eller råinput"
+        elif status == "completed":
+            completed += 1
+    if initial != 1 or completed != 1 or edit_id != permission_tool:
+        return False, "edit er ikke entydigt initialiseret og afsluttet med permissionens toolkalds-ID"
+    for obj in objekter:
+        if obj.get("sessionUpdate") in ("tool_call", "tool_call_update"):
+            parent_session = obj.get("sessionId")
+            if parent_session is not None and parent_session != session_id:
+                return False, "toolkald har afvigende session"
+    if metode_antal(value, "fs/read_text_file") or metode_antal(value, "fs/write_text_file"):
+        return False, "klient-FS er ikke tilladt"
+    return billedblok_fundet(value), "billedblok eller edit-bevis mangler"
 
 
 verdict = laes_json(os.environ["VERDICT_STI"])
@@ -194,14 +255,17 @@ signaler = acp.get("forventede_signaler", {})
 signal_ok = all(int(signaler.get(navn, 0)) > 0 for navn in (
     "sessionEstablished", "permissionRequestReceived", "promptResponded",
     "roundEnded", "agentMessageChunk"))
-tilladelse_chunk = find_method(acp.get("chunks", []), "session/request_permission")
-fs_skrivning_chunk = find_method(acp.get("chunks", []), "fs/write_text_file")
-klient_fs_skrivning = verdict.get("klient_fs_skrivning") is True and fs_skrivning_chunk
+bevis_ok, bevis_aarsag = edit_bevis(acp.get("chunks", []))
+builtin_edit_skrivning = (verdict.get("builtin_edit_modus") is True
+                          and verdict.get("builtin_edit_skrivning") is True
+                          and verdict.get("edit_completed") is True
+                          and verdict.get("fil_aendret_foer_tilladelse") is False
+                          and verdict.get("stopReason") == "end_turn"
+                          and bevis_ok)
 acp_ok = (acp.get("oprindelse") == "enhed"
           and acp.get("maskinel") == "Jolla Phone 2026"
           and acp.get("cpu_arkitektur") in ("arm64", "aarch64")
-          and signal_ok and find_billedblok(acp.get("chunks", []))
-          and tilladelse_chunk and fs_skrivning_chunk)
+          and signal_ok and billedblok_fundet(acp.get("chunks", [])) and bevis_ok)
 acp_skrevet = verdict.get("acp_optagelse_skrevet") is True
 betingelser = {
     "programmel_exitkode": selvtest_rc == 0,
@@ -210,12 +274,14 @@ betingelser = {
     "agent_respons": bool(agent_respons.strip()),
     "tilladelse": tilladelse == "allow_once",
     "fil": fil_skrevet,
-    "klient_fs": klient_fs_skrivning,
+    "builtin_edit": builtin_edit_skrivning,
     "round_ended": round_ended,
     "acp_optagelse": acp_ok and acp_skrevet,
 }
 vurdering = "pass" if all(betingelser.values()) else "fail"
 aarsager = [navn for navn, ok in betingelser.items() if not ok]
+if not bevis_ok and bevis_aarsag:
+    aarsager.append(bevis_aarsag)
 evaluering = {
     "funktion": "skærmbillede_i_session",
     "release": os.environ["RELEASE"],
@@ -224,7 +290,11 @@ evaluering = {
     "agent_respons": agent_respons,
     "tilladelse": tilladelse,
     "fil_skrevet": fil_skrevet,
-    "klient_fs_skrivning": klient_fs_skrivning,
+    "builtin_edit_modus": verdict.get("builtin_edit_modus") is True,
+    "builtin_edit_skrivning": builtin_edit_skrivning,
+    "edit_completed": verdict.get("edit_completed") is True,
+    "fil_aendret_foer_tilladelse": verdict.get("fil_aendret_foer_tilladelse") is True,
+    "stopReason": verdict.get("stopReason", ""),
     "round_ended": round_ended,
     "selvtest_exitkode": selvtest_rc,
     "selvtest_resultat": selvtest_resultat,

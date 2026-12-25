@@ -54,6 +54,7 @@ signals:
     void toolCallAdded(const QString& toolCallId, const QString& title, const QString& status);
     void toolCallUpdated(const QString& toolCallId, const QString& status, const QString& title);
     void toolCallObserved(const QJsonObject& update);
+    void toolCallObservedForSession(const QJsonObject& update, const QString& sessionId);
     void diffContent(const QString& path, const QString& diff);
     void outputContent(const QString& text);
     void roundEnded();

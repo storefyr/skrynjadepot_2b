@@ -120,12 +120,14 @@ void AcpProtokol::handleSessionUpdate(const QJsonObject& params)
         emit agentMessageChunk(content.value("text").toString());
     } else if (art == "tool_call") {
         emit toolCallObserved(update);
+        emit toolCallObservedForSession(update, params.value("sessionId").toString());
         emit toolCallAdded(update.value("toolCallId").toString(),
                            update.value("title").toString(),
                            update.value("status").toString());
         handleContentBlocks(update);
     } else if (art == "tool_call_update") {
         emit toolCallObserved(update);
+        emit toolCallObservedForSession(update, params.value("sessionId").toString());
         emit toolCallUpdated(update.value("toolCallId").toString(),
                              update.value("status").toString(),
                              update.value("title").toString());

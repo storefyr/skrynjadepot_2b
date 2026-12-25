@@ -17,6 +17,7 @@ void PermissionModel::setRequest(qint64 requestId, const QJsonObject& params)
     m_requestId = requestId;
     m_pending.clear();
     m_pending.insert("requestId", QVariant::fromValue<qint64>(requestId));
+    m_pending.insert("sessionId", params.value("sessionId").toString());
     m_pending.insert("toolCall", params.value("toolCall").toObject().toVariantMap());
     QJsonArray options = params.value("options").toArray();
     QVariantList list;

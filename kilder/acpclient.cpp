@@ -39,6 +39,7 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     , m_diff(0)
     , m_configModel(0)
     , m_klientFiladgangAktiveret(false)
+    , m_filrequestBesvaret(false)
 {
     connect(m_reader, SIGNAL(messageReady(QByteArray)), this, SLOT(receiveLine(QByteArray)));
     connect(m_reader, SIGNAL(lineDropped(QByteArray,QString)), this, SLOT(onLineDropped(QByteArray,QString)));
@@ -60,6 +61,8 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     connect(m_protokol, SIGNAL(toolCallAdded(QString,QString,QString)), this, SLOT(onToolCallAdded(QString,QString,QString)));
     connect(m_protokol, SIGNAL(toolCallUpdated(QString,QString,QString)), this, SLOT(onToolCallUpdated(QString,QString,QString)));
     connect(m_protokol, SIGNAL(toolCallObserved(QJsonObject)), this, SIGNAL(toolCallObserved(QJsonObject)));
+    connect(m_protokol, SIGNAL(toolCallObservedForSession(QJsonObject,QString)), this, SIGNAL(toolCallObservedForSession(QJsonObject,QString)));
+    connect(m_protokol, SIGNAL(promptResponded(QString)), this, SIGNAL(promptResponded(QString)));
     connect(m_protokol, SIGNAL(diffContent(QString,QString)), this, SLOT(onDiffContent(QString,QString)));
     connect(m_protokol, SIGNAL(outputContent(QString)), this, SLOT(onOutputContent(QString)));
     connect(m_protokol, SIGNAL(roundEnded()), this, SLOT(onRoundEnded()));
@@ -264,6 +267,7 @@ void AcpClient::setAktiveredeAgentVaerktoejer(const QStringList& vaerktoejer)
 void AcpClient::svarFilrequest(qint64 id, const QJsonObject& result,
                                int fejlKode, const QString& fejl)
 {
+    m_filrequestBesvaret = true;
     if (fejlKode == 0)
         sendMessage(AcpMessage::response(id, result));
     else
@@ -452,15 +456,17 @@ void AcpClient::onPermissionRequest(qint64 requestId, const QJsonObject& params)
 
 void AcpClient::onFsReadTextFileRequest(qint64 requestId, const QJsonObject& params)
 {
+    m_filrequestBesvaret = false;
     emit fsReadTextFileRequested(requestId, params);
-    if (!m_klientFiladgangAktiveret)
+    if (!m_klientFiladgangAktiveret && !m_filrequestBesvaret)
         svarFilrequest(requestId, QJsonObject(), -32601, "klientfiladgang er ikke aktiveret");
 }
 
 void AcpClient::onFsWriteTextFileRequest(qint64 requestId, const QJsonObject& params)
 {
+    m_filrequestBesvaret = false;
     emit fsWriteTextFileRequested(requestId, params);
-    if (!m_klientFiladgangAktiveret)
+    if (!m_klientFiladgangAktiveret && !m_filrequestBesvaret)
         svarFilrequest(requestId, QJsonObject(), -32601, "klientfiladgang er ikke aktiveret");
 }
 

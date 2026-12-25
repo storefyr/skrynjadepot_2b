@@ -36,11 +36,12 @@ private slots:
     void onSessionCreated(const QString& sessionId);
     void onConfigOptionResponded(QJsonObject result);
     void onPermissionRequested();
+    void onPromptResponded(const QString& stopReason);
     void onRoundFinished();
     void onAgentError(const QString& error);
     void onAgentDied(int kode);
     void onMessageSent(const QByteArray& line);
-    void onToolCallObserved(const QJsonObject& update);
+    void onToolCallObservedForSession(const QJsonObject& update, const QString& sessionId);
     void onFsReadTextFileRequested(qint64 requestId, const QJsonObject& params);
     void onFsWriteTextFileRequested(qint64 requestId, const QJsonObject& params);
     void onUnsupportedRequestReceived(qint64 requestId, const QString& method);
@@ -55,6 +56,9 @@ private:
     void finish(bool pass, const QString& reason);
     bool forventetFilTilladelse(QString& optionId, QString& reason) const;
     bool laesForventetFil() const;
+    bool filUendretFoerTilladelse() const;
+    void kontrollerFilFoerTilladelse();
+    bool validerEditInput(const QJsonObject& toolCall, QString& reason) const;
     void afvisFilrequest(qint64 requestId, const QString& reason);
 
     AcpClient* m_client;
@@ -68,12 +72,15 @@ private:
     bool m_permissionAnswered;
     bool m_fileWritten;
     bool m_skaermbilledeModus;
+    bool m_editStarted;
+    bool m_editCompleted;
+    bool m_forTidligFilAendring;
+    QString m_editToolCallId;
+    QString m_udgangsIndhold;
     bool m_billedeSendt;
     bool m_agentResponsModtaget;
     bool m_roundEnded;
     int m_configOptionSvar;
-    int m_fsSkriveKald;
-    int m_fsLeseKald;
     QString m_billedeSti;
     QString m_filSti;
     QString m_tilladelse;
