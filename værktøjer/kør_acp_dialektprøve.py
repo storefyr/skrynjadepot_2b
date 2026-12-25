@@ -35,12 +35,6 @@ def main():
     if not qmake or not make:
         print("ACP_DIALEKT_FEJL: qmake og make skal være installeret", file=sys.stderr)
         return 2
-    version = subprocess.run([agent, "--version"], check=False, stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, text=True)
-    if version.returncode != 0:
-        print("ACP_DIALEKT_FEJL: agentens version kunne ikke aflæses", file=sys.stderr)
-        return version.returncode
-    print(version.stdout.strip().splitlines()[0])
     if not Path("/tmp").is_dir():
         print("ACP_DIALEKT_FEJL: /tmp findes ikke", file=sys.stderr)
         return 2
@@ -57,6 +51,12 @@ def main():
                 "XDG_DATA_HOME": str(home / "data"),
                 "XDG_CACHE_HOME": str(home / "cache"),
             })
+            version = subprocess.run([agent, "--version"], check=False, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, env=env)
+            if version.returncode != 0:
+                print("ACP_DIALEKT_FEJL: agentens version kunne ikke aflæses", file=sys.stderr)
+                return version.returncode
+            print(version.stdout.strip().splitlines()[0])
             subprocess.run([qmake, str(root / "tests" / "acp_dialektprøve.pro")],
                            cwd=build, env=env, check=True)
             subprocess.run([make, "-j2"], cwd=build, env=env, check=True)
