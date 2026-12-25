@@ -10,7 +10,7 @@ import tempfile
 
 ROD = Path(__file__).resolve().parents[1]
 SCRIPT = ROD / "værktøjer" / "gennemfør_funktion24_enhedsprøve.sh"
-RPM_NAVN = "harbour-skrynja-2-99.0.5-1.aarch64.rpm"
+RPM_NAVN = "harbour-skrynja-2-99.0.6-1.aarch64.rpm"
 
 
 def skriv_eksekverbar(sti, tekst):
@@ -35,11 +35,11 @@ if [ "$1" = "-qpl" ]; then
     exit 0
 fi
 if [ "$1" = "-q" ] && [ "$2" = "--qf" ]; then
-    printf '99.0.5-1\\n'
+    printf '99.0.6-1\\n'
     exit 0
 fi
 if [ "$1" = "-q" ]; then
-    printf 'harbour-skrynja-2-99.0.5-1.aarch64\\n'
+    printf 'harbour-skrynja-2-99.0.6-1.aarch64\\n'
     exit 0
 fi
 exit 1
@@ -168,10 +168,10 @@ sys.exit(int(os.environ.get('STUB_APP_RC', '0')))
         "SKRYNJA_RPM_NAME": RPM_NAVN,
         "SKRYNJA_RPM_SHA256": sha,
         "SKRYNJA_RUN_ID": "123456",
-        "SKRYNJA_ARTEFAKT": "MIDLERTIDIG-funktion24-selvtest-rpm",
+        "SKRYNJA_ARTEFAKT": "MIDLERTIDIG-funktion24-edit-selvtest-rpm",
         "STUB_RPM": str(rpm),
         "STUB_LOG": str(log),
-        "STUB_ARTEFAKT": "MIDLERTIDIG-funktion24-selvtest-rpm"
+        "STUB_ARTEFAKT": "MIDLERTIDIG-funktion24-edit-selvtest-rpm"
     })
     return miljø, rpm, log
 
@@ -207,8 +207,8 @@ def hoved():
     assert "git push" not in tekst
     assert "tests/fixtures/acp_sessioner" not in tekst
     assert "UDSKIFT_MED" not in tekst
-    assert "51112011568" in tekst
-    assert "b0cfebbac7714b2e6254e110ea94bdda98c64ce37bb49031d290364070f9d66b" in tekst
+    assert "51840862402" in tekst
+    assert "439270c18cda38c7b819bb34d382d232b8504f5a155f258bee28cf89907c48b9" in tekst
     dialektscript = (ROD / "værktøjer" / "kør_acp_dialektprøve.py").read_text(encoding="utf-8")
     dialektkilde = (ROD / "tests" / "acp_dialektprøve.cpp").read_text(encoding="utf-8")
     workflow = (ROD / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
@@ -234,7 +234,7 @@ def hoved():
         assert proces.returncode == 0, proces.stdout
         evaluering = læs_evaluering(resultatmappe)
         assert evaluering["vurdering"] == "pass", evaluering
-        assert evaluering["release"] == "99.0.5-1", evaluering
+        assert evaluering["release"] == "99.0.6-1", evaluering
         assert evaluering["maskinel"] == "Jolla Phone 2026", evaluering
         assert evaluering["skærmbillede_sendt"] is True
         assert evaluering["agent_respons"]
