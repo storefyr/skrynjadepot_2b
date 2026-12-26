@@ -4,6 +4,26 @@ import Sailfish.Silica 1.0
 Page {
     id: side
 
+    function sendPrompt() {
+        var prompt = promptFelt.text
+        if (prompt.length === 0)
+            return
+        promptFelt.text = ""
+        acp.sendSessionPrompt(prompt)
+    }
+
+    function sendPromptMedBillede() {
+        var prompt = promptFelt.text
+        if (prompt.length === 0)
+            return
+        promptFelt.text = ""
+        side.grabToImage(function(resultat) {
+            var sti = "/tmp/skrynja-2-skaermbillede.png"
+            resultat.saveToFile(sti)
+            acp.sendSessionPromptMedBilledeFraFil(prompt, sti)
+        })
+    }
+
     SilicaFlickable {
         id: contents
         anchors.fill: parent
@@ -31,7 +51,7 @@ Page {
                 placeholderText: "Skriv en besked til agenten"
                 label: "Prompt"
                 EnterKey.enabled: text.length > 0
-                EnterKey.onClicked: acp.sendSessionPrompt(text)
+                EnterKey.onClicked: side.sendPrompt()
             }
 
             Row {
@@ -41,16 +61,12 @@ Page {
                 Button {
                     text: "Send"
                     enabled: promptFelt.text.length > 0
-                    onClicked: acp.sendSessionPrompt(promptFelt.text)
+                    onClicked: side.sendPrompt()
                 }
                 Button {
                     text: "Skærmbillede"
                     enabled: promptFelt.text.length > 0
-                    onClicked: side.grabToImage(function(resultat) {
-                        var sti = "/tmp/skrynja-2-skaermbillede.png"
-                        resultat.saveToFile(sti)
-                        acp.sendSessionPromptMedBilledeFraFil(promptFelt.text, sti)
-                    })
+                    onClicked: side.sendPromptMedBillede()
                 }
             }
 
@@ -96,11 +112,15 @@ Page {
                 }
             }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                text: acp.conversationText
+            Repeater {
+                model: acp.conversationMessages
+                delegate: Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    text: (modelData.role === "user" ? "Bruger: " : "Agent: ") + modelData.text
+                    color: modelData.role === "user" ? Theme.secondaryColor : Theme.primaryColor
+                }
             }
         }
     }

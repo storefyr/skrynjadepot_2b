@@ -130,7 +130,7 @@ void TestVaerktoejskaldVisning::qml_bruger_en_eneste_model_mekanisme()
         qmlRelative << "qml/pages/" + pages.at(i);
     QVERIFY(qmlRelative.size() >= 5);
     QStringList tilladteLister;
-    tilladteLister << "toolCalls" << "diffs" << "outputs" << "configOptions";
+    tilladteLister << "toolCalls" << "diffs" << "outputs" << "configOptions" << "conversationMessages";
     QRegExp modelRe("model:\\s*acp\\.(\\w+)");
     for (int i = 0; i < qmlRelative.size(); ++i) {
         QString src = testReadSource(qmlRelative.at(i));

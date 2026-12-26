@@ -169,16 +169,22 @@ void AcpClient::sendSessionNew(const QString& cwd)
 
 void AcpClient::sendSessionPrompt(const QString& prompt)
 {
+    if (m_conversation)
+        m_conversation->addUserMessage(prompt);
     m_session->sendSessionPrompt(prompt);
 }
 
 void AcpClient::sendSessionPromptMedBillede(const QString& prompt, const QByteArray& billedePng)
 {
+    if (m_conversation)
+        m_conversation->addUserMessage(prompt);
     m_session->sendSessionPrompt(prompt, billedePng);
 }
 
 void AcpClient::sendSessionPromptMedBilledeFraFil(const QString& prompt, const QString& billedeFil)
 {
+    if (m_conversation)
+        m_conversation->addUserMessage(prompt);
     QFile f(billedeFil);
     if (!f.open(QIODevice::ReadOnly)) {
         m_session->sendSessionPrompt(prompt);
@@ -205,6 +211,11 @@ QVariantList AcpClient::toolCalls() const
 QString AcpClient::conversationText() const
 {
     return m_conversation ? m_conversation->lastText() : QString();
+}
+
+QVariantList AcpClient::conversationMessages() const
+{
+    return m_conversation ? m_conversation->messages() : QVariantList();
 }
 
 int AcpClient::conversationRound() const

@@ -23,6 +23,7 @@ private slots:
     void fem_modeller_uden_acpclient_ejerskab();
     void q_properties_uenaendret_for_qml();
     void eksisterende_model_tests_stadig_groenne();
+    void startside_renser_input_og_viser_traad();
 private:
 };
 
@@ -49,11 +50,11 @@ void TestArkitekturOpdelingUiModeller::acpclient_er_tynd_facade()
 
     TestClient client;
     const char* properties[] = {
-        "hadRestoredHistory", "toolCalls", "conversationText", "conversationRound",
+        "hadRestoredHistory", "toolCalls", "conversationText", "conversationMessages", "conversationRound",
         "conversationStatus", "pendingPermission", "permissionCount", "diffs",
         "outputs", "configOptions", "agentPath"
     };
-    for (int i = 0; i < 11; ++i)
+    for (int i = 0; i < 12; ++i)
         QVERIFY2(client.metaObject()->indexOfProperty(properties[i]) >= 0, properties[i]);
 }
 
@@ -94,6 +95,7 @@ void TestArkitekturOpdelingUiModeller::q_properties_uenaendret_for_qml()
     QCOMPARE(header.count("Q_PROPERTY(bool hadRestoredHistory"), 1);
     QCOMPARE(header.count("Q_PROPERTY(QVariantList toolCalls"), 1);
     QCOMPARE(header.count("Q_PROPERTY(QString conversationText"), 1);
+    QCOMPARE(header.count("Q_PROPERTY(QVariantList conversationMessages"), 1);
     QCOMPARE(header.count("Q_PROPERTY(int conversationRound"), 1);
     QCOMPARE(header.count("Q_PROPERTY(QString conversationStatus"), 1);
     QCOMPARE(header.count("Q_PROPERTY(QVariantMap pendingPermission"), 1);
@@ -155,6 +157,22 @@ void TestArkitekturOpdelingUiModeller::eksisterende_model_tests_stadig_groenne()
     QVERIFY(navne.contains("TestDiffOgUddata"));
     QVERIFY(navne.contains("TestKonfigurationAfAgent"));
     QVERIFY(navne.contains("TestArkitekturOpdelingUiModeller"));
+}
+
+void TestArkitekturOpdelingUiModeller::startside_renser_input_og_viser_traad()
+{
+    const QString qml = testReadSource("qml/pages/StartSide.qml");
+    QVERIFY(!qml.isEmpty());
+    QVERIFY(qml.contains("function sendPrompt()"));
+    QVERIFY(qml.contains("function sendPromptMedBillede()"));
+    QVERIFY(qml.contains("promptFelt.text = \"\""));
+    QVERIFY(qml.contains("EnterKey.onClicked: side.sendPrompt()"));
+    QVERIFY(qml.contains("onClicked: side.sendPrompt()"));
+    QVERIFY(qml.contains("onClicked: side.sendPromptMedBillede()"));
+    QVERIFY(qml.contains("model: acp.conversationMessages"));
+    QVERIFY(qml.contains("modelData.role"));
+    QVERIFY(!qml.contains("EnterKey.onClicked: acp.sendSessionPrompt(text)"));
+    QVERIFY(!qml.contains("onClicked: acp.sendSessionPrompt(promptFelt.text)"));
 }
 
 #include "proeve_arkitektur_opdeling_ui_modeller.moc"
