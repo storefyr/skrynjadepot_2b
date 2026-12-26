@@ -34,10 +34,10 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; den kontrollerede enhedsfixture og alle ACP-job er grønne, mens funktion 24 er påbegyndt med grønne hosttests og afventer enhedsevaluering",
+    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25 er uændret, og ingen ny release eller tag er autoriseret.",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
-      "målt_version": "3.2.7",
+      "målt_version": "3.2.9",
       "fast_kæde": [
         "initialize",
         "session/new",
@@ -45,13 +45,14 @@
         "session/prompt",
         "stopReason=end_turn"
       ],
-      "resultat": "grøn — ACP_DIALEKT_OK stopReason=end_turn",
+      "resultat": "grøn — ACP_DIALEKT_OK stopReason=end_turn og ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK i CI-kørsel 51929908766",
       "genoptagelse": "grøn — ACP_GENOPTAGELSE_OK session/load=OK uden prompt",
-      "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd"
+      "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd",
+      "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash"
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "opfyldt — tests/fixtures/acp_sessioner/jolla_phone_2026.json er importeret uændret efter manuel restdatakontrol; lokal kontrol, C++-signalafspilning og CI-kørsel 50647198374 måler ACP_ENHEDSDÆKNING_OK og grøn enhedsspærre",
+      "status": "opfyldt for både det tidligere tekstspor og funktion 24s edit-spor — jolla_phone_2026.json og jolla_phone_2026_funktion24_99007.json er importeret efter manuel kontrol; lokal C++-signalafspilning og CI-kørsel 51929908766 måler ACP_ENHEDSDÆKNING_OK og grøn enhedsspærre",
       "seneste_enhedskørsel": {
         "dato": "2026-12-20",
         "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
@@ -91,7 +92,18 @@
       ],
       "primær_import": "Overfør kun gennemfør_acp_enhedsoptagelse.sh til en vilkårlig mappe på Jolla Phone 2026 og kør bash gennemfør_acp_enhedsoptagelse.sh derfra. Scriptet er selvstændigt med indbygget run-ID, RPM-navn og checksum; hverken depotrod, manifest eller eksternt kontrolscript kræves. Det henter med autentificeret gh, installerer RPM, kører --selvtest --optag-acp, validerer enhedsmetadata, signaler og sanering og skriver én beskyttet JSON-fil. Uden gh bruges --artefakt <sti> med en lokal RPM, ZIP eller mappe; standardchecksum er indbygget, medmindre --sha256 overskriver den. Overfør kun den manuelt kontrollerede fil til tests/fixtures/acp_sessioner/; scriptet pusher ikke. --optag-acp uden --selvtest afvises med exit 2; uden genkendt aarch64 eller arm64 mærkes optagelsen oprindelse: sandkasse. cpu_arkitektur registreres, og roundEnded tælles ved stopReason=end_turn samt separate end_turn/turn_end-notifikationer, men ikke cancelled.",
       "sekundær_import": "python3 værktøjer/indlæs_acp_sessionoptagelse.py --chunks-mappe <chunks> --udfil tests/fixtures/acp_sessioner/<session>.json --oprindelse enhed --agent-version <version> (beholdes til ældre chunk-optagelser)",
-      "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py"
+      "kontrol": "python3 værktøjer/tjek_acp_enhedsoptagelser.py",
+      "funktion24_99007": {
+        "fixture": "tests/fixtures/acp_sessioner/jolla_phone_2026_funktion24_99007.json",
+        "fixture_commit": "92ad1445b5b90ceb9d171b71bfed112e92ea9ad2",
+        "kilde_sha256": "7a9815e35cecf139ca17e5261e0e7a6b3b288503d13e138e177420f4b5d0626d",
+        "fixture_sha256": "db50318f36427cdc3231b2b81433c45c50f5a93e8e802848dd03498258521fa5",
+        "agent_version": "3.2.9",
+        "chunks": 52,
+        "beskeder": 52,
+        "manuel_kontrol": "godkendt via kompakt status før overførsel; lokal status og SHA-256 er efterfølgende verificeret identiske",
+        "ci_kørsel": "51929908766"
+      }
     },
     "midlertidig_enhedsartefakt": {
       "status": "MIDLERTIDIG OMÅELSE — sanitizer-rettelsen er verificeret som 99.0.2 i Qt 5.6/Sailfish SDK, CI-omgåelsen er fjernet, og den separate offline resanering er kontrolleret og importeret; artefaktet er ikke længere nødvendigt",
@@ -130,7 +142,7 @@
         "udgiv-release"
       ],
       "pull_request": "begge ACP-job kører; målbyg og release er fravalgt",
-      "seneste_målte_pr_kørsel": "51112011411 for a36d83fec1dcaad62486544e656fed37f0dda5a3: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste agent success med ACP_DIALEKT_OK og ACP_GENOPTAGELSE_OK; enhedsoptagelser success med ACP_ENHEDSDÆKNING_OK; målbyg og release skipped",
+      "seneste_målte_pr_kørsel": "51929908766 for 92ad1445b5b90ceb9d171b71bfed112e92ea9ad2: byggeværtsprøvesuite success med ALL TESTS PASSED for 16 testklasser; seneste vibe-acp 3.2.9 success med ACP_DIALEKT_OK, ACP_GENOPTAGELSE_OK og ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK; enhedsoptagelser success med jolla_phone_2026.json og jolla_phone_2026_funktion24_99007.json; målbyg og release skipped",
       "seneste_målte_release_kørsel": "50665419879 for tag v1.0.21 og commit 3f73f47ed9f5a423a13fee78b4e4f4b57cde323e: byggeværtsprøvesuite, seneste agent, enhedsoptagelser, Sailfish SDK-målbyg og oprettelse af GitHub Release alle success",
       "hemmelighed": "Depothemmeligheden MISTRAL_API_FOR_GH_ACTIONS mappes til miljøvariablen MISTRAL_API_KEY; værdier kan ikke aflæses via API",
       "actions_læserettighed": "c30e103 bevares; ved fortsat 403 kontrolleres Settings → Actions → General → Workflow permissions (read/write)"
@@ -186,7 +198,7 @@
         "resultat": "pass for synlig opstart; den tidligere kørende proces uden synligt vindue er rettet",
         "kilde": "Orkestratorens installationsoutput og kontrollerede vedhæftede skærmbillede via chatten; skærmbilledet er ikke tilføjet til depotet"
       },
-      "funktion_24": "Påbegyndt efter udtrykkelig orkestratorinstruks; produktionssti, release-artefakt og hosttests er verificeret. Opstartsfejlen er rettet i 0528781 og målt løst på Jolla Phone 2026 med test-RPM 99.0.3 og kontrolleret skærmbillede af startsiden. Regressionstest, ren suite, PR-kørsel 51084510998 og Sailfish SDK-kørsel 51084511004 er grønne. Funktion 24's fulde skærmbillede-session og evaluerings-JSON afventer stadig"
+      "funktion_24": "Bestået på Jolla Phone 2026 med 99.0.7-1 den 2026-12-26T09:39:30Z. Kæden målte syntetisk skærmbillede, agentrespons, præcis allow_once, completed edit, korrekt fil, end_turn og exit 0. Den sanerede optagelse er importeret som jolla_phone_2026_funktion24_99007.json i 92ad1445b5b90ceb9d171b71bfed112e92ea9ad2 efter manuel kontrol. Ren host-suite og CI 51929908766 er grønne. Funktion 24 har passerer: true; funktion 25 og releasehistorikken er uændrede."
     },
     "artefakter": [
       "tests/acp_dialektprøve.cpp",
@@ -1668,8 +1680,8 @@
           "forventet_uddata": "evaluering.json med faktisk release, maskinel, PNG-hash, agentrespons, allow_once, verificeret filindhold, builtin_edit_skrivning=true, edit_completed=true, fil_aendret_foer_tilladelse=false, stopReason=end_turn, strukturelt korrelerede permission- og edit-chunks, round_ended, selvtest_exitkode=0 og vurdering=pass; ACP-optagelse kontrolleres manuelt før import"
         }
       ],
-      "status": "Det indbyggede edit-spor er produktionshærdet efter at klient-FS-sporet og et senere uventet read_file-kald blev afvist fail-closed. Procesfilteret tillader kun edit-aliaserne og deaktiverer MCP og connectors; dialektstarteren isolerer HOME, VIBE_HOME og versionskaldet. Tre isolerede lokale promptmålinger bestod den strukturelle edit-kontrol. CI-kørsel 51840219141 for dc2d1507114599d8c1d83eaa7848de71c64e917f og ordinær portkørsel 51840862426 for b4b2172692e4f41ed2a223239f2a1c6694c416ba målte host-suite, seneste vibe-acp 3.2.9 og enhedsoptagelser som success. SDK-kørsel 51840862402 byggede derefter den verificerede midlertidige 99.0.6-artefakt 17869824931 med RPM-SHA-256 439270c18cda38c7b819bb34d382d232b8504f5a155f258bee28cf89907c48b9. Den midlertidige workflow og markør er fjernet. Den reelle Jolla Phone 2026-kørsel af 99.0.6-1 i resultatmappe /home/defaultuser/funktion24-resultat-20261225T204137Z målte FUNKTION24_RESULTAT=pass med allow_once, builtin_edit_skrivning=true, edit_completed=true, fil_aendret_foer_tilladelse=false, stopReason=end_turn, selvtest_exitkode=0 og acp_optagelse_valideret=true. CI-kørsel 51846058838 målte efterfølgende host-suite og enhedsoptagelser som success, men seneste agent afviste korrekt et uventet read_file-kald på grund af en tvetydig verifikationsformulering i prompten. Regressionstesten målte rød før prompten blev præciseret til ét eneste edit-kald og klientverifikation uden agentens læsekald; tre nye isolerede kørsler mod vibe-acp 3.2.9 og mistral-5-0-flash returnerede derefter exit 0. Ordinær CI-kørsel 51847009926 og gate-styret SDK-kørsel 51847009923 målte begge success for 38e6fe0303daf5d50db244d3d03cb1695f308fe1. Artefakt 17872124903 indeholder den verificerede 99.0.7-RPM med SHA-256 3a109e5f68e9ac75ece9c564634ecda8db727076f21e38caf3a6bc1336cd6f2d; workflow og markør er fjernet igen, og det opdaterede enhedsscript har SHA-256 c18ad93dc7f2cae96cff807cd7c8fa4edafdef8ae2000e58dbf863a02cc70ce2. 99.0.6-passets bevis gælder kun den tidligere prompt. En ny 99.0.7-enhedskørsel, manuelt saneringstilsyn og en bevidst fixture-overførsel afventer; funktion 24 har derfor fortsat passerer: false, og funktion 25 er uændret.",
-      "host_verifikation": "Ren suite på dc2d1507114599d8c1d83eaa7848de71c64e917f målte ALL TESTS PASSED for 16 klasser med exit 0, herunder TestPromptOgSvar 25 passed, TestAcpRygrad 22 passed og TestAgentprocesOgInitialisering 8 passed. FUNKTION24_ENHEDSAUTOMATISERING_OK, ACP_ENHEDSAUTOMATISERING_OK, ACP_RESANERINGSPRØVE_OK og ACP_ENHEDSDÆKNING_OK er grønne. Tre isolerede lokale kørsler mod vibe-acp 3.2.9 og mistral-5-0-flash returnerede exit 0 med én permission, ét korreleret allow_once, ét completed edit, korrekt fil og end_turn; ACP-SHA-256 er 50330d9d4ee0f4cea38bbdab34a8251e6aedaa7a99ece5bba083e50e2835561c, 4b94babe5b9226ea66e31c52824458c9af2cedb0d49f38710aaac4dbeab5cf6a og ab688d658a373e59c37bcc8bab73f11f3b44af47d5d753a6a84eb8f6ce542. CI-kørsel 51840219141 målte samme kildes seneste-agent-kæde som success. Efter CI-kørsel 51846058838s fail-closed-afvisning af read_file er promptens klientverifikation præciseret; tre nye isolerede kørsler mod vibe-acp 3.2.9 og mistral-5-0-flash returnerede alle ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK med exit 0. Ren suite på 38e6fe0303daf5d50db244d3d03cb1695f308fe1 målte igen ALL TESTS PASSED for 16 klasser med exit 0. Ordinær CI-kørsel 51847009926 målte host-suite, seneste vibe-acp og enhedsoptagelser som success for samme kilde. Sandkasseoptagelserne er ikke enhedsdata og er ikke importeret.",
+      "status": "Funktion 24 er verificeret end-to-end på Jolla Phone 2026 med 99.0.7-1, vibe-acp 3.2.9 og mistral-5-0-flash. Kørslen i /home/defaultuser/funktion24-resultat-99007-20261226T093859Z målte FUNKTION24_RESULTAT=pass med syntetisk PNG, ikke-tom agentrespons, præcis allow_once, builtin_edit_skrivning=true, edit_completed=true, fil_aendret_foer_tilladelse=false, stopReason=end_turn, selvtest_exitkode=0 og acp_optagelse_valideret=true. Den kompakte sanitetskontrol blev manuelt godkendt, og den resanerede optagelse er overført uændret som tests/fixtures/acp_sessioner/jolla_phone_2026_funktion24_99007.json i commit 92ad1445b5b90ceb9d171b71bfed112e92ea9ad2 med SHA-256 db50318f36427cdc3231b2b81433c45c50f5a93e8e802848dd03498258521fa5. Ren host-suite og CI-kørsel 51929908766 målte host, seneste agent og begge enhedsoptagelser som success. Funktion 24 har derfor passerer: true. Funktion 25 er uændret, og ingen ny release eller tag er oprettet.",
+      "host_verifikation": "Ren suite på dc2d1507114599d8c1d83eaa7848de71c64e917f målte ALL TESTS PASSED for 16 klasser med exit 0, herunder TestPromptOgSvar 25 passed, TestAcpRygrad 22 passed og TestAgentprocesOgInitialisering 8 passed. FUNKTION24_ENHEDSAUTOMATISERING_OK, ACP_ENHEDSAUTOMATISERING_OK, ACP_RESANERINGSPRØVE_OK og ACP_ENHEDSDÆKNING_OK er grønne. Tre isolerede lokale kørsler mod vibe-acp 3.2.9 og mistral-5-0-flash returnerede exit 0 med én permission, ét korreleret allow_once, ét completed edit, korrekt fil og end_turn; ACP-SHA-256 er 50330d9d4ee0f4cea38bbdab34a8251e6aedaa7a99ece5bba083e50e2835561c, 4b94babe5b9226ea66e31c52824458c9af2cedb0d49f38710aaac4dbeab5cf6a og ab688d658a373e59c37bcc8bab73f11f3b44af47d5d753a6a84eb8f6ce542. CI-kørsel 51840219141 målte samme kildes seneste-agent-kæde som success. Efter CI-kørsel 51846058838s fail-closed-afvisning af read_file er promptens klientverifikation præciseret; tre nye isolerede kørsler mod vibe-acp 3.2.9 og mistral-5-0-flash returnerede alle ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK med exit 0. Ren suite på 38e6fe0303daf5d50db244d3d03cb1695f308fe1 målte igen ALL TESTS PASSED for 16 klasser med exit 0. Ordinær CI-kørsel 51847009926 målte host-suite, seneste vibe-acp og enhedsoptagelser som success for samme kilde. Sandkasseoptagelserne er ikke enhedsdata og er ikke importeret. Fixture-commit 92ad1445b5b90ceb9d171b71bfed112e92ea9ad2 målte igen ALL TESTS PASSED for 16 klasser med exit 0 og lokal kompakt status identisk med telefonens måling. CI-kørsel 51929908766 målte byggeværtsprøvesuite, seneste vibe-acp 3.2.9 med ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK og enhedsoptagelser med begge fixtures som success; målbyg og release var skipped.",
       "historisk_enhedsartefakt_99_0_5": {
         "status": "TIDLIGERE ARTEFAKT — 99.0.5 og run 51112011568 dækker den gamle implementation og må ikke bruges som bevis for edit-sporet. Den er afløst af efterfølgende verificerede artefakter, senest 99.0.7 nedenfor. Ingen release eller tag er autoriseret.",
         "kilde_indskrivning": "a36d83fec1dcaad62486544e656fed37f0dda5a3",
@@ -1686,7 +1698,7 @@
         "fjernelse": ".github/workflows/midlertidig_funktion24_selvtest_rpm.yml og midlertidig_funktion24_selvtest_rpm.marker er fjernet i samme oprydningsindskrivning som scriptets endelige standardmetadata"
       },
       "midlertidig_enhedsartefakt": {
-        "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — ordinær portkørsel 51847009926 og SDK-kørsel 51847009923 målte success for samme kilde før bygget. Artefakten er ikke et enhedsbevis. Ingen release eller tag er oprettet.",
+        "status": "MIDLERTIDIG ARTEFAKT VERIFICERET OG ENHEDSBEVIS MÅLT — ordinær portkørsel 51847009926 og SDK-kørsel 51847009923 målte success for samme kilde før bygget. Den efterfølgende fysiske 99.0.7-kørsel målte pass, og fixture-commit 92ad1445b5b90ceb9d171b71bfed112e92ea9ad2 målte grøn CI 51929908766. Ingen release eller tag er oprettet.",
         "kilde_indskrivning": "38e6fe0303daf5d50db244d3d03cb1695f308fe1",
         "ordinær_portkørsel": "51847009926",
         "ci_kørsel": "51847009923",
@@ -1709,7 +1721,7 @@
         "standardkilde": "Indbygget run-ID 51847009923, artefakt MIDLERTIDIG-funktion24-edit-selvtest-rpm, RPM-navn og SHA-256; ingen depotrod eller manifest kræves",
         "lokal_fallback": "bash gennemfør_funktion24_enhedsprøve.sh --artefakt <sti>",
         "resultatmappe": "$HOME/funktion24-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, verdict.json, acp.json, skaermbillede.png, funktion24.txt og programmel.log",
-        "manuel_grænse": "Evaluering og ACP-optagelse returneres via chatten; kun en manuelt kontrolleret og saneret optagelse må overføres til tests/fixtures/acp_sessioner/; scriptet importerer ikke og pusher ikke",
+        "manuel_grænse": "Den aktuelle 99.0.7-optagelse er manuelt kontrolleret via kompakt status og overført uændret efter udtrykkelig godkendelse. Scriptet importerer ikke og pusher ikke; nye optagelser kræver stadig separat manuel saneringskontrol før fixture-import.",
         "parrede_prøver": "tests/proeve_funktion24_enhedsautomatisering.py og slots i TestPromptOgSvar for positiv edit-kæde, terminal og ukendte værktøjer, præcis råinput, førtidig skrivning, forkert tilladelse eller session, manglende detaljer, ekstra tilladelse eller edit, klient-FS, completed og end_turn samt tom PNG",
         "målt_resultat": "FUNKTION24_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, sandkasseafvisning, manglende billedblok, manglende permission, manglende completed edit, tidlig skrivning og uautoriseret skrivning",
         "fysisk_enhedskørsel": {
@@ -1723,12 +1735,35 @@
           "skærmbillede_sha256": "8fa84c70e5b3841a7d4a7149829fa94068de9b60753daa539af04896792bd9ae",
           "rpm_sha256": "439270c18cda38c7b819bb34d382d232b8504f5a155f258bee28cf89907c48b9",
           "målepunkter": "skærmbillede_sendt=true; ikke-tom agentrespons; tilladelse=allow_once; fil_skrevet=true; builtin_edit_modus=true; builtin_edit_skrivning=true; edit_completed=true; fil_aendret_foer_tilladelse=false; stopReason=end_turn; round_ended=true; selvtest_exitkode=0; selvtest_resultat=pass; vurdering=pass; acp_optagelse_valideret=true",
-          "manuel_saneringskontrol": "afventer offline resanering med --kompakt-status og efterfølgende manuel gennemgang",
+          "manuel_saneringskontrol": "Ikke længere påkrævet for aktuel status; denne 99.0.6-optagelse bevares kun som historik for den tidligere prompt.",
           "fixture_import": false,
+          "release_eller_tag": false
+        },
+        "aktuel_fysisk_enhedskørsel_99_0_7": {
+          "resultatmappe": "/home/defaultuser/funktion24-resultat-99007-20261226T093859Z",
+          "tidsstempel": "2026-12-26T09:39:30Z",
+          "release": "99.0.7-1",
+          "maskinel": "Jolla Phone 2026",
+          "agent_version": "3.2.9",
+          "model": "mistral-5-0-flash",
+          "resultat": "pass",
+          "aktuel_prompt_verificeret": true,
+          "skærmbillede_sha256": "5571889cc3fe3de4a5d995b37b39577c190f20b07460850c0c853e2d416141bb",
+          "rpm_sha256": "3a109e5f68e9ac75ece9c564634ecda8db727076f21e38caf3a6bc1336cd6f2d",
+          "målepunkter": "skærmbillede_sendt=true; ikke-tom agentrespons; tilladelse=allow_once; fil_skrevet=true; builtin_edit_modus=true; builtin_edit_skrivning=true; edit_completed=true; fil_aendret_foer_tilladelse=false; stopReason=end_turn; round_ended=true; selvtest_exitkode=0; selvtest_resultat=pass; vurdering=pass; acp_optagelse_valideret=true; årsag=alle målepunkter er opfyldt",
+          "rå_optagelse_sha256": "7a9815e35cecf139ca17e5261e0e7a6b3b288503d13e138e177420f4b5d0626d",
+          "resaneret_optagelse_sha256": "db50318f36427cdc3231b2b81433c45c50f5a93e8e802848dd03498258521fa5",
+          "fixture": "tests/fixtures/acp_sessioner/jolla_phone_2026_funktion24_99007.json",
+          "fixture_commit": "92ad1445b5b90ceb9d171b71bfed112e92ea9ad2",
+          "fixture_import": true,
+          "manuel_saneringskontrol": "Godkendt efter kompakt status med oprindelse enhed, Jolla Phone 2026, arm64, agent 3.2.9, kildehash_match=true, hemmelighedsmønstre=0, 52 chunks og beskeder, præcis én korreleret permission/allow_once/initial og completed edit, forventede sanerede råinputnøgler, én saneret billedblok, nul FS-kald og end_turn=1.",
+          "host_verifikation": "ALL TESTS PASSED for 16 klasser med exit 0 på 92ad1445b5b90ceb9d171b71bfed112e92ea9ad2; lokal kompakt status identisk med telefonens måling.",
+          "ci_kørsel": "51929908766",
+          "ci_resultat": "Byggeværtsprøvesuite, seneste vibe-acp 3.2.9 og enhedsoptagelser success; målbyg og release skipped.",
           "release_eller_tag": false
         }
       },
-      "passerer": false
+      "passerer": true
     },
     {
       "id": "terminal_tilladelse_på_enhed",
