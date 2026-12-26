@@ -20,6 +20,13 @@
 #include "permissionmodel.h"
 #include "toolcallmodel.h"
 
+static QJsonObject fletClientToolCall(QJsonObject basis, const QJsonObject& overlay)
+{
+    for (QJsonObject::const_iterator it = overlay.constBegin(); it != overlay.constEnd(); ++it)
+        basis.insert(it.key(), it.value());
+    return basis;
+}
+
 AcpClient::AcpClient(QObject* parent)
     : AcpClient(0, 0, parent)
 {
@@ -40,6 +47,8 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     , m_configModel(0)
     , m_klientFiladgangAktiveret(false)
     , m_filrequestBesvaret(false)
+    , m_terminalPolicyAktiv(false)
+    , m_terminalPolicyExplicit(false)
 {
     connect(m_reader, SIGNAL(messageReady(QByteArray)), this, SLOT(receiveLine(QByteArray)));
     connect(m_reader, SIGNAL(lineDropped(QByteArray,QString)), this, SLOT(onLineDropped(QByteArray,QString)));
@@ -62,6 +71,7 @@ AcpClient::AcpClient(AcpFrameReader* reader, QIODevice* udEnhed, QObject* parent
     connect(m_protokol, SIGNAL(toolCallUpdated(QString,QString,QString)), this, SLOT(onToolCallUpdated(QString,QString,QString)));
     connect(m_protokol, SIGNAL(toolCallObserved(QJsonObject)), this, SIGNAL(toolCallObserved(QJsonObject)));
     connect(m_protokol, SIGNAL(toolCallObservedForSession(QJsonObject,QString)), this, SIGNAL(toolCallObservedForSession(QJsonObject,QString)));
+    connect(m_protokol, SIGNAL(toolCallObservedForSession(QJsonObject,QString)), this, SLOT(onToolCallObservedForSession(QJsonObject,QString)));
     connect(m_protokol, SIGNAL(promptResponded(QString)), this, SIGNAL(promptResponded(QString)));
     connect(m_protokol, SIGNAL(diffContent(QString,QString)), this, SLOT(onDiffContent(QString,QString)));
     connect(m_protokol, SIGNAL(outputContent(QString)), this, SLOT(onOutputContent(QString)));
@@ -114,6 +124,8 @@ void AcpClient::setConfigurationModel(ConfigurationModel* model)
 
 bool AcpClient::startAgent()
 {
+    if (terminalPolicyAktiv() && m_aktiveredeAgentVaerktoejer.isEmpty())
+        setAktiveredeAgentVaerktoejer(QStringList() << "bash" << "read_file");
     if (!m_process->start()) {
         m_lastError = m_process->lastError();
         emit agentError(m_lastError);
@@ -215,10 +227,39 @@ bool AcpClient::answerPermission(const QString& optionId)
 {
     if (!m_permissionModel || !m_permissionModel->isPending())
         return false;
-    QString kind = m_permissionModel->pendingKind();
-    if (kind.startsWith("terminal/")
-        && !Konfiguration::instance()->terminalAktivPaaEnhed())
-        return false;
+    const QString toolCallId = m_pendingPermissionParams.value("toolCall")
+                               .toObject().value("toolCallId").toString();
+    const QJsonObject initial = m_toolCallInitial.value(toolCallId);
+    const QString toolName = TerminalPolicy::toolName(initial);
+    const bool terminalTool = toolName == "bash" || toolName == "read_file"
+                              || m_permissionModel->pendingKind().startsWith("terminal/");
+    if (terminalPolicyAktiv() || terminalTool
+        || Konfiguration::instance()->terminalAnmodet()) {
+        QString validatedOption;
+        QString reason;
+        const bool valid = terminalPolicyAktiv() && optionId == "allow_once"
+                           && !m_allowOnceToolCalls.contains(toolCallId)
+                           && !m_toolCallViolations.contains(toolCallId)
+                           && m_terminalPolicy.validatePermission(
+                               initial, m_pendingPermissionParams, m_session->sessionId(),
+                               validatedOption, reason)
+                           && validatedOption == "allow_once";
+        if (!valid) {
+            if (!reason.isEmpty())
+                emit terminalPolicyViolation(reason);
+            declinePermission();
+            return false;
+        }
+        QJsonObject outcome;
+        outcome.insert("outcome", "selected");
+        outcome.insert("optionId", "allow_once");
+        QJsonObject result;
+        result.insert("outcome", outcome);
+        sendMessage(AcpMessage::response(m_permissionModel->requestId(), result));
+        m_permissionModel->setAnswered();
+        m_allowOnceToolCalls.insert(toolCallId);
+        return true;
+    }
     QJsonObject outcome;
     outcome.insert("outcome", "selected");
     outcome.insert("optionId", optionId);
@@ -261,7 +302,26 @@ void AcpClient::setKlientFiladgangAktiveret(bool aktiv)
 
 void AcpClient::setAktiveredeAgentVaerktoejer(const QStringList& vaerktoejer)
 {
+    m_aktiveredeAgentVaerktoejer = vaerktoejer;
     m_process->setAktiveredeVaerktoejer(vaerktoejer);
+}
+
+void AcpClient::setTerminalPolicyAktiv(bool aktiv)
+{
+    m_terminalPolicyAktiv = aktiv;
+    m_terminalPolicyExplicit = true;
+}
+
+void AcpClient::setTerminalApprovedRoot(const QString& path)
+{
+    m_terminalPolicy.setApprovedRoot(path);
+}
+
+bool AcpClient::terminalPolicyAktiv() const
+{
+    if (m_terminalPolicyExplicit)
+        return m_terminalPolicyAktiv;
+    return Konfiguration::instance()->terminalAktivPaaEnhed();
 }
 
 void AcpClient::svarFilrequest(qint64 id, const QJsonObject& result,
@@ -326,6 +386,8 @@ void AcpClient::clearStoredSessionForSelvtest()
 
 bool AcpClient::answerPermissionSelvtest(const QString& optionId)
 {
+    if (terminalPolicyAktiv())
+        return answerPermission(optionId);
     if (!m_permissionModel || !m_permissionModel->isPending())
         return false;
     QJsonObject outcome;
@@ -443,14 +505,36 @@ void AcpClient::onInitializeResponded(const QJsonObject& result)
 
 void AcpClient::onPromptStarted()
 {
+    m_toolCallInitial.clear();
+    m_toolCallSamlet.clear();
+    m_allowOnceToolCalls.clear();
+    m_toolCallViolations.clear();
+    m_pendingPermissionParams = QJsonObject();
     if (m_conversation)
         m_conversation->startRound();
 }
 
 void AcpClient::onPermissionRequest(qint64 requestId, const QJsonObject& params)
 {
+    m_pendingPermissionParams = params;
+    QJsonObject visible = params;
+    const QJsonObject request = params.value("toolCall").toObject();
+    const QString toolCallId = request.value("toolCallId").toString();
+    visible.insert("toolCall", fletClientToolCall(m_toolCallInitial.value(toolCallId), request));
+    if (terminalPolicyAktiv()) {
+        visible.insert("terminalPolicyAktiv", true);
+        QJsonArray allowOnce;
+        const QJsonArray options = params.value("options").toArray();
+        for (int i = 0; i < options.size(); ++i) {
+            const QJsonObject option = options.at(i).toObject();
+            if (option.value("optionId").toString() == "allow_once"
+                && option.value("kind").toString() == "allow_once")
+                allowOnce.append(option);
+        }
+        visible.insert("options", allowOnce);
+    }
     if (m_permissionModel)
-        m_permissionModel->setRequest(requestId, params);
+        m_permissionModel->setRequest(requestId, visible);
     emit permissionRequested();
 }
 
@@ -474,6 +558,53 @@ void AcpClient::onAgentMessageChunk(const QString& text)
 {
     if (m_conversation)
         m_conversation->addChunk(text);
+}
+
+void AcpClient::onToolCallObservedForSession(const QJsonObject& update, const QString& sessionId)
+{
+    if (sessionId != m_session->sessionId())
+        return;
+    const QString id = update.value("toolCallId").toString();
+    const QString art = update.value("sessionUpdate").toString();
+    if (id.isEmpty())
+        return;
+    if (art == "tool_call") {
+        if (m_toolCallInitial.contains(id)) {
+            if (terminalPolicyAktiv()) {
+                m_toolCallViolations.insert(id);
+                emit terminalPolicyViolation("flere initiale tool call med samme ID");
+            }
+            return;
+        }
+        m_toolCallInitial.insert(id, update);
+        m_toolCallSamlet.insert(id, update);
+        if (terminalPolicyAktiv()) {
+            QString reason;
+            if (!m_terminalPolicy.validateToolCall(update, reason)) {
+                m_toolCallViolations.insert(id);
+                emit terminalPolicyViolation(reason);
+            }
+        }
+        return;
+    }
+    if (art != "tool_call_update")
+        return;
+    if (!m_toolCallInitial.contains(id)) {
+        if (terminalPolicyAktiv()) {
+            m_toolCallViolations.insert(id);
+            emit terminalPolicyViolation("tool-opdatering uden initialt tool call");
+        }
+        return;
+    }
+    m_toolCallSamlet.insert(id, fletClientToolCall(m_toolCallSamlet.value(id), update));
+    if (terminalPolicyAktiv()) {
+        QString reason;
+        if (!m_terminalPolicy.validateUpdate(m_toolCallInitial.value(id), update,
+                                             m_allowOnceToolCalls.contains(id), reason)) {
+            m_toolCallViolations.insert(id);
+            emit terminalPolicyViolation(reason);
+        }
+    }
 }
 
 void AcpClient::onToolCallAdded(const QString& toolCallId, const QString& title, const QString& status)

@@ -72,6 +72,9 @@ jobs:
       - name: Kør skærmbillede med præcis edit-tilladelse
         run: python3 "værktøjer/kør_acp_dialektprøve.py" --agent "$HOME/.local/bin/vibe-acp" --selvtest-skaermbillede-med-edit
 
+      - name: Kør read-only bash og read_file med to allow_once
+        run: python3 "værktøjer/kør_acp_dialektprøve.py" --agent "$HOME/.local/bin/vibe-acp" --selvtest-terminal
+
   acp_dialekt_enhedsoptagelser:
     name: ACP-dialekt — optagelser fra Jolla Phone 2026
     needs: byggevaertstest

@@ -19,6 +19,11 @@ public:
     bool hasSessionId() const;
 
     bool terminalAktivPaaEnhed() const;
+    bool terminalAnmodet() const;
+    bool exactDevicePresent() const;
+    QString maskinelModel() const;
+    QString osId() const;
+    QString byggeAbi() const;
 
 signals:
     void agentPathChanged();

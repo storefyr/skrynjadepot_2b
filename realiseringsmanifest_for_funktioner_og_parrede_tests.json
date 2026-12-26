@@ -21,7 +21,7 @@
     "app_navn": "harbour-skrynja-2",
     "sailjail": "Ingen SailJail: Sandboxing=Disabled i harbour-skrynja-2.desktop fra første indskrivning, ellers er agentstien ikke nåbar",
     "agentsti": "/home/defaultuser/.local/bin/vibe-acp",
-    "acp": "ACP over stdio, protocolVersion 1, tom clientCapabilities ved initialize — agenten må ikke kalde fs/* eller terminal/*",
+    "acp": "ACP over stdio, protocolVersion 1 og fs.available: true. terminal og klientens readTextFile/writeTextFile annonceres ikke. Funktion 25 bruger seneste vibe-acps målte built-in bash/read_file med proceslokale sikkerhedsrammer og session/request_permission.",
     "prøver": "QtTest i tests/ uden Silica-afhængighed (QT += core testlib); prøven indskrives før kilden; nye kildefiler registreres i harbour-skrynja-2.pro; nye QML-filer registreres til installation",
     "sprog": "Kode og kommentarer er engelske; dokumentation, brugerflade og indskrivninger er danske. Alle stokastikere — også nystartede — kommunikerer udelukkende på dansk med hinanden og med den menneskelige realiseringsorkestrator (orkestratorens ønske 2026-11-22). JSON-nøgler er dansk snake_case med ægte æøå; C++-identifikatorer (testklasser og prøveslots) er ascii, fordi moc ikke håndterer æøå. Ortografi (hele realiseringsøkosystemet, uden undtagelse i prosa): ingen asciiudvanding (aa/ae/oe) af dansk i prosa, nøgler, id'er eller navne; fysisk tvangne undtagelser (C++-identifikatorer, kildefilnavne, prøveslotnavne, ACP-protokolstrenge på ledningsformat, harbour-appnavnet) minimeres og dokumenteres hver gang. Nye sammensatte ord i prosa skrives uden bindestreg (f.eks. arkitekturbrister, ikke arkitektur-brister).",
     "terminologi": "Dansk frem for engelsk fagsprog i prosa: merge→integration/integreres/integreret, draft→kladde, commit→indskrivning, backend→bagvedliggende system, branch→gren, token→adgangstoken, gate→spærre, test-first→prøveførst. Egennavne, protokol-/platformtermer samt kommandoer og API-stier i backticks (GitHub, PR, ACP, CI, `git push`, `merge` som API-sti) undtages; i historiske logposter bevares id'er, hashes og citeret tekst, men terminologien gælder også dér (orkestratorens krav 2026-11-22).",
@@ -48,7 +48,8 @@
       "resultat": "grøn — ACP_DIALEKT_OK stopReason=end_turn og ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK i CI-kørsel 51929908766",
       "genoptagelse": "grøn — ACP_GENOPTAGELSE_OK session/load=OK uden prompt",
       "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd",
-      "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash"
+      "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash",
+      "funktion25_read_only": "lokal reel C++-harness grøn mod vibe-acp 3.2.9 og mistral-5-0-flash med ACP_DIALEKT_TERMINAL_READ_ONLY_OK, to korrelerede allow_once, completed bash/read_file og end_turn; kørsel 2026-12-26T11:03:59 målte exact_enhed=false, os_id=debian, x86_64 og oprindelse=sandkasse med ACP-SHA-256 a542ee738d68e4430328494796705cae24e0acdfa8794a1ada0f6d5ae679cbc3 og verdict-SHA-256 47d389d6a9e5f0b8d93c980c620ff5c9a4d3bf9a494184fdb737992b486dfda2; optagelsen er ikke importeret som enhedsdata"
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
@@ -1768,48 +1769,85 @@
     {
       "id": "terminal_tilladelse_på_enhed",
       "navn": "Terminal-tilladelse på enheden",
-      "beskrivelse": "På enheden udvides clientCapabilities, så agenten må kalde terminal/* og fs/* — MEN kun med sikkerhedsrammerne: hver kommando gennem tilladelsesdialogen (session/request_permission) besvaret med et tryk; allowlist (læsninger, git status/log, gh-læsning, qmake/make, pkcon install-local — skrivende/destruktive kommandoer som rm, pkcon remove, git push kun med eksplicit godkendelse); trinvis åbning (read-only først, først når målt grønt åbnes skrive-kommandoer); hemmelighedsfilter i loggen (adgangstokens/nøgler logges og committes aldrig; gh-token ligger i telefonens nøglering, ikke i filer); --selvtest før og efter hver session med terminal-adgang. Bemærk: dette reviderer teknisk_ramme.acp (tom clientCapabilities) — kun på enheden; i byggeværtsprøvesuite/sandbox forbliver clientCapabilities tom indtil dette trin. Trin fra plan-revision PR #37.",
+      "beskrivelse": "Revideret efter måling mod vibe-acp 3.2.9: Det forældede terminal/*- og fs/*-spor erstattes af agentens faktiske built-in bash og read_file. Kun på præcis Jolla Phone 2026 (Sailfish OS, aarch64) aktiveres proceslokalt bash/read_file med tomme allowlist og allowlist_extra samt permission=ask, så standard- og vedvarende allowlister ikke kan omgå session/request_permission. clientCapabilities får aldrig terminal-flag eller klient-FS-rettigheder i dette spor. Hvert kald skal korreleres med et forudgående fuldt tool_call, samme session og toolCallId samt et eksakt allow_once-svar; allow_always, vedvarende optioner, uventede værktøjer, stier, kommandoer, output før tilladelse og ekstra anmodninger afvises. Trin 1 er read-only med snæver kommandoallowlist og godkendte filstier; qmake/make, pkcon install-local og alle skrivende/destruktive operationer åbnes først i et separat målt grønt trin med udtrykkelig godkendelse. Hemmelighedsfilter deles af log og ACP-optagelse; adgangstokens og nøgler logges og indskrives aldrig, og gh-token ligger i telefonens nøglering, ikke i filer. --selvtest-terminal køres før og efter hver terminalaktiveret session; den gamle skrivende --selvtest bruges ikke i dette read-only-spor. Funktion 25 forbliver passerer=false indtil host, seneste agent, fysisk enhed og manuel saneringskontrol er grønne.",
       "filer": [
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
-        "kilder/acpprotokol.cpp",
-        "kilder/tilladelsesmodel.h",
-        "kilder/tilladelsesmodel.cpp",
+        "kilder/acpsession.cpp",
+        "kilder/agentprocess.h",
+        "kilder/agentprocess.cpp",
+        "kilder/permissionmodel.h",
+        "kilder/permissionmodel.cpp",
+        "kilder/terminalpolicy.h",
+        "kilder/terminalpolicy.cpp",
+        "kilder/hemmelighedsfilter.h",
+        "kilder/hemmelighedsfilter.cpp",
+        "kilder/acpoptagelse.h",
+        "kilder/acpoptagelse.cpp",
+        "kilder/main.cpp",
         "kilder/konfiguration.h",
         "kilder/konfiguration.cpp",
-        "kilder/logfil.cpp",
-        "tests/tst_tilladelsesdialog.cpp"
+        "kilder/logfile.h",
+        "kilder/logfile.cpp",
+        "kilder/selftest.h",
+        "kilder/selftest.cpp",
+        "værktøjer/gennemfør_funktion25_enhedsprøve.sh",
+        "værktøjer/kør_acp_dialektprøve.py",
+        "værktøjer/resaner_acp_enhedsoptagelse.py",
+        "tests/proeve_tilladelsesdialog.cpp",
+        "tests/proeve_agentproces_og_initialisering.cpp",
+        "tests/proeve_funktion25_enhedsautomatisering.py",
+        "tests/proeve_resaner_acp_enhedsoptagelse.py",
+        "tests/proeve_selvtest_med_verdict.cpp",
+        "tests/acp_dialektprøve.cpp",
+        ".github/workflows/release.yml"
       ],
       "parret_test": {
         "testfil": "tests/proeve_tilladelsesdialog.cpp",
         "testklasse": "TestTilladelsesdialog",
         "testslots": [
-          "clientCapabilities_paa_enhed_ikke_tom",
+          "clientCapabilities_terminal_flag_udgaar_i_revideret_dialekt",
+          "normal_gui_allow_once_for_andre_tools_er_uendraet",
           "terminal_kald_uden_godkendt_tilladelse_afvises",
+          "sparse_tilladelse_uden_tool_detaljer_afvises",
+          "enhedsgate_kraever_praecis_maskinel_og_arkitektur",
+          "read_only_allowlist_afviser_shell_og_skrivekommandoer",
+          "korreleret_bash_allow_once_accepteres",
+          "korreleret_read_file_allow_once_accepteres",
+          "allow_always_og_dubletanmodning_afvises",
+          "output_foer_tilladelse_afvises",
+          "uventet_tool_og_sti_afvises",
+          "funktion25_selvtest_kraever_to_uafhaengige_tilladelser",
+          "funktion25_selvtest_afviser_output_foer_tilladelse",
+          "funktion25_selvtest_afviser_uventet_tool",
+          "optagelseoprindelse_bruger_exact_enhedsspaerre",
+          "funktion25_flagkombination_afvises",
+          "funktion25_enhedsautomatisering_koerer_isolerede_proever",
           "hemmelighedsfilter_fanger_token_lignende_strenge_i_log"
         ],
         "fixtures": [
           "tests/fixtures/fixture_tilladelse.ndjson"
         ],
-        "bemærkning": "Nye slots i den eksisterende parrede testfil; prøven opdateres før kilden"
+        "bemærkning": "Prøverne er revideret efter orkestratorens besked om, at det gamle manifestspor var forældet. Nye policy- og enhedsslots tilføjes før deres kilde."
       },
       "verifikations_trin": [
         {
-          "trin": "Host-suite grøn med nye slots (clientCapabilities forbliver tom i byggeværtsprøvesuite)",
+          "trin": "Host-suite grøn med reviderede slots og uændret normal GUI",
           "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
-          "forventet_uddata": "ALL TESTS PASSED (inkl. TestTilladelsesdialog nye slots)"
+          "forventet_uddata": "ALL TESTS PASSED; terminal-flag og klient-FS annonceres ikke"
         },
         {
-          "trin": "Manifest-tjek grøn",
-          "kommando": "python3 tjek_manifest_parrede_tests.py",
-          "forventet_uddata": "rækkefølge ok; exit 0"
+          "trin": "Seneste vibe-acp med samme read-only SelfTest",
+          "kommando": "python3 værktøjer/kør_acp_dialektprøve.py --selvtest-terminal",
+          "forventet_uddata": "ACP_DIALEKT_TERMINAL_READ_ONLY_OK med to korrelerede allow_once og output først efter tilladelse"
         },
         {
-          "trin": "Enhedsløkke: terminal-adgang på Jolla Phone 2026 med sikkerhedsrammer (efter funktion 23 er grøn)",
-          "kommando": "på enheden: kør session med terminal/* aktiveret; verificer at kald uden godkendt tilladelse afvises, allowlist håndhæves, hemmelighedsfilter fanger adgangstoken-lignende strenge; --selvtest før og efter",
-          "forventet_uddata": "uautoriserede kald afvises; --selvtest exit=0 før og efter; ingen adgangstokens/nøgler i log eller depot"
+          "trin": "Enhedsløkke på exact Jolla Phone 2026 med Qt 5.6/aarch64 og konsolideret script",
+          "kommando": "på enheden: kør værktøjer/gennemfør_funktion25_enhedsprøve.sh",
+          "forventet_uddata": "uautoriserede kald og output før tilladelse afvises; read-only bash/read_file har hver sin allow_once; --selvtest-terminal exit=0 før, under og efter; ingen adgangstokens eller nøgler i log eller depot"
         }
       ],
+      "status": "Alle lokale adfærdsprøver, den isolerede enhedsscript-suite og reel latest-agent C++-harness er grønne. CI, Qt 5.6/Sailfish SDK-målbyg, fysisk enhedskørsel og manuel saneringskontrol afventer. Ingen release eller tag er oprettet.",
       "passerer": false
     }
   ]

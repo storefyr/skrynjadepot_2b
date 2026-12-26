@@ -8,6 +8,7 @@
 
 #include "acpclient.h"
 #include "acpoptagelse.h"
+#include "konfiguration.h"
 #include "selftest.h"
 #include "testregistrering.h"
 
@@ -233,7 +234,7 @@ void TestSelvtestMedVerdict::optag_acp_skriver_sanitiseret_fixture_ved_selvtest(
     QVERIFY(!raw.contains("færdig"));
     QJsonObject fixture = QJsonDocument::fromJson(raw).object();
     QString arkitektur = QSysInfo::currentCpuArchitecture();
-    QString forventetOprindelse = AcpOptagelse::erAarch64Arkitektur(arkitektur) ? "enhed" : "sandkasse";
+    QString forventetOprindelse = Konfiguration::instance()->exactDevicePresent() ? "enhed" : "sandkasse";
     QCOMPARE(fixture.value("oprindelse").toString(), forventetOprindelse);
     QCOMPARE(fixture.value("cpu_arkitektur").toString(), arkitektur);
     QVERIFY(!fixture.value("chunks").toArray().isEmpty());

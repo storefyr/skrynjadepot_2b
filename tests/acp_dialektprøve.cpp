@@ -6,7 +6,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcess>
-#include <QRegExp>
 #include <QTemporaryDir>
 #include <QTimer>
 
@@ -19,17 +18,14 @@
 #include "configurationmodel.h"
 #include "conversationmodel.h"
 #include "diffmodel.h"
+#include "hemmelighedsfilter.h"
 #include "permissionmodel.h"
 #include "selftest.h"
 #include "toolcallmodel.h"
 
 static QString renset(QString tekst)
 {
-    tekst.replace(QRegExp("ghp_[A-Za-z0-9]{20,}"), "[FILTRERET]");
-    tekst.replace(QRegExp("gho_[A-Za-z0-9]{20,}"), "[FILTRERET]");
-    tekst.replace(QRegExp("sk-[A-Za-z0-9]{20,}"), "[FILTRERET]");
-    tekst.replace(QRegExp("Bearer\\s+[A-Za-z0-9._-]+"), "Bearer [FILTRERET]");
-    return tekst.left(600);
+    return Hemmelighedsfilter::filtrer(tekst).left(600);
 }
 
 static int taelMetode(const QJsonValue& value, const QString& method)
@@ -45,6 +41,23 @@ static int taelMetode(const QJsonValue& value, const QString& method)
         QJsonArray array = value.toArray();
         for (int i = 0; i < array.size(); ++i)
             count += taelMetode(array.at(i), method);
+    }
+    return count;
+}
+
+static int taelTerminalMetoder(const QJsonValue& value)
+{
+    int count = 0;
+    if (value.isObject()) {
+        QJsonObject object = value.toObject();
+        if (object.value("method").toString().startsWith("terminal/"))
+            count = 1;
+        for (QJsonObject::const_iterator it = object.constBegin(); it != object.constEnd(); ++it)
+            count += taelTerminalMetoder(it.value());
+    } else if (value.isArray()) {
+        QJsonArray array = value.toArray();
+        for (int i = 0; i < array.size(); ++i)
+            count += taelTerminalMetoder(array.at(i));
     }
     return count;
 }
@@ -224,6 +237,83 @@ static bool editBevisOk(const QJsonObject& optag)
     return initial == 1 && completed == 1 && editId == permissionTool;
 }
 
+static bool terminalBevisOk(const QJsonObject& optag)
+{
+    QList<QJsonObject> permissioner;
+    QList<QJsonObject> allowSvar;
+    QList<ToolObserv> tools;
+    QList<QJsonObject> prompts;
+    samlBevis(optag, permissioner, allowSvar, tools, prompts);
+    if (permissioner.size() != 2 || allowSvar.size() != 2 || prompts.size() != 1
+        || taelMetode(optag, "session/request_permission") != 2
+        || taelAllowOnceSvar(optag) != 2
+        || taelStopReason(optag, AcpProtokol::kEndTurn) != 1
+        || taelMetode(optag, AcpProtokol::kFsReadTextFile) != 0
+        || taelMetode(optag, AcpProtokol::kFsWriteTextFile) != 0
+        || taelTerminalMetoder(optag) != 0)
+        return false;
+    QString sessionId;
+    QStringList initialIds;
+    QStringList completedIds;
+    QStringList permissionToolIds;
+    for (int i = 0; i < tools.size(); ++i) {
+        const QJsonObject update = tools.at(i).update;
+        const QString id = update.value("toolCallId").toString();
+        if (id.isEmpty())
+            return false;
+        if (sessionId.isEmpty())
+            sessionId = tools.at(i).sessionId;
+        if (sessionId.isEmpty() || tools.at(i).sessionId != sessionId)
+            return false;
+        const QString art = update.value("sessionUpdate").toString();
+        if (art == "tool_call") {
+            initialIds.append(id);
+            if (initialIds.size() == 1) {
+                const QJsonObject raw = update.value("rawInput").toObject();
+                if (update.value("kind").toString() != "execute"
+                    || update.value("status").toString() != "in_progress"
+                    || raw.value("command").toString() != "[SANERET]")
+                    return false;
+            } else if (initialIds.size() == 2) {
+                const QJsonObject raw = update.value("rawInput").toObject();
+                if (update.value("kind").toString() != "read"
+                    || update.value("status").toString() != "in_progress"
+                    || raw.value("filePath").toString() != "[SANERET]"
+                    || !raw.value("offset").isNull() || raw.value("limit").toInt() != 2000)
+                    return false;
+            } else {
+                return false;
+            }
+        } else if (update.value("status").toString() == "completed") {
+            completedIds.append(id);
+        }
+    }
+    if (initialIds.size() != 2 || completedIds != initialIds
+        || initialIds.at(0) == initialIds.at(1))
+        return false;
+    for (int i = 0; i < permissioner.size(); ++i) {
+        const QJsonObject permission = permissioner.at(i);
+        const QJsonObject params = permission.value("params").toObject();
+        if (params.value("sessionId").toString() != sessionId
+            || allowSvar.at(i).value("id").toVariant() != permission.value("id").toVariant())
+            return false;
+        const QString toolId = params.value("toolCall").toObject().value("toolCallId").toString();
+        permissionToolIds.append(toolId);
+        bool optionFundet = false;
+        const QJsonArray optioner = params.value("options").toArray();
+        for (int j = 0; j < optioner.size(); ++j) {
+            const QJsonObject option = optioner.at(j).toObject();
+            if (option.value("optionId").toString() == "allow_once"
+                && option.value("kind").toString() == "allow_once")
+                optionFundet = true;
+        }
+        if (!optionFundet)
+            return false;
+    }
+    return permissionToolIds == initialIds
+           && prompts.first().value("params").toObject().value("sessionId").toString() == sessionId;
+}
+
 class DialektSelfTest : public SelfTest
 {
 public:
@@ -239,8 +329,10 @@ int main(int argc, char** argv)
     QString argument = argc == 3 ? QString::fromLocal8Bit(argv[2]) : QString();
     bool kunGenoptagelse = argument == "--kun-genoptagelse";
     bool editModus = argument == "--selvtest-skaermbillede-med-edit";
-    if (argc < 2 || argc > 3 || (argc == 3 && !kunGenoptagelse && !editModus)) {
-        std::fprintf(stderr, "ACP_DIALEKT_FEJL: angiv absolut agentsti og eventuelt --kun-genoptagelse eller --selvtest-skaermbillede-med-edit\n");
+    bool terminalModus = argument == "--selvtest-terminal";
+    if (argc < 2 || argc > 3
+        || (argc == 3 && !kunGenoptagelse && !editModus && !terminalModus)) {
+        std::fprintf(stderr, "ACP_DIALEKT_FEJL: angiv absolut agentsti og eventuelt --kun-genoptagelse, --selvtest-skaermbillede-med-edit eller --selvtest-terminal\n");
         return 2;
     }
     QString agentSti = QFileInfo(QString::fromLocal8Bit(argv[1])).absoluteFilePath();
@@ -268,6 +360,66 @@ int main(int argc, char** argv)
     client.setConfigurationModel(&configuration);
     client.setAgentsti(agentSti);
     client.clearStoredSessionForSelvtest();
+
+    if (terminalModus) {
+        const QString filSti = arbejdsmappe.path() + "/funktion25.txt";
+        const QString optagSti = arbejdsmappe.path() + "/acp.json";
+        DialektSelfTest selvtest(&client);
+        selvtest.setTerminalModus(true);
+        selvtest.setFilSti(filSti);
+        selvtest.setOptagAcp(optagSti);
+        QObject::connect(&selvtest, &SelfTest::finished, [&](int kode) {
+            QFile verdictFil(selvtest.verdictPath());
+            QJsonObject verdict;
+            if (verdictFil.open(QIODevice::ReadOnly))
+                verdict = QJsonDocument::fromJson(verdictFil.readAll()).object();
+            QFile optagFil(optagSti);
+            QJsonObject optag;
+            if (optagFil.open(QIODevice::ReadOnly))
+                optag = QJsonDocument::fromJson(optagFil.readAll()).object();
+            QFile fil(filSti);
+            QString filIndhold;
+            if (fil.open(QIODevice::ReadOnly))
+                filIndhold = QString::fromUtf8(fil.readAll());
+            const bool bevis = verdict.value("resultat").toString() == "pass"
+                               && verdict.value("terminal_completed").toBool()
+                               && verdict.value("read_file_completed").toBool()
+                               && verdict.value("fil_laest").toBool()
+                               && !verdict.value("output_foer_tilladelse").toBool()
+                               && !verdict.value("terminal_capability_annonceret").toBool()
+                               && !verdict.value("klient_fs_skrivning").toBool()
+                               && verdict.value("tilladelser").toArray().size() == 2
+                               && verdict.value("round_ended").toBool()
+                               && verdict.value("stopReason").toString() == AcpProtokol::kEndTurn
+                               && verdict.value("selvtest_exitkode").toInt() == 0
+                               && filIndhold == QString("funktion 25 OK\n")
+                               && terminalBevisOk(optag);
+            if (kode == 0 && bevis) {
+                std::fprintf(stdout, "ACP_DIALEKT_TERMINAL_READ_ONLY_OK\n");
+                app.exit(0);
+                return;
+            }
+            QString aarsag = verdict.value("årsag").toString();
+            if (aarsag.isEmpty())
+                aarsag = QString("selvtest eller strukturelt read-only-bevis fejlede med kode %1").arg(kode);
+            const QJsonArray konfiguration = verdict.value("konfiguration").toArray();
+            for (int i = 0; i < konfiguration.size(); ++i)
+                aarsag += " | konfiguration: " + konfiguration.at(i).toString();
+            const QString respons = verdict.value("agent_respons").toString().trimmed();
+            if (!respons.isEmpty())
+                aarsag += " | agentrespons: " + respons;
+            std::fprintf(stderr, "ACP_DIALEKT_FEJL: %s\n", qPrintable(renset(aarsag)));
+            app.exit(kode == 0 ? 1 : kode);
+        });
+        QObject::connect(client.agentProcess()->process(), &QProcess::readyReadStandardError, [&]() {
+            client.agentProcess()->process()->readAllStandardError();
+        });
+        const QString prompt = SelfTest::funktion25Prompt(filSti);
+        QTimer::singleShot(0, [&]() {
+            selvtest.start(prompt, arbejdsmappe.path() + "/verdict.json");
+        });
+        return app.exec();
+    }
 
     if (editModus) {
         QByteArray png = QByteArray::fromBase64(

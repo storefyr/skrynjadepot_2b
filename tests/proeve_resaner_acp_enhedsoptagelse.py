@@ -247,6 +247,41 @@ def afprøv_kompakt_status(script, parent, isolated):
             raise AssertionError("kompakt status lækker afvigende metadata eller nøgler")
 
 
+def afprøv_hemmelighedsfilter(script, parent, isolated):
+    fixture = make_fixture()
+    hemmeligheder = [
+        "ghp_" + "A" * 32,
+        "gho_" + "B" * 32,
+        "github_pat_" + "11ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghij",
+        "xox" + "b-123456789012-abcdefghijklmnop",
+        "sk-" + "proj-abcdefghijklmnopqrstuvwxyz012345",
+        "Bearer abcdefghijklmnopqrstuvwxyz123456",
+        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dummysignature",
+        "MISTRAL_API_KEY=hemmelig-testvaerdi",
+        "GH_TOKEN: hemmelig-gh-token",
+    ]
+    privat_nøgle = ("-----BEGIN " + "PRIVATE KEY-----\n"
+                    "secret-key-material\n"
+                    "-----END " + "PRIVATE KEY-----")
+    fixture["chunks"].append([{
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {"note": " ".join(hemmeligheder) + "\n" + privat_nøgle},
+    }])
+    source = parent / "alle-hemmeligheder-input.json"
+    output = parent / "alle-hemmeligheder-output.json"
+    write_json(source, fixture)
+    result = run(script, "--indfil", source, "--udfil", output, cwd=isolated)
+    if result.returncode != 0:
+        raise AssertionError("fælles hemmelighedsfilter fejlede\n" + result.stdout + "\n" + result.stderr)
+    raw = output.read_text(encoding="utf-8")
+    for value in hemmeligheder + [privat_nøgle, "secret-key-material", "hemmelig-testvaerdi", "hemmelig-gh-token"]:
+        if value in raw:
+            raise AssertionError("offline-filteret efterlader hemmelighed: " + value)
+    if "[FILTRERET" not in raw:
+        raise AssertionError("offline-filteret markerer ikke filtrerede værdier")
+
+
 def main():
     if not SCRIPT.is_file():
         raise AssertionError("offline resaneringsscript mangler")
@@ -334,6 +369,7 @@ def main():
         rejected_secret = run(script, "--indfil", secret_path, "--udfil", secret_output, cwd=isolated)
         if rejected_secret.returncode == 0 or secret_output.exists():
             raise AssertionError("hemmelighedslignende indhold blev ikke afvist")
+        afprøv_hemmelighedsfilter(script, parent, isolated)
         afprøv_kompakt_status(script, parent, isolated)
     print("ACP_RESANERINGSPRØVE_OK")
     return 0
