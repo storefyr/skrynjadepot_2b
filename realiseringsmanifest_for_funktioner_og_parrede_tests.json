@@ -1855,12 +1855,12 @@
         "standardkilde": "Indbygget run-ID 51967859755, artefakt MIDLERTIDIG-funktion25-read-only-rpm, RPM-navn harbour-skrynja-2-99.0.9-1.aarch64.rpm og SHA-256 d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3; ingen depotrod eller manifest kræves",
         "lokal_fallback": "bash gennemfør_funktion25_enhedsprøve.sh --artefakt <sti>",
         "resultatmappe": "$HOME/funktion25-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, hoved- og pre/post-verdict, acp.json, funktion25-readonly.txt og programmellogs",
-        "manuel_grænse": "Manuel saneringskontrol og tilbageførsel kræves fortsat. Scriptet importerer ikke fixtures og pusher ikke; syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.",
+        "manuel_grænse": "Manuel saneringskontrol er udtrykkeligt godkendt; tilbageførsel kræves fortsat gennem en tilladt overførselsvej. Scriptet importerer ikke fixtures og pusher ikke; syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.",
         "parrede_prøver": "tests/proeve_funktion25_enhedsautomatisering.py og slots i TestTilladelsesdialog for korreleret bash/read_file, to uafhængige tilladelser, output før tilladelse, uventede værktøjer, normal GUI, præcis enhedsspærre, målt Jolla/JP2601-identitet, negative forvekslelige identiteter, app/script-identitetsuoverensstemmelse og flagkombination",
         "målt_resultat": "FUNKTION25_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, målt MT6858/Jolla/JP2601-identitet, generisk MT6858 og seks yderligere forvekslelige identiteter, app/script-uoverensstemmelse, pre/post-fejl, manglende andet permission, output før tilladelse, allow_always, forkert værktøj, klient-FS, sandkasse og hemmelig agentrespons",
         "midlertidig_enhedsartefakt": {
           "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
-          "enhedsresultat": "Fysisk installation og funktion 25-kørsel afventer. Artefakten er ikke installeret, og manuel saneringskontrol er ikke udført.",
+          "enhedsresultat": "99.0.9-1 er installeret på Jolla Phone 2026 og målt FUNKTION25_RESULTAT=pass i /home/defaultuser/funktion25-resultat-20261226T153756Z med tidsstempel 2026-12-26T15:38:44Z. Evalueringen målte exact_enhed=true, maskinel=Jolla Phone 2026 (Sailfish OS, aarch64), model=MT6858, Jolla/JP2601-identitet, to allow_once, terminal_completed=true, read_file_completed=true, fil_laest=true, output_foer_tilladelse=false, stopReason=end_turn, round_ended=true, selvtest_exitkode=0 før, under og efter, hemmelighedsfri=true og acp_optagelse_valideret=true.",
           "kilde_indskrivning": "dd8e5de0e9dbc3fd01badb7fa06c1d124208216c",
           "ordinær_portkørsel": "51967859704",
           "ci_kørsel": "51967859755",
@@ -1875,6 +1875,24 @@
           "release_eller_tag": false,
           "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 99.0.9-1 aarch64; zstd/cpio med 15 medlemmer og 13 regulære filer; syv QML-filer er byte-identiske; ELF er ARM aarch64 og linker til libsailfishapp.so.1 og Qt 5; binæren indeholder --selvtest-terminal, builtin_read_file_modus, exact_enhed, terminalPolicyAktiv, VIBE_TOOLS__BASH__ALLOWLIST, VIBE_TOOLS__READ_FILE__PERMISSION, mistral-5-0-flash, allow_once, filePath, read_file, Jolla Phone 2026, sailfishos, Begge kald er obligatoriske, MT6858, JP2601, ro.product.brand, ro.product.device, ro.product.manufacturer, ro.product.model, ro.hardware, mediatek,MT6858, maskinel_identitet og maskinelIdentitet; file_system.read_file-prompten er fraværende",
           "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
+        },
+        "saneret_enhedsoptagelse": {
+          "resultatmappe": "/home/defaultuser/funktion25-resultat-20261226T153756Z",
+          "fil": "acp-resaneret.json",
+          "agent_version": "3.2.9",
+          "kilde_sha256": "1edbf2a5deaf1415e7a3471d9b370011344638258a488a94eec876e5634f127c",
+          "resaneret_sha256": "1664a597ae9583ae6775ed1ace6fca02dc83fd999aa3f7aa91d5a691586235c0",
+          "chunks": 63,
+          "beskeder": 63,
+          "kildehash_match": true,
+          "automatisk_restdata_kontrol": "bestået",
+          "hemmelighedsmønstre": 0,
+          "sanerede_tekstfelter": 238,
+          "filtrerede_felter": 4,
+          "protokol": "to permission_requests og to allow_once_svar; initiale og completed kinds execute/read; end_turn=1; fs_read_text_file=0 og fs_write_text_file=0",
+          "manuel_kontrol": "Udtrykkeligt godkendt af orkestratoren efter gennemgang af acp-resaneret.json på telefonen",
+          "fixture_importeret": false,
+          "fixture_overførsel": "Blokeret: sessionens værktøj afviste muterende GitHub API-kald med 'Mutating GitHub API calls are not allowed.' Ingen alternativ route er etableret, og ingen overførselskommando er kørt."
         },
         "forrige_enhedsartefakt": {
           "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
@@ -1895,7 +1913,7 @@
           "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
         }
       },
-      "status": "Lokale adfærdsprøver, isoleret enhedsscript-suite og reel latest-agent C++-harness er grønne. Ordinær CI 51967232129 og 51967859704 samt Qt 5.6/Sailfish SDK-kørsel 51967859755 er grønne for den rettede identitetsport. 99.0.9-1 er bygget og indholdsverificeret som midlertidig artefakt 17919043705. Fysisk funktion 25-kørsel og manuel saneringskontrol afventer. 99.0.8 stoppede før installation på den gamle modelport. Ingen release eller tag er oprettet.",
+      "status": "Host, seneste agent, Qt 5.6/Sailfish SDK og fysisk funktion 25-kørsel med 99.0.9-1 er grønne. Enhedsevalueringen er pass, og den resanerede optagelse på 63 chunks/beskeder er udtrykkeligt manuelt godkendt uden hemmelighedsmønstre eller restdata. Fixture-overførsel er blokeret af sessionens afvisning af muterende GitHub API-kald; ingen fixture er importeret eller pushet, og ingen alternativ route er etableret. Funktion 25 forbliver derfor passerer=false indtil en tilladt overførsel og integration er gennemført. Ingen release eller tag er oprettet.",
       "passerer": false
     }
   ]
