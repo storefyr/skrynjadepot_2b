@@ -1,0 +1,79 @@
+name: MIDLERTIDIG OMGÅELSE — byg funktion 25-read-only-RPM
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/midlertidig_funktion25_read_only_rpm.yml'
+      - 'midlertidig_funktion25_read_only_rpm.marker'
+
+permissions:
+  contents: read
+  actions: write
+
+env:
+  SAILFISH_RELEASE: '4.5.0.18'
+
+jobs:
+  byg-midlertidig-rpm:
+    name: MIDLERTIDIG — byg funktion 25-read-only-RPM
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout den valgte kilde
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Kræv grønne porte for samme kilde
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          RUN_ID=""
+          for attempt in $(seq 1 36); do
+            RUN_ID=$(gh run list --repo "$GITHUB_REPOSITORY" --branch "$BRANCH" --limit 30 --json databaseId,headSha,workflowName | jq -r --arg sha "$SHA" '[.[] | select(.headSha == $sha and .workflowName == "Målbyg og udgivelse af aarch64-RPM")] | sort_by(.databaseId) | reverse | .[0].databaseId // empty')
+            if [ -n "$RUN_ID" ]; then
+              break
+            fi
+            sleep 10
+          done
+          if [ -z "$RUN_ID" ]; then
+            echo "Ingen ordinær CI-kørsel fundet for $SHA" >&2
+            exit 1
+          fi
+          echo "Afventer ordinære porte i run $RUN_ID for $SHA"
+          gh run watch "$RUN_ID" --repo "$GITHUB_REPOSITORY" --exit-status --interval 10
+          gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json jobs | jq -e '(.jobs | map(select(.name == "Byggeværtsprøvesuite — QtTest-suite" or .name == "ACP-dialekt — seneste vibe-acp" or .name == "ACP-dialekt — optagelser fra Jolla Phone 2026"))) as $gate | ($gate | length) == 3 and all($gate[]; .conclusion == "success")' >/dev/null
+          echo "PORTE_GRØNNE_FOR_SHA=$SHA"
+
+      - name: Vis midlertidig kilde
+        run: |
+          echo "MIDLERTIDIG OMGÅELSE — kun verifikation af funktion 25-read-only"
+          echo "Kilde: ${{ github.event.pull_request.head.sha }}"
+          echo "Ingen release eller tag oprettes."
+
+      - name: Sæt entydig midlertidig version
+        run: |
+          sed -i "s/^Version:.*/Version: 99.0.9/" rpm/harbour-skrynja-2.spec
+          grep "^Version:" rpm/harbour-skrynja-2.spec
+
+      - name: Byg midlertidig mål-RPM i Sailfish SDK
+        uses: R1tschY/sailfish-build-rpm@v1
+        with:
+          arch: aarch64
+          release: ${{ env.SAILFISH_RELEASE }}
+          fix-version: false
+
+      - name: Vis midlertidige pakker
+        run: ls -lh RPMS/
+
+      - name: Upload midlertidig RPM uden release
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIDLERTIDIG-funktion25-read-only-rpm
+          path: RPMS/*.rpm
+          if-no-files-found: error
+          retention-days: 1
