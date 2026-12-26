@@ -863,10 +863,12 @@ void SelfTest::writeVerdict(bool pass, const QString& reason)
         const QString readId = m_terminalToolIds.size() > 1 ? m_terminalToolIds.at(1) : QString();
         const QString bashId = m_terminalToolIds.size() > 0 ? m_terminalToolIds.at(0) : QString();
         o.insert("funktion", "terminal_tilladelse_på_enhed");
-        o.insert("exact_enhed", Konfiguration::instance()->exactDevicePresent());
-        o.insert("maskinel_model", Konfiguration::instance()->maskinelModel());
-        o.insert("os_id", Konfiguration::instance()->osId());
-        o.insert("bygge_abi", Konfiguration::instance()->byggeAbi());
+        const QJsonObject identitet = Konfiguration::instance()->maskinelIdentitet();
+        o.insert("exact_enhed", TerminalPolicy::exactDevice(identitet));
+        o.insert("maskinel_model", identitet.value("model").toString());
+        o.insert("os_id", identitet.value("os_id").toString());
+        o.insert("bygge_abi", identitet.value("abi").toString());
+        o.insert("maskinel_identitet", identitet);
         o.insert("agent_respons", m_client->conversationText());
         o.insert("tilladelse", m_tilladelse);
         QJsonArray tilladelser;

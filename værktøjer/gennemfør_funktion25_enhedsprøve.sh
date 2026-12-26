@@ -72,17 +72,53 @@ laes_modell()
     return 1
 }
 
+laes_compatible()
+{
+    for RELATIV in /proc/device-tree/compatible /sys/firmware/devicetree/base/compatible; do
+        FIL="$ENHEDSROOT$RELATIV"
+        if [ -r "$FIL" ]; then
+            VALUE=$(tr '\000' '\n' < "$FIL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+            if [ -n "$VALUE" ]; then
+                printf '%s' "$VALUE"
+                return 0
+            fi
+        fi
+    done
+    return 1
+}
+
+GETPROP=$(command -v getprop 2>/dev/null || true)
+laes_getprop()
+{
+    [ -n "$GETPROP" ] || return 1
+    "$GETPROP" "$1" 2>/dev/null | head -n 1 | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
+}
+
 MODEL=$(laes_modell) || fejl "maskinelmodel kunne ikke måles"
+COMPATIBLE=$(laes_compatible || true)
+BRAND=$(laes_getprop ro.product.brand || true)
+DEVICE=$(laes_getprop ro.product.device || true)
+MANUFACTURER=$(laes_getprop ro.product.manufacturer || true)
+PRODUCT_MODEL=$(laes_getprop ro.product.model || true)
+HARDWARE=$(laes_getprop ro.hardware || true)
 OS_FIL="$ENHEDSROOT/etc/os-release"
 [ -r "$OS_FIL" ] || fejl "/etc/os-release kunne ikke læses"
 OS_ID=$(sed -n 's/^ID=//p' "$OS_FIL" | head -n 1 | tr -d '"' | tr -d "'" | tr '[:upper:]' '[:lower:]')
 ABI=$(uname -m | tr '[:upper:]' '[:lower:]')
-[ "$MODEL" = "Jolla Phone 2026" ] || fejl "forkert maskinelmodel: $MODEL"
 [ "$OS_ID" = "sailfishos" ] || fejl "forkert OS-ID: $OS_ID"
 case "$ABI" in
     aarch64*|arm64*) ;;
     *) fejl "forkert ABI: $ABI" ;;
 esac
+if [ "$MODEL" != "Jolla Phone 2026" ]; then
+    [ "$MODEL" = "MT6858" ] || fejl "forkert maskinelmodel: $MODEL"
+    [ "$BRAND" = "Jolla" ] || fejl "Jolla-brand mangler for MT6858"
+    [ "$DEVICE" = "JP2601" ] || fejl "JP2601-device mangler for MT6858"
+    [ "$MANUFACTURER" = "Jolla" ] || fejl "Jolla-manufacturer mangler for MT6858"
+    [ "$PRODUCT_MODEL" = "JP2601" ] || fejl "JP2601-product-model mangler for MT6858"
+    [ "$(printf '%s' "$HARDWARE" | tr '[:upper:]' '[:lower:]')" = "mt6858" ] || fejl "mt6858-hardware mangler"
+    printf '%s\n' "$COMPATIBLE" | tr '[:upper:]' '[:lower:]' | grep -Fxq 'mediatek,mt6858' || fejl "mediatek,MT6858-compatible mangler"
+fi
 
 ARBEJDSMAPPE=$(mktemp -d /tmp/funktion25-enhed.XXXXXX)
 trap 'rm -rf "$ARBEJDSMAPPE"' EXIT
@@ -194,7 +230,7 @@ fi
 chmod 600 "$UDMAPPE"/*
 
 set +e
-VERDICT_STI="$UDMAPPE/verdict.json" ACP_STI="$UDMAPPE/acp.json" FIL_STI="$UDMAPPE/funktion25-readonly.txt" FOER_VERDICT_STI="$UDMAPPE/foer-verdict.json" EFTER_VERDICT_STI="$UDMAPPE/efter-verdict.json" EVAL_STI="$UDMAPPE/evaluering.json" RELEASE="$RELEASE" MODEL="$MODEL" OS_ID="$OS_ID" ABI="$ABI" FOER_RC="$FOER_RC" HOVED_RC="$HOVED_RC" EFTER_RC="$EFTER_RC" FOER_OK="$FOER_OK" RPM_SHA256="$FAKTISK_SHA" python3 - <<'PY'
+VERDICT_STI="$UDMAPPE/verdict.json" ACP_STI="$UDMAPPE/acp.json" FIL_STI="$UDMAPPE/funktion25-readonly.txt" FOER_VERDICT_STI="$UDMAPPE/foer-verdict.json" EFTER_VERDICT_STI="$UDMAPPE/efter-verdict.json" EVAL_STI="$UDMAPPE/evaluering.json" RELEASE="$RELEASE" MODEL="$MODEL" OS_ID="$OS_ID" ABI="$ABI" COMPATIBLE="$COMPATIBLE" BRAND="$BRAND" DEVICE="$DEVICE" MANUFACTURER="$MANUFACTURER" PRODUCT_MODEL="$PRODUCT_MODEL" HARDWARE="$HARDWARE" FOER_RC="$FOER_RC" HOVED_RC="$HOVED_RC" EFTER_RC="$EFTER_RC" FOER_OK="$FOER_OK" RPM_SHA256="$FAKTISK_SHA" python3 - <<'PY'
 import datetime
 import json
 import os
@@ -399,13 +435,44 @@ acp_hemmeligheder = any(mønster.search(acp_tekst) for mønster in hemmelige_mø
 hemmeligheder = any(mønster.search(alle_tekster) for mønster in hemmelige_mønstre)
 abi = os.environ["ABI"].lower()
 app_abi = str(verdict.get("bygge_abi", "")).lower()
-enhed_ok = (os.environ["MODEL"] == "Jolla Phone 2026"
+
+
+def har_mt6858_compatible(værdi):
+    normaliseret = str(værdi).replace("\0", "\n").replace("\r", "\n")
+    return any(linje.strip().lower() == "mediatek,mt6858"
+               for linje in normaliseret.split("\n"))
+
+
+markedsfoert_model = os.environ["MODEL"] == "Jolla Phone 2026"
+maalt_model = (os.environ["MODEL"] == "MT6858"
+               and os.environ["BRAND"] == "Jolla"
+               and os.environ["DEVICE"] == "JP2601"
+               and os.environ["MANUFACTURER"] == "Jolla"
+               and os.environ["PRODUCT_MODEL"] == "JP2601"
+               and os.environ["HARDWARE"].lower() == "mt6858"
+               and har_mt6858_compatible(os.environ["COMPATIBLE"]))
+app_identitet = verdict.get("maskinel_identitet", {})
+if not isinstance(app_identitet, dict):
+    app_identitet = {}
+forventet_identitet = {
+    "model": os.environ["MODEL"],
+    "os_id": os.environ["OS_ID"],
+    "abi": app_abi,
+    "brand": os.environ["BRAND"],
+    "device": os.environ["DEVICE"],
+    "manufacturer": os.environ["MANUFACTURER"],
+    "product_model": os.environ["PRODUCT_MODEL"],
+    "hardware": os.environ["HARDWARE"],
+    "compatible": os.environ["COMPATIBLE"],
+}
+enhed_ok = ((markedsfoert_model or maalt_model)
             and os.environ["OS_ID"] == "sailfishos"
             and (abi.startswith("aarch64") or abi.startswith("arm64"))
             and (app_abi.startswith("aarch64") or app_abi.startswith("arm64"))
             and verdict.get("exact_enhed") is True
             and verdict.get("maskinel_model") == os.environ["MODEL"]
-            and verdict.get("os_id") == os.environ["OS_ID"])
+            and verdict.get("os_id") == os.environ["OS_ID"]
+            and app_identitet == forventet_identitet)
 acp_ok = (acp.get("oprindelse") == "enhed"
           and acp.get("maskinel") == "Jolla Phone 2026"
           and acp.get("cpu_arkitektur") in ("arm64", "aarch64")
@@ -443,6 +510,7 @@ evaluering = {
     "release": os.environ["RELEASE"],
     "maskinel": "Jolla Phone 2026 (Sailfish OS, aarch64)",
     "maskinel_model": os.environ["MODEL"],
+    "maskinel_identitet": app_identitet,
     "os_id": os.environ["OS_ID"],
     "bygge_abi": app_abi,
     "exact_enhed": enhed_ok,

@@ -1769,7 +1769,7 @@
     {
       "id": "terminal_tilladelse_på_enhed",
       "navn": "Terminal-tilladelse på enheden",
-      "beskrivelse": "Revideret efter måling mod vibe-acp 3.2.9: Det forældede terminal/*- og fs/*-spor erstattes af agentens faktiske built-in bash og read_file. Kun på præcis Jolla Phone 2026 (Sailfish OS, aarch64) aktiveres proceslokalt bash/read_file med tomme allowlist og allowlist_extra samt permission=ask, så standard- og vedvarende allowlister ikke kan omgå session/request_permission. clientCapabilities får aldrig terminal-flag eller klient-FS-rettigheder i dette spor. Hvert kald skal korreleres med et forudgående fuldt tool_call, samme session og toolCallId samt et eksakt allow_once-svar; allow_always, vedvarende optioner, uventede værktøjer, stier, kommandoer, output før tilladelse og ekstra anmodninger afvises. Trin 1 er read-only med snæver kommandoallowlist og godkendte filstier; qmake/make, pkcon install-local og alle skrivende/destruktive operationer åbnes først i et separat målt grønt trin med udtrykkelig godkendelse. Hemmelighedsfilter deles af log og ACP-optagelse; adgangstokens og nøgler logges og indskrives aldrig, og gh-token ligger i telefonens nøglering, ikke i filer. --selvtest-terminal køres før og efter hver terminalaktiveret session; den gamle skrivende --selvtest bruges ikke i dette read-only-spor. Funktion 25 forbliver passerer=false indtil host, seneste agent, fysisk enhed og manuel saneringskontrol er grønne.",
+      "beskrivelse": "Revideret efter måling mod vibe-acp 3.2.9: Det forældede terminal/*- og fs/*-spor erstattes af agentens faktiske built-in bash og read_file. Kun på præcis Jolla Phone 2026 (Sailfish OS, aarch64) aktiveres proceslokalt bash/read_file med tomme allowlist og allowlist_extra samt permission=ask, så standard- og vedvarende allowlister ikke kan omgå session/request_permission. Enhedsidentiteten accepteres via modellnavnet Jolla Phone 2026 eller den 2026-12-26 målte kombination MT6858, ro.product.brand=Jolla, ro.product.manufacturer=Jolla, ro.product.device=JP2601, ro.product.model=JP2601, ro.hardware=mt6858 og compatible=mediatek,MT6858 samt OS-ID sailfishos og aarch64/arm64. MT6858 alene er ikke tilstrækkeligt; appens verdict, ACP-oprindelse og scriptets uafhængige måling skal indeholde samme identitetsobjekt. clientCapabilities får aldrig terminal-flag eller klient-FS-rettigheder i dette spor. Hvert kald skal korreleres med et forudgående fuldt tool_call, samme session og toolCallId samt et eksakt allow_once-svar; allow_always, vedvarende optioner, uventede værktøjer, stier, kommandoer, output før tilladelse og ekstra anmodninger afvises. Trin 1 er read-only med snæver kommandoallowlist og godkendte filstier; qmake/make, pkcon install-local og alle skrivende/destruktive operationer åbnes først i et separat målt grønt trin med udtrykkelig godkendelse. Hemmelighedsfilter deles af log og ACP-optagelse; adgangstokens og nøgler logges og indskrives aldrig, og gh-token ligger i telefonens nøglering, ikke i filer. --selvtest-terminal køres før og efter hver terminalaktiveret session; den gamle skrivende --selvtest bruges ikke i dette read-only-spor. Funktion 25 forbliver passerer=false indtil host, seneste agent, fysisk enhed og manuel saneringskontrol er grønne.",
       "filer": [
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
@@ -1811,6 +1811,7 @@
           "terminal_kald_uden_godkendt_tilladelse_afvises",
           "sparse_tilladelse_uden_tool_detaljer_afvises",
           "enhedsgate_kraever_praecis_maskinel_og_arkitektur",
+          "enhedsgate_kraever_maalt_jolla_jp2601_identitet",
           "read_only_allowlist_afviser_shell_og_skrivekommandoer",
           "korreleret_bash_allow_once_accepteres",
           "korreleret_read_file_allow_once_accepteres",
@@ -1849,16 +1850,17 @@
       ],
       "automatisering": {
         "script": "værktøjer/gennemfør_funktion25_enhedsprøve.sh",
-        "script_sha256": "4f853087d5dc46baa98536fb16a6e9b2f0ada62c4d3995c7977b2da2cfa60252",
+        "script_sha256": "e7caf46a7a51ac2833d43385a6a6bd74e204a89c8cac20d1d745df8ab05fe828",
         "standardkommando": "bash gennemfør_funktion25_enhedsprøve.sh fra scriptmappen",
         "standardkilde": "Indbygget run-ID 51963312631, artefakt MIDLERTIDIG-funktion25-read-only-rpm, RPM-navn harbour-skrynja-2-99.0.8-1.aarch64.rpm og SHA-256 64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454; ingen depotrod eller manifest kræves",
         "lokal_fallback": "bash gennemfør_funktion25_enhedsprøve.sh --artefakt <sti>",
         "resultatmappe": "$HOME/funktion25-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, hoved- og pre/post-verdict, acp.json, funktion25-readonly.txt og programmellogs",
         "manuel_grænse": "Manuel saneringskontrol og tilbageførsel kræves fortsat. Scriptet importerer ikke fixtures og pusher ikke; syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.",
-        "parrede_prøver": "tests/proeve_funktion25_enhedsautomatisering.py og slots i TestTilladelsesdialog for korreleret bash/read_file, to uafhængige tilladelser, output før tilladelse, uventede værktøjer, normal GUI, præcis enhedsspærre og flagkombination",
-        "målt_resultat": "FUNKTION25_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, præcis enhedsafvisning, pre/post-fejl, manglende andet permission, output før tilladelse, allow_always, forkert værktøj, klient-FS, sandkasse og hemmelig agentrespons",
+        "parrede_prøver": "tests/proeve_funktion25_enhedsautomatisering.py og slots i TestTilladelsesdialog for korreleret bash/read_file, to uafhængige tilladelser, output før tilladelse, uventede værktøjer, normal GUI, præcis enhedsspærre, målt Jolla/JP2601-identitet, negative forvekslelige identiteter, app/script-identitetsuoverensstemmelse og flagkombination",
+        "målt_resultat": "FUNKTION25_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, målt MT6858/Jolla/JP2601-identitet, generisk MT6858 og seks yderligere forvekslelige identiteter, app/script-uoverensstemmelse, pre/post-fejl, manglende andet permission, output før tilladelse, allow_always, forkert værktøj, klient-FS, sandkasse og hemmelig agentrespons",
         "midlertidig_enhedsartefakt": {
           "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
+          "enhedsresultat": "99.0.8 blev ikke installeret eller agentkørt fra den afviste enhedskommando; scriptet stoppede før download med FUNKTION25_FEJL=forkert maskinelmodel: MT6858. Den efterfølgende read-only identitetsmåling dokumenterede Jolla/JP2601-kombinationen og ligger til grund for den rettede port.",
           "kilde_indskrivning": "83d5dae051db1900a4b6a389b4f555dd074f4d7c",
           "ordinær_portkørsel": "51963312544",
           "ci_kørsel": "51963312631",
@@ -1875,7 +1877,7 @@
           "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
         }
       },
-      "status": "Lokale adfærdsprøver, isoleret enhedsscript-suite og reel latest-agent C++-harness er grønne. Ordinær CI 51938881372 og 51963312544 samt Qt 5.6/Sailfish SDK-kørsel 51963312631 er grønne. Fysisk enhedskørsel og manuel saneringskontrol afventer. Ingen release eller tag er oprettet.",
+      "status": "Lokale adfærdsprøver, isoleret enhedsscript-suite og reel latest-agent C++-harness er grønne. Den fysiske identitetsmåling har dokumenteret Jolla/JP2601/MT6858-kombinationen, og den rettede port er implementeret med positive og negative prøver. 99.0.8 stoppede før installation på den gamle modelport. Ny CI, Qt 5.6/Sailfish SDK-artefakt, fysisk funktion 25-kørsel og manuel saneringskontrol afventer. Ingen release eller tag er oprettet.",
       "passerer": false
     }
   ]

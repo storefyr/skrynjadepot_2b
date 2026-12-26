@@ -1,6 +1,7 @@
 #ifndef KONFIGURATION_H
 #define KONFIGURATION_H
 
+#include <QJsonObject>
 #include <QObject>
 #include <QString>
 
@@ -21,6 +22,7 @@ public:
     bool terminalAktivPaaEnhed() const;
     bool terminalAnmodet() const;
     bool exactDevicePresent() const;
+    QJsonObject maskinelIdentitet() const;
     QString maskinelModel() const;
     QString osId() const;
     QString byggeAbi() const;

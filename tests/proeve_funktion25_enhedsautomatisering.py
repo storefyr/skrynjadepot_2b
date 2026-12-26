@@ -28,13 +28,25 @@ def lav_sag(rod):
     appdata.mkdir()
     (enhed / "proc/device-tree").mkdir(parents=True)
     (enhed / "etc").mkdir()
-    (enhed / "proc/device-tree/model").write_text("Jolla Phone 2026\n", encoding="utf-8")
+    (enhed / "proc/device-tree/model").write_text("MT6858\n", encoding="utf-8")
+    (enhed / "proc/device-tree/compatible").write_text("mediatek,MT6858\n", encoding="utf-8")
     (enhed / "etc/os-release").write_text("ID=sailfishos\n", encoding="utf-8")
+    getprop_mappe = enhed / "getprop"
+    getprop_mappe.mkdir()
+    for noegle, vaerdi in {
+        "ro.product.brand": "Jolla",
+        "ro.product.device": "JP2601",
+        "ro.product.manufacturer": "Jolla",
+        "ro.product.model": "JP2601",
+        "ro.hardware": "mt6858",
+    }.items():
+        (getprop_mappe / noegle).write_text(vaerdi + "\n", encoding="utf-8")
     rpm = rod / RPM_NAVN
     rpm.write_bytes(b"funktion25-test-rpm")
     sha = hashlib.sha256(rpm.read_bytes()).hexdigest()
     log = rod / "kald.log"
     skriv_eksekverbar(binmappe / "uname", "#!/bin/sh\nprintf 'aarch64\\n'\n")
+    skriv_eksekverbar(binmappe / "getprop", "#!/bin/sh\ncat \"$SKRYNJA_ENHEDSROOT/getprop/$1\"\n")
     skriv_eksekverbar(binmappe / "rpm", """#!/bin/sh
 if [ "$1" = "-qpl" ]; then
     printf '%s\\n' '/usr/bin/harbour-skrynja-2'
@@ -119,9 +131,20 @@ verdict = {
     'vurdering': 'pass' if rc == 0 else 'fail',
     'acp_optagelse_skrevet': aktuel,
     'exact_enhed': True,
-    'maskinel_model': 'Jolla Phone 2026',
+    'maskinel_model': 'MT6858',
     'os_id': 'sailfishos',
-    'bygge_abi': 'aarch64-little_endian-lp64'
+    'bygge_abi': 'aarch64-little_endian-lp64',
+    'maskinel_identitet': {
+        'model': 'MT6858',
+        'os_id': 'sailfishos',
+        'abi': 'aarch64-little_endian-lp64',
+        'brand': 'Jolla',
+        'device': 'JP2601',
+        'manufacturer': 'Jolla',
+        'product_model': 'JP2601',
+        'hardware': 'mt6858',
+        'compatible': 'mediatek,MT6858'
+    }
 }
 omit_permission = aktuel and os.environ.get('STUB_OMIT_SECOND_PERMISSION') == '1'
 tidlig_output = aktuel and os.environ.get('STUB_OUTPUT_BEFORE_PERMISSION') == '1'
@@ -147,6 +170,8 @@ if forkert_tool:
     verdict['fil_laest'] = False
 if aktuel and os.environ.get('STUB_SECRET_RESPONSE') == '1':
     verdict['agent_respons'] = 'ghp_' + 'A' * 32
+if aktuel and os.environ.get('STUB_WRONG_IDENTITY') == '1':
+    verdict['maskinel_identitet']['device'] = 'JP2602'
 (appdata / 'funktion25-verdict.json').write_text(json.dumps(verdict, ensure_ascii=False), encoding='utf-8')
 if aktuel:
     session = 'saneret-session'
@@ -283,6 +308,10 @@ def hoved():
     assert "harbour-skrynja-2-99.0.8-1.aarch64.rpm" in tekst
     assert "64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454" in tekst
     assert "exact_enhed" in tekst
+    assert "maskinel_identitet" in tekst
+    assert "ro.product.device" in tekst
+    assert "JP2601" in tekst
+    assert "mediatek,MT6858" in tekst
     assert "session/request_permission" in tekst
     assert "fs/write_text_file" in tekst
 
@@ -352,6 +381,12 @@ def hoved():
             miljø[variabel] = "sandkasse" if variabel == "STUB_ORIGIN" else "1"
             forvent_fail(SCRIPT, miljø, sag, felt)
 
+        sag = basis / "app-identitet-uoverensstemmelse"
+        sag.mkdir()
+        miljø, rpm, log = lav_sag(sag)
+        miljø["STUB_WRONG_IDENTITY"] = "1"
+        forvent_fail(SCRIPT, miljø, sag, "exact_enhed")
+
         sag = basis / "hemmelig-respons"
         sag.mkdir()
         miljø, rpm, log = lav_sag(sag)
@@ -381,6 +416,31 @@ def hoved():
         proces = kør(SCRIPT, miljø, "--artefakt", str(rpm), "--udmappe", str(sag / "resultat"))
         assert proces.returncode != 0, proces.stdout
         assert "install-local" not in (log.read_text(encoding="utf-8") if log.exists() else "")
+
+        sag = basis / "generisk-mt6858"
+        sag.mkdir()
+        miljø, rpm, log = lav_sag(sag)
+        for sti in (sag / "enhed/getprop").iterdir():
+            sti.write_text("\n", encoding="utf-8")
+        proces = kør(SCRIPT, miljø, "--artefakt", str(rpm), "--udmappe", str(sag / "resultat"))
+        assert proces.returncode != 0, proces.stdout
+        assert "install-local" not in (log.read_text(encoding="utf-8") if log.exists() else "")
+
+        for navn, relativ_sti, vaerdi in (
+            ("forkert-brand", "getprop/ro.product.brand", "Anden"),
+            ("forkert-device", "getprop/ro.product.device", "JP2602"),
+            ("forkert-manufacturer", "getprop/ro.product.manufacturer", "Anden"),
+            ("forkert-product-model", "getprop/ro.product.model", "JP2602"),
+            ("forkert-hardware", "getprop/ro.hardware", "mt6857"),
+            ("forkert-compatible", "proc/device-tree/compatible", "mediatek,MT6857"),
+        ):
+            sag = basis / navn
+            sag.mkdir()
+            miljø, rpm, log = lav_sag(sag)
+            (sag / "enhed" / relativ_sti).write_text(vaerdi + "\n", encoding="utf-8")
+            proces = kør(SCRIPT, miljø, "--artefakt", str(rpm), "--udmappe", str(sag / "resultat"))
+            assert proces.returncode != 0, navn + ": " + proces.stdout
+            assert "install-local" not in (log.read_text(encoding="utf-8") if log.exists() else ""), navn
 
     print("FUNKTION25_ENHEDSAUTOMATISERING_OK")
 

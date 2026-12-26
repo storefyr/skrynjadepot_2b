@@ -13,6 +13,7 @@ public:
     QString approvedRoot() const;
 
     static bool exactDevice(const QString& model, const QString& osId, const QString& abi);
+    static bool exactDevice(const QJsonObject& identitet);
     static bool commandAllowed(const QString& command);
     static QString toolName(const QJsonObject& toolCall);
 

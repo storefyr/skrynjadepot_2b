@@ -38,12 +38,45 @@ QString TerminalPolicy::approvedRoot() const
     return m_approvedRoot;
 }
 
+static bool harMt6858Compatible(const QString& compatible)
+{
+    QString normaliseret = compatible;
+    normaliseret.replace('\0', '\n');
+    normaliseret.replace('\r', '\n');
+    const QStringList linjer = normaliseret.split('\n', QString::SkipEmptyParts);
+    for (int i = 0; i < linjer.size(); ++i) {
+        if (linjer.at(i).trimmed().compare(QString::fromLatin1("mediatek,MT6858"),
+                                           Qt::CaseInsensitive) == 0)
+            return true;
+    }
+    return false;
+}
+
 bool TerminalPolicy::exactDevice(const QString& model, const QString& osId, const QString& abi)
 {
-    const QString normalizedAbi = abi.trimmed().toLower();
-    return model.trimmed() == QString::fromUtf8("Jolla Phone 2026")
-           && osId.trimmed().toLower() == "sailfishos"
-           && (normalizedAbi.startsWith("aarch64") || normalizedAbi.startsWith("arm64"));
+    QJsonObject identitet;
+    identitet.insert("model", model);
+    identitet.insert("os_id", osId);
+    identitet.insert("abi", abi);
+    return exactDevice(identitet);
+}
+
+bool TerminalPolicy::exactDevice(const QJsonObject& identitet)
+{
+    const QString model = identitet.value("model").toString().trimmed();
+    const QString normaliseretAbi = identitet.value("abi").toString().trimmed().toLower();
+    const bool markedsfoertModel = model == QString::fromUtf8("Jolla Phone 2026");
+    const bool maaltModel = model == QString::fromLatin1("MT6858")
+        && identitet.value("brand").toString().trimmed() == QString::fromLatin1("Jolla")
+        && identitet.value("device").toString().trimmed() == QString::fromLatin1("JP2601")
+        && identitet.value("manufacturer").toString().trimmed() == QString::fromLatin1("Jolla")
+        && identitet.value("product_model").toString().trimmed() == QString::fromLatin1("JP2601")
+        && identitet.value("hardware").toString().trimmed().compare(QString::fromLatin1("mt6858"),
+                                                                    Qt::CaseInsensitive) == 0
+        && harMt6858Compatible(identitet.value("compatible").toString());
+    return (markedsfoertModel || maaltModel)
+           && identitet.value("os_id").toString().trimmed().toLower() == "sailfishos"
+           && (normaliseretAbi.startsWith("aarch64") || normaliseretAbi.startsWith("arm64"));
 }
 
 bool TerminalPolicy::commandAllowed(const QString& command)

@@ -1,7 +1,10 @@
 #include "konfiguration.h"
 
 #include <QFile>
+#include <QFileInfo>
+#include <QProcess>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QSysInfo>
 
 #include "terminalpolicy.h"
@@ -23,6 +26,60 @@ static QString laesMaskinelModel()
             return model;
     }
     return QString();
+}
+
+static QString laesCompatible()
+{
+    const QStringList stier = QStringList()
+        << "/proc/device-tree/compatible"
+        << "/sys/firmware/devicetree/base/compatible";
+    for (int i = 0; i < stier.size(); ++i) {
+        QFile fil(stier.at(i));
+        if (!fil.open(QIODevice::ReadOnly))
+            continue;
+        QByteArray data = fil.readAll().trimmed();
+        data.replace('\0', "\n");
+        const QString compatible = QString::fromUtf8(data).trimmed();
+        if (!compatible.isEmpty())
+            return compatible;
+    }
+    return QString();
+}
+
+static QString getpropProgram()
+{
+    const QString fundet = QStandardPaths::findExecutable(QString::fromLatin1("getprop"));
+    if (!fundet.isEmpty())
+        return fundet;
+    const QStringList kandidater = QStringList()
+        << "/system/bin/getprop"
+        << "/vendor/bin/getprop"
+        << "/usr/bin/getprop"
+        << "/bin/getprop";
+    for (int i = 0; i < kandidater.size(); ++i) {
+        const QFileInfo fil(kandidater.at(i));
+        if (fil.exists() && fil.isExecutable())
+            return fil.absoluteFilePath();
+    }
+    return QString();
+}
+
+static QString laesGetprop(const QString& noegle)
+{
+    const QString program = getpropProgram();
+    if (program.isEmpty())
+        return QString();
+    QProcess process;
+    process.start(program, QStringList() << noegle);
+    if (!process.waitForFinished(1000)) {
+        process.kill();
+        process.waitForFinished(100);
+        return QString();
+    }
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
+        return QString();
+    const QString vaerdi = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
+    return vaerdi.section('\n', 0, 0).trimmed();
 }
 
 static QString laesOsId()
@@ -116,9 +173,24 @@ QString Konfiguration::byggeAbi() const
     return QSysInfo::buildAbi();
 }
 
+QJsonObject Konfiguration::maskinelIdentitet() const
+{
+    QJsonObject identitet;
+    identitet.insert("model", maskinelModel());
+    identitet.insert("os_id", osId());
+    identitet.insert("abi", byggeAbi());
+    identitet.insert("brand", laesGetprop("ro.product.brand"));
+    identitet.insert("device", laesGetprop("ro.product.device"));
+    identitet.insert("manufacturer", laesGetprop("ro.product.manufacturer"));
+    identitet.insert("product_model", laesGetprop("ro.product.model"));
+    identitet.insert("hardware", laesGetprop("ro.hardware"));
+    identitet.insert("compatible", laesCompatible());
+    return identitet;
+}
+
 bool Konfiguration::exactDevicePresent() const
 {
-    return TerminalPolicy::exactDevice(maskinelModel(), osId(), byggeAbi());
+    return TerminalPolicy::exactDevice(maskinelIdentitet());
 }
 
 bool Konfiguration::terminalAnmodet() const

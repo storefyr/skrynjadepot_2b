@@ -35,6 +35,7 @@ private slots:
     void terminal_kald_uden_godkendt_tilladelse_afvises();
     void sparse_tilladelse_uden_tool_detaljer_afvises();
     void enhedsgate_kraever_praecis_maskinel_og_arkitektur();
+    void enhedsgate_kraever_maalt_jolla_jp2601_identitet();
     void read_only_allowlist_afviser_shell_og_skrivekommandoer();
     void korreleret_bash_allow_once_accepteres();
     void korreleret_read_file_allow_once_accepteres();
@@ -418,6 +419,46 @@ void TestTilladelsesdialog::enhedsgate_kraever_praecis_maskinel_og_arkitektur()
     QVERIFY(!TerminalPolicy::exactDevice("aarch64", "sailfishos", "aarch64"));
 }
 
+void TestTilladelsesdialog::enhedsgate_kraever_maalt_jolla_jp2601_identitet()
+{
+    QJsonObject identitet;
+    identitet.insert("model", "MT6858");
+    identitet.insert("os_id", "sailfishos");
+    identitet.insert("abi", "aarch64-little_endian-lp64");
+    identitet.insert("brand", "Jolla");
+    identitet.insert("device", "JP2601");
+    identitet.insert("manufacturer", "Jolla");
+    identitet.insert("product_model", "JP2601");
+    identitet.insert("hardware", "mt6858");
+    identitet.insert("compatible", "mediatek,MT6858");
+    QVERIFY(TerminalPolicy::exactDevice(identitet));
+    QVERIFY(!TerminalPolicy::exactDevice("MT6858", "sailfishos", "aarch64"));
+
+    const QStringList paakraevede = QStringList()
+        << "brand" << "device" << "manufacturer" << "product_model" << "hardware" << "compatible";
+    for (int i = 0; i < paakraevede.size(); ++i) {
+        QJsonObject mangler = identitet;
+        mangler.remove(paakraevede.at(i));
+        QVERIFY2(!TerminalPolicy::exactDevice(mangler), qPrintable(paakraevede.at(i)));
+    }
+
+    QJsonObject forkertBrand = identitet;
+    forkertBrand.insert("brand", "Anden");
+    QVERIFY(!TerminalPolicy::exactDevice(forkertBrand));
+    QJsonObject forkertDevice = identitet;
+    forkertDevice.insert("device", "JP2602");
+    QVERIFY(!TerminalPolicy::exactDevice(forkertDevice));
+    QJsonObject forkertCompatible = identitet;
+    forkertCompatible.insert("compatible", "mediatek,MT6857");
+    QVERIFY(!TerminalPolicy::exactDevice(forkertCompatible));
+    QJsonObject forkertOs = identitet;
+    forkertOs.insert("os_id", "debian");
+    QVERIFY(!TerminalPolicy::exactDevice(forkertOs));
+    QJsonObject forkertAbi = identitet;
+    forkertAbi.insert("abi", "x86_64-little_endian-lp64");
+    QVERIFY(!TerminalPolicy::exactDevice(forkertAbi));
+}
+
 void TestTilladelsesdialog::read_only_allowlist_afviser_shell_og_skrivekommandoer()
 {
     QVERIFY(TerminalPolicy::commandAllowed("pwd"));
@@ -616,6 +657,14 @@ void TestTilladelsesdialog::funktion25_selvtest_kraever_to_uafhaengige_tilladels
     QCOMPARE(verdict.value("fil_laest").toBool(), true);
     QCOMPARE(verdict.value("output_foer_tilladelse").toBool(), false);
     QCOMPARE(verdict.value("terminal_capability_annonceret").toBool(), false);
+    const QJsonObject identitet = verdict.value("maskinel_identitet").toObject();
+    QVERIFY(identitet.contains("model"));
+    QVERIFY(identitet.contains("brand"));
+    QVERIFY(identitet.contains("device"));
+    QVERIFY(identitet.contains("manufacturer"));
+    QVERIFY(identitet.contains("product_model"));
+    QVERIFY(identitet.contains("hardware"));
+    QVERIFY(identitet.contains("compatible"));
 }
 
 void TestTilladelsesdialog::funktion25_selvtest_afviser_output_foer_tilladelse()
