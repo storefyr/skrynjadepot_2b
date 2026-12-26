@@ -1,3 +1,4 @@
+import ast
 import hashlib
 import json
 import os
@@ -292,6 +293,19 @@ def forvent_fail(script, miljø, mappe, felt=None):
     return evaluering, proces.stdout
 
 
+def terminal_bevis_fra_script(tekst):
+    start = tekst.index("import datetime\n", tekst.index("python3 - <<'PY'"))
+    end = tekst.index("\nPY\nEVAL_RC=", start)
+    module = ast.parse(tekst[start:end])
+    navne = {"gaa_med_session", "har_output", "terminal_bevis"}
+    body = [node for node in module.body
+            if isinstance(node, ast.FunctionDef) and node.name in navne]
+    assert {node.name for node in body} == navne
+    namespace = {}
+    exec(compile(ast.Module(body=body, type_ignores=[]), str(SCRIPT), "exec"), namespace)
+    return namespace["terminal_bevis"]
+
+
 def hoved():
     if not SCRIPT.is_file():
         raise AssertionError("værktøjer/gennemfør_funktion25_enhedsprøve.sh mangler")
@@ -314,6 +328,21 @@ def hoved():
     assert "mediatek,MT6858" in tekst
     assert "session/request_permission" in tekst
     assert "fs/write_text_file" in tekst
+
+    fixture_sti = ROD / "tests/fixtures/acp_sessioner/jolla_phone_2026_funktion25_99009.json"
+    fixture_raw = fixture_sti.read_bytes()
+    assert hashlib.sha256(fixture_raw).hexdigest() == "1664a597ae9583ae6775ed1ace6fca02dc83fd999aa3f7aa91d5a691586235c0"
+    fixture = json.loads(fixture_raw.decode("utf-8"))
+    assert fixture["offline_resanering"]["kilde_fixture_sha256"] == "1edbf2a5deaf1415e7a3471d9b370011344638258a488a94eec876e5634f127c"
+    terminal_bevis = terminal_bevis_fra_script(tekst)
+    bevis_ok, bevis_aarsag = terminal_bevis(fixture)
+    assert bevis_ok, bevis_aarsag
+    negativ = json.loads(json.dumps(fixture))
+    negativ["chunks"] = [[besked for besked in chunk
+                          if besked.get("method") != "session/request_permission"]
+                         for chunk in negativ["chunks"]]
+    bevis_ok, _ = terminal_bevis(negativ)
+    assert not bevis_ok
 
     with tempfile.TemporaryDirectory(prefix="funktion25-script-") as midlertidig:
         basis = Path(midlertidig)
