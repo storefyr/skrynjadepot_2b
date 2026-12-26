@@ -31,6 +31,7 @@ class AcpClient : public QObject
     Q_PROPERTY(bool hadRestoredHistory READ hadRestoredHistory NOTIFY historyChanged)
     Q_PROPERTY(QVariantList toolCalls READ toolCalls NOTIFY toolCallsChanged)
     Q_PROPERTY(QString conversationText READ conversationText NOTIFY conversationChanged)
+    Q_PROPERTY(QVariantList conversationMessages READ conversationMessages NOTIFY conversationChanged)
     Q_PROPERTY(int conversationRound READ conversationRound NOTIFY conversationChanged)
     Q_PROPERTY(QString conversationStatus READ conversationStatus NOTIFY conversationChanged)
     Q_PROPERTY(QVariantMap pendingPermission READ pendingPermission NOTIFY permissionChanged)
@@ -66,6 +67,7 @@ public:
     ToolCallModel* toolCallModel() const;
     QVariantList toolCalls() const;
     QString conversationText() const;
+    QVariantList conversationMessages() const;
     int conversationRound() const;
     QString conversationStatus() const;
     Q_INVOKABLE void acknowledgeToolCall(const QString& toolCallId);

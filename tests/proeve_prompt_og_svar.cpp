@@ -25,6 +25,7 @@ private slots:
     void session_new_payload_cwd();
     void prompt_payload_content_blokke();
     void chunk_akkumuleres_til_lastText();
+    void traad_beholder_beskeder_i_raekkefolge();
     void svar_korreleres_paa_request_id();
     void end_turn_afslutter_runde();
     void messageSent_kun_ved_faktisk_skrevet();
@@ -96,6 +97,73 @@ void TestPromptOgSvar::chunk_akkumuleres_til_lastText()
     client.setTestMode(true);
     client.feedBytesForTest(testReadFixture("fixture_prompt_svar.ndjson"));
     QCOMPARE(client.conversationModel()->lastText(), QString("Hej verden"));
+}
+
+void TestPromptOgSvar::traad_beholder_beskeder_i_raekkefolge()
+{
+    const auto chunk = [](const QString& tekst) -> QByteArray {
+        QJsonObject content;
+        content.insert("type", "text");
+        content.insert("text", tekst);
+        QJsonObject update;
+        update.insert("sessionUpdate", "agent_message_chunk");
+        update.insert("content", content);
+        QJsonObject params;
+        params.insert("update", update);
+        QJsonObject message;
+        message.insert("jsonrpc", "2.0");
+        message.insert("method", "session/update");
+        message.insert("params", params);
+        return QJsonDocument(message).toJson(QJsonDocument::Compact) + "\n";
+    };
+
+    TestClient client;
+    injectTestModels(&client, this);
+    client.setTestMode(true);
+    client.sendSessionPrompt("Første spørgsmål");
+    QVariantList messages = client.conversationMessages();
+    QCOMPARE(messages.size(), 1);
+    QCOMPARE(messages.at(0).toMap().value("role").toString(), QString("user"));
+    QCOMPARE(messages.at(0).toMap().value("text").toString(), QString("Første spørgsmål"));
+
+    client.feedBytesForTest(chunk("Første "));
+    client.feedBytesForTest(chunk("svar"));
+    messages = client.conversationMessages();
+    QCOMPARE(messages.size(), 2);
+    QCOMPARE(messages.at(1).toMap().value("role").toString(), QString("agent"));
+    QCOMPARE(messages.at(1).toMap().value("text").toString(), QString("Første svar"));
+    QCOMPARE(client.conversationText(), QString("Første svar"));
+
+    client.sendSessionPrompt("Andet spørgsmål");
+    QVERIFY(client.conversationText().isEmpty());
+    client.feedBytesForTest(chunk("Andet svar"));
+    messages = client.conversationMessages();
+    QCOMPARE(messages.size(), 4);
+    QStringList roller;
+    QStringList tekster;
+    for (int i = 0; i < messages.size(); ++i) {
+        const QVariantMap message = messages.at(i).toMap();
+        roller.append(message.value("role").toString());
+        tekster.append(message.value("text").toString());
+    }
+    QCOMPARE(roller, QStringList() << "user" << "agent" << "user" << "agent");
+    QCOMPARE(tekster, QStringList() << "Første spørgsmål" << "Første svar"
+                                   << "Andet spørgsmål" << "Andet svar");
+    QCOMPARE(client.conversationText(), QString("Andet svar"));
+
+    QTemporaryDir mappe;
+    QVERIFY(mappe.isValid());
+    const QString billedeSti = mappe.path() + "/billede.png";
+    QFile billede(billedeSti);
+    QVERIFY(billede.open(QIODevice::WriteOnly));
+    billede.write("png");
+    billede.close();
+    client.sendSessionPromptMedBilledeFraFil("Billede spørgsmål", billedeSti);
+    messages = client.conversationMessages();
+    QCOMPARE(messages.size(), 5);
+    QCOMPARE(messages.at(4).toMap().value("role").toString(), QString("user"));
+    QCOMPARE(messages.at(4).toMap().value("text").toString(), QString("Billede spørgsmål"));
+    QCOMPARE(client.conversationRound(), 3);
 }
 
 void TestPromptOgSvar::svar_korreleres_paa_request_id()
