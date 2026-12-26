@@ -2,12 +2,16 @@
 #define ACPCLIENT_H
 
 #include <QByteArray>
+#include <QHash>
+#include <QJsonObject>
 #include <QList>
 #include <QObject>
+#include <QSet>
 #include <QStringList>
 #include <QVariantList>
 
 #include "acpmessage.h"
+#include "terminalpolicy.h"
 
 class QIODevice;
 class AcpFrameReader;
@@ -73,6 +77,9 @@ public:
     Q_INVOKABLE void stopAgent();
     void setKlientFiladgangAktiveret(bool aktiv);
     void setAktiveredeAgentVaerktoejer(const QStringList& vaerktoejer);
+    void setTerminalPolicyAktiv(bool aktiv);
+    void setTerminalApprovedRoot(const QString& path);
+    bool terminalPolicyAktiv() const;
     void svarFilrequest(qint64 id, const QJsonObject& result,
                         int fejlKode = 0, const QString& fejl = QString());
     PermissionModel* permissionModel() const;
@@ -105,6 +112,7 @@ signals:
     void conversationChanged();
     void permissionRequested();
     void permissionChanged();
+    void terminalPolicyViolation(const QString& reason);
     void fsReadTextFileRequested(qint64 requestId, const QJsonObject& params);
     void fsWriteTextFileRequested(qint64 requestId, const QJsonObject& params);
     void unsupportedRequestReceived(qint64 requestId, const QString& method);
@@ -136,6 +144,15 @@ protected:
     QVariantList m_configOptions;
     bool m_klientFiladgangAktiveret;
     bool m_filrequestBesvaret;
+    bool m_terminalPolicyAktiv;
+    bool m_terminalPolicyExplicit;
+    TerminalPolicy m_terminalPolicy;
+    QStringList m_aktiveredeAgentVaerktoejer;
+    QHash<QString, QJsonObject> m_toolCallInitial;
+    QHash<QString, QJsonObject> m_toolCallSamlet;
+    QSet<QString> m_allowOnceToolCalls;
+    QSet<QString> m_toolCallViolations;
+    QJsonObject m_pendingPermissionParams;
 
 protected slots:
     void receiveLine(const QByteArray& line);
@@ -151,6 +168,7 @@ private slots:
     void onFsReadTextFileRequest(qint64 requestId, const QJsonObject& params);
     void onFsWriteTextFileRequest(qint64 requestId, const QJsonObject& params);
     void onAgentMessageChunk(const QString& text);
+    void onToolCallObservedForSession(const QJsonObject& update, const QString& sessionId);
     void onToolCallAdded(const QString& toolCallId, const QString& title, const QString& status);
     void onToolCallUpdated(const QString& toolCallId, const QString& status, const QString& title);
     void onDiffContent(const QString& path, const QString& diff);

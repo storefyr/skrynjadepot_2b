@@ -65,6 +65,19 @@ bool AgentProcess::start()
                       QString::fromUtf8(QJsonDocument(vaerktoejer).toJson(QJsonDocument::Compact)));
         miljoe.insert("VIBE_ENABLE_MCP", "false");
         miljoe.insert("VIBE_ENABLE_CONNECTORS", "false");
+        if (m_aktiveredeVaerktoejer.contains("bash")
+            || m_aktiveredeVaerktoejer.contains("read_file")) {
+            miljoe.insert("VIBE_TOOLS__BASH__PERMISSION", "\"ask\"");
+            miljoe.insert("VIBE_TOOLS__BASH__ALLOWLIST", "[]");
+            miljoe.insert("VIBE_TOOLS__BASH__ALLOWLIST_EXTRA", "[]");
+            miljoe.insert("VIBE_TOOLS__READ_FILE__PERMISSION", "\"ask\"");
+            miljoe.insert("VIBE_TOOLS__READ_FILE__ALLOWLIST", "[]");
+            miljoe.insert("VIBE_TOOLS__READ_FILE__ALLOWLIST_EXTRA", "[]");
+            miljoe.insert("GIT_PAGER", "cat");
+            miljoe.insert("PAGER", "cat");
+            miljoe.insert("GIT_TERMINAL_PROMPT", "0");
+            miljoe.insert("GH_PROMPT_DISABLED", "1");
+        }
         m_process->setProcessEnvironment(miljoe);
     }
     m_process->setProgram(program);

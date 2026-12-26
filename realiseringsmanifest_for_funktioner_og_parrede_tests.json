@@ -21,7 +21,7 @@
     "app_navn": "harbour-skrynja-2",
     "sailjail": "Ingen SailJail: Sandboxing=Disabled i harbour-skrynja-2.desktop fra første indskrivning, ellers er agentstien ikke nåbar",
     "agentsti": "/home/defaultuser/.local/bin/vibe-acp",
-    "acp": "ACP over stdio, protocolVersion 1, tom clientCapabilities ved initialize — agenten må ikke kalde fs/* eller terminal/*",
+    "acp": "ACP over stdio, protocolVersion 1 og fs.available: true. terminal og klientens readTextFile/writeTextFile annonceres ikke. Funktion 25 bruger seneste vibe-acps målte built-in bash/read_file med proceslokale sikkerhedsrammer og session/request_permission.",
     "prøver": "QtTest i tests/ uden Silica-afhængighed (QT += core testlib); prøven indskrives før kilden; nye kildefiler registreres i harbour-skrynja-2.pro; nye QML-filer registreres til installation",
     "sprog": "Kode og kommentarer er engelske; dokumentation, brugerflade og indskrivninger er danske. Alle stokastikere — også nystartede — kommunikerer udelukkende på dansk med hinanden og med den menneskelige realiseringsorkestrator (orkestratorens ønske 2026-11-22). JSON-nøgler er dansk snake_case med ægte æøå; C++-identifikatorer (testklasser og prøveslots) er ascii, fordi moc ikke håndterer æøå. Ortografi (hele realiseringsøkosystemet, uden undtagelse i prosa): ingen asciiudvanding (aa/ae/oe) af dansk i prosa, nøgler, id'er eller navne; fysisk tvangne undtagelser (C++-identifikatorer, kildefilnavne, prøveslotnavne, ACP-protokolstrenge på ledningsformat, harbour-appnavnet) minimeres og dokumenteres hver gang. Nye sammensatte ord i prosa skrives uden bindestreg (f.eks. arkitekturbrister, ikke arkitektur-brister).",
     "terminologi": "Dansk frem for engelsk fagsprog i prosa: merge→integration/integreres/integreret, draft→kladde, commit→indskrivning, backend→bagvedliggende system, branch→gren, token→adgangstoken, gate→spærre, test-first→prøveførst. Egennavne, protokol-/platformtermer samt kommandoer og API-stier i backticks (GitHub, PR, ACP, CI, `git push`, `merge` som API-sti) undtages; i historiske logposter bevares id'er, hashes og citeret tekst, men terminologien gælder også dér (orkestratorens krav 2026-11-22).",
@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25 er uændret, og ingen ny release eller tag er autoriseret.",
+    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25s read-only-trin er også enhedsverificeret med 99.0.9-1 og fixture jolla_phone_2026_funktion25_99009.json, og ingen ny release eller tag er autoriseret.",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.9",
@@ -48,11 +48,12 @@
       "resultat": "grøn — ACP_DIALEKT_OK stopReason=end_turn og ACP_DIALEKT_SKAERMBILLEDE_EDIT_OK i CI-kørsel 51929908766",
       "genoptagelse": "grøn — ACP_GENOPTAGELSE_OK session/load=OK uden prompt",
       "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd",
-      "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash"
+      "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash",
+      "funktion25_read_only": "lokal reel C++-harness grøn mod vibe-acp 3.2.9 og mistral-5-0-flash med ACP_DIALEKT_TERMINAL_READ_ONLY_OK, to korrelerede allow_once, completed bash/read_file og end_turn; kørsel 2026-12-26T11:03:59 målte exact_enhed=false, os_id=debian, x86_64 og oprindelse=sandkasse med ACP-SHA-256 a542ee738d68e4430328494796705cae24e0acdfa8794a1ada0f6d5ae679cbc3 og verdict-SHA-256 47d389d6a9e5f0b8d93c980c620ff5c9a4d3bf9a494184fdb737992b486dfda2; ordinær CI-kørsel 51963312544 og 51967859704 er grønne for samme read-only-kæde; optagelsen er ikke importeret som enhedsdata"
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
-      "status": "opfyldt for både det tidligere tekstspor og funktion 24s edit-spor — jolla_phone_2026.json og jolla_phone_2026_funktion24_99007.json er importeret efter manuel kontrol; lokal C++-signalafspilning og CI-kørsel 51929908766 måler ACP_ENHEDSDÆKNING_OK og grøn enhedsspærre",
+      "status": "opfyldt for det tidligere tekstspor, funktion 24s edit-spor og funktion 25s read-only-spor — jolla_phone_2026.json, jolla_phone_2026_funktion24_99007.json og jolla_phone_2026_funktion25_99009.json er importeret efter manuel kontrol; lokal C++-signalafspilning, funktion 25s kædespecifikke terminal_bevis og CI måler ACP_ENHEDSDÆKNING_OK og grøn enhedsspærre",
       "seneste_enhedskørsel": {
         "dato": "2026-12-20",
         "kilde_indskrivning": "7c8e09fa68a28c55f183deb7ad66851681bc5ee6",
@@ -1768,49 +1769,154 @@
     {
       "id": "terminal_tilladelse_på_enhed",
       "navn": "Terminal-tilladelse på enheden",
-      "beskrivelse": "På enheden udvides clientCapabilities, så agenten må kalde terminal/* og fs/* — MEN kun med sikkerhedsrammerne: hver kommando gennem tilladelsesdialogen (session/request_permission) besvaret med et tryk; allowlist (læsninger, git status/log, gh-læsning, qmake/make, pkcon install-local — skrivende/destruktive kommandoer som rm, pkcon remove, git push kun med eksplicit godkendelse); trinvis åbning (read-only først, først når målt grønt åbnes skrive-kommandoer); hemmelighedsfilter i loggen (adgangstokens/nøgler logges og committes aldrig; gh-token ligger i telefonens nøglering, ikke i filer); --selvtest før og efter hver session med terminal-adgang. Bemærk: dette reviderer teknisk_ramme.acp (tom clientCapabilities) — kun på enheden; i byggeværtsprøvesuite/sandbox forbliver clientCapabilities tom indtil dette trin. Trin fra plan-revision PR #37.",
+      "beskrivelse": "Revideret efter måling mod vibe-acp 3.2.9: Det forældede terminal/*- og fs/*-spor erstattes af agentens faktiske built-in bash og read_file. Kun på præcis Jolla Phone 2026 (Sailfish OS, aarch64) aktiveres proceslokalt bash/read_file med tomme allowlist og allowlist_extra samt permission=ask, så standard- og vedvarende allowlister ikke kan omgå session/request_permission. Enhedsidentiteten accepteres via modellnavnet Jolla Phone 2026 eller den 2026-12-26 målte kombination MT6858, ro.product.brand=Jolla, ro.product.manufacturer=Jolla, ro.product.device=JP2601, ro.product.model=JP2601, ro.hardware=mt6858 og compatible=mediatek,MT6858 samt OS-ID sailfishos og aarch64/arm64. MT6858 alene er ikke tilstrækkeligt; appens verdict, ACP-oprindelse og scriptets uafhængige måling skal indeholde samme identitetsobjekt. clientCapabilities får aldrig terminal-flag eller klient-FS-rettigheder i dette spor. Hvert kald skal korreleres med et forudgående fuldt tool_call, samme session og toolCallId samt et eksakt allow_once-svar; allow_always, vedvarende optioner, uventede værktøjer, stier, kommandoer, output før tilladelse og ekstra anmodninger afvises. Trin 1 er read-only med snæver kommandoallowlist og godkendte filstier; qmake/make, pkcon install-local og alle skrivende/destruktive operationer åbnes først i et separat målt grønt trin med udtrykkelig godkendelse. Hemmelighedsfilter deles af log og ACP-optagelse; adgangstokens og nøgler logges og indskrives aldrig, og gh-token ligger i telefonens nøglering, ikke i filer. --selvtest-terminal køres før og efter hver terminalaktiveret session; den gamle skrivende --selvtest bruges ikke i dette read-only-spor. Funktion 25s read-only-trin er realiseret efter grønne host-, seneste-agent-, enheds- og manuelle saneringskontroller; senere terminalkapaciteter kræver separate målinger og udtrykkelig godkendelse.",
       "filer": [
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
-        "kilder/acpprotokol.cpp",
-        "kilder/tilladelsesmodel.h",
-        "kilder/tilladelsesmodel.cpp",
+        "kilder/acpsession.cpp",
+        "kilder/agentprocess.h",
+        "kilder/agentprocess.cpp",
+        "kilder/permissionmodel.h",
+        "kilder/permissionmodel.cpp",
+        "kilder/terminalpolicy.h",
+        "kilder/terminalpolicy.cpp",
+        "kilder/hemmelighedsfilter.h",
+        "kilder/hemmelighedsfilter.cpp",
+        "kilder/acpoptagelse.h",
+        "kilder/acpoptagelse.cpp",
+        "kilder/main.cpp",
         "kilder/konfiguration.h",
         "kilder/konfiguration.cpp",
-        "kilder/logfil.cpp",
-        "tests/tst_tilladelsesdialog.cpp"
+        "kilder/logfile.h",
+        "kilder/logfile.cpp",
+        "kilder/selftest.h",
+        "kilder/selftest.cpp",
+        "værktøjer/gennemfør_funktion25_enhedsprøve.sh",
+        "værktøjer/kør_acp_dialektprøve.py",
+        "værktøjer/resaner_acp_enhedsoptagelse.py",
+        "tests/proeve_tilladelsesdialog.cpp",
+        "tests/proeve_agentproces_og_initialisering.cpp",
+        "tests/proeve_funktion25_enhedsautomatisering.py",
+        "tests/proeve_resaner_acp_enhedsoptagelse.py",
+        "tests/proeve_selvtest_med_verdict.cpp",
+        "tests/acp_dialektprøve.cpp",
+        ".github/workflows/release.yml"
       ],
       "parret_test": {
         "testfil": "tests/proeve_tilladelsesdialog.cpp",
         "testklasse": "TestTilladelsesdialog",
         "testslots": [
-          "clientCapabilities_paa_enhed_ikke_tom",
+          "clientCapabilities_terminal_flag_udgaar_i_revideret_dialekt",
+          "normal_gui_allow_once_for_andre_tools_er_uendraet",
           "terminal_kald_uden_godkendt_tilladelse_afvises",
+          "sparse_tilladelse_uden_tool_detaljer_afvises",
+          "enhedsgate_kraever_praecis_maskinel_og_arkitektur",
+          "enhedsgate_kraever_maalt_jolla_jp2601_identitet",
+          "read_only_allowlist_afviser_shell_og_skrivekommandoer",
+          "korreleret_bash_allow_once_accepteres",
+          "korreleret_read_file_allow_once_accepteres",
+          "allow_always_og_dubletanmodning_afvises",
+          "output_foer_tilladelse_afvises",
+          "uventet_tool_og_sti_afvises",
+          "funktion25_selvtest_kraever_to_uafhaengige_tilladelser",
+          "funktion25_selvtest_afviser_output_foer_tilladelse",
+          "funktion25_selvtest_afviser_uventet_tool",
+          "optagelseoprindelse_bruger_exact_enhedsspaerre",
+          "funktion25_flagkombination_afvises",
+          "funktion25_enhedsautomatisering_koerer_isolerede_proever",
           "hemmelighedsfilter_fanger_token_lignende_strenge_i_log"
         ],
         "fixtures": [
           "tests/fixtures/fixture_tilladelse.ndjson"
         ],
-        "bemærkning": "Nye slots i den eksisterende parrede testfil; prøven opdateres før kilden"
+        "bemærkning": "Prøverne er revideret efter orkestratorens besked om, at det gamle manifestspor var forældet. Nye policy- og enhedsslots tilføjes før deres kilde."
       },
       "verifikations_trin": [
         {
-          "trin": "Host-suite grøn med nye slots (clientCapabilities forbliver tom i byggeværtsprøvesuite)",
+          "trin": "Host-suite grøn med reviderede slots og uændret normal GUI",
           "kommando": "cd tests && qmake tests.pro && make && ./proeve_skrynja_2",
-          "forventet_uddata": "ALL TESTS PASSED (inkl. TestTilladelsesdialog nye slots)"
+          "forventet_uddata": "ALL TESTS PASSED; terminal-flag og klient-FS annonceres ikke"
         },
         {
-          "trin": "Manifest-tjek grøn",
-          "kommando": "python3 tjek_manifest_parrede_tests.py",
-          "forventet_uddata": "rækkefølge ok; exit 0"
+          "trin": "Seneste vibe-acp med samme read-only SelfTest",
+          "kommando": "python3 værktøjer/kør_acp_dialektprøve.py --selvtest-terminal",
+          "forventet_uddata": "ACP_DIALEKT_TERMINAL_READ_ONLY_OK med to korrelerede allow_once og output først efter tilladelse"
         },
         {
-          "trin": "Enhedsløkke: terminal-adgang på Jolla Phone 2026 med sikkerhedsrammer (efter funktion 23 er grøn)",
-          "kommando": "på enheden: kør session med terminal/* aktiveret; verificer at kald uden godkendt tilladelse afvises, allowlist håndhæves, hemmelighedsfilter fanger adgangstoken-lignende strenge; --selvtest før og efter",
-          "forventet_uddata": "uautoriserede kald afvises; --selvtest exit=0 før og efter; ingen adgangstokens/nøgler i log eller depot"
+          "trin": "Enhedsløkke på exact Jolla Phone 2026 med Qt 5.6/aarch64 og konsolideret script",
+          "kommando": "på enheden: kør værktøjer/gennemfør_funktion25_enhedsprøve.sh",
+          "forventet_uddata": "uautoriserede kald og output før tilladelse afvises; read-only bash/read_file har hver sin allow_once; --selvtest-terminal exit=0 før, under og efter; ingen adgangstokens eller nøgler i log eller depot"
         }
       ],
-      "passerer": false
+      "automatisering": {
+        "script": "værktøjer/gennemfør_funktion25_enhedsprøve.sh",
+        "script_sha256": "7a55324ae1145fca446c27c96d192063b881ec022fbe13af39429a38a682f099",
+        "standardkommando": "bash gennemfør_funktion25_enhedsprøve.sh fra scriptmappen",
+        "standardkilde": "Indbygget run-ID 51967859755, artefakt MIDLERTIDIG-funktion25-read-only-rpm, RPM-navn harbour-skrynja-2-99.0.9-1.aarch64.rpm og SHA-256 d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3; ingen depotrod eller manifest kræves",
+        "lokal_fallback": "bash gennemfør_funktion25_enhedsprøve.sh --artefakt <sti>",
+        "resultatmappe": "$HOME/funktion25-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, hoved- og pre/post-verdict, acp.json, funktion25-readonly.txt og programmellogs",
+        "manuel_grænse": "Manuel saneringskontrol er udtrykkeligt godkendt, og den godkendte fil er overført gennem orkestratorens brugerudførte telefon-script. Scriptet importerer ikke fixtures og pusher ikke; syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.",
+        "parrede_prøver": "tests/proeve_funktion25_enhedsautomatisering.py og slots i TestTilladelsesdialog for korreleret bash/read_file, to uafhængige tilladelser, output før tilladelse, uventede værktøjer, normal GUI, præcis enhedsspærre, målt Jolla/JP2601-identitet, negative forvekslelige identiteter, app/script-identitetsuoverensstemmelse og flagkombination",
+        "målt_resultat": "FUNKTION25_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, målt MT6858/Jolla/JP2601-identitet, generisk MT6858 og seks yderligere forvekslelige identiteter, app/script-uoverensstemmelse, pre/post-fejl, manglende andet permission, output før tilladelse, allow_always, forkert værktøj, klient-FS, sandkasse og hemmelig agentrespons. Den importerede enhedsoptagelse jolla_phone_2026_funktion25_99009.json valideres desuden med scriptets egen terminal_bevis og en negativ mutation uden permission-anmodninger",
+        "midlertidig_enhedsartefakt": {
+          "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
+          "enhedsresultat": "99.0.9-1 er installeret på Jolla Phone 2026 og målt FUNKTION25_RESULTAT=pass i /home/defaultuser/funktion25-resultat-20261226T153756Z med tidsstempel 2026-12-26T15:38:44Z. Evalueringen målte exact_enhed=true, maskinel=Jolla Phone 2026 (Sailfish OS, aarch64), model=MT6858, Jolla/JP2601-identitet, to allow_once, terminal_completed=true, read_file_completed=true, fil_laest=true, output_foer_tilladelse=false, stopReason=end_turn, round_ended=true, selvtest_exitkode=0 før, under og efter, hemmelighedsfri=true og acp_optagelse_valideret=true.",
+          "kilde_indskrivning": "dd8e5de0e9dbc3fd01badb7fa06c1d124208216c",
+          "ordinær_portkørsel": "51967859704",
+          "ci_kørsel": "51967859755",
+          "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/51967859755",
+          "artefakt_id": "17919043705",
+          "artefakt_navn": "MIDLERTIDIG-funktion25-read-only-rpm",
+          "rpm_fil": "harbour-skrynja-2-99.0.9-1.aarch64.rpm",
+          "rpm_sha256": "d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3",
+          "rpm_størrelse_bytes": 260757,
+          "artefaktlevetid_dage": 1,
+          "udløber": "2026-12-27T15:30:19Z",
+          "release_eller_tag": false,
+          "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 99.0.9-1 aarch64; zstd/cpio med 15 medlemmer og 13 regulære filer; syv QML-filer er byte-identiske; ELF er ARM aarch64 og linker til libsailfishapp.so.1 og Qt 5; binæren indeholder --selvtest-terminal, builtin_read_file_modus, exact_enhed, terminalPolicyAktiv, VIBE_TOOLS__BASH__ALLOWLIST, VIBE_TOOLS__READ_FILE__PERMISSION, mistral-5-0-flash, allow_once, filePath, read_file, Jolla Phone 2026, sailfishos, Begge kald er obligatoriske, MT6858, JP2601, ro.product.brand, ro.product.device, ro.product.manufacturer, ro.product.model, ro.hardware, mediatek,MT6858, maskinel_identitet og maskinelIdentitet; file_system.read_file-prompten er fraværende",
+          "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
+        },
+        "saneret_enhedsoptagelse": {
+          "resultatmappe": "/home/defaultuser/funktion25-resultat-20261226T153756Z",
+          "fil": "acp-resaneret.json",
+          "agent_version": "3.2.9",
+          "kilde_sha256": "1edbf2a5deaf1415e7a3471d9b370011344638258a488a94eec876e5634f127c",
+          "resaneret_sha256": "1664a597ae9583ae6775ed1ace6fca02dc83fd999aa3f7aa91d5a691586235c0",
+          "chunks": 63,
+          "beskeder": 63,
+          "kildehash_match": true,
+          "automatisk_restdata_kontrol": "bestået",
+          "hemmelighedsmønstre": 0,
+          "sanerede_tekstfelter": 238,
+          "filtrerede_felter": 4,
+          "protokol": "to permission_requests og to allow_once_svar; initiale og completed kinds execute/read; end_turn=1; fs_read_text_file=0 og fs_write_text_file=0",
+          "manuel_kontrol": "Udtrykkeligt godkendt af orkestratoren efter gennemgang af acp-resaneret.json på telefonen",
+          "fixture_importeret": true,
+          "fixture_sti": "tests/fixtures/acp_sessioner/jolla_phone_2026_funktion25_99009.json",
+          "fixture_commit": "10e1c9bc1057ef874dd7dacdd41feec7d3a8484f",
+          "fixture_overførsel": "Gennemført med orkestratorens brugerudførte telefon-script via samme contents-API-vej som funktion 24. Commit 10e1c9bc1057ef874dd7dacdd41feec7d3a8484f har 169c5de169e9ac978dd4c8ee2d160e10ba97e27d som eneste forælder og ændrer kun fixture-filen. Fixture-SHA-256 er verificeret som 1664a597ae9583ae6775ed1ace6fca02dc83fd999aa3f7aa91d5a691586235c0. Scriptets egen terminal_bevis validerer optagelsen positivt og afviser en negativ mutation uden permission-anmodninger i host-prøven."
+        },
+        "forrige_enhedsartefakt": {
+          "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
+          "enhedsresultat": "99.0.8 blev ikke installeret eller agentkørt fra den afviste enhedskommando; scriptet stoppede før download med FUNKTION25_FEJL=forkert maskinelmodel: MT6858. Den efterfølgende read-only identitetsmåling dokumenterede Jolla/JP2601-kombinationen og ligger til grund for den rettede port.",
+          "kilde_indskrivning": "83d5dae051db1900a4b6a389b4f555dd074f4d7c",
+          "ordinær_portkørsel": "51963312544",
+          "ci_kørsel": "51963312631",
+          "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/51963312631",
+          "artefakt_id": "17917923117",
+          "artefakt_navn": "MIDLERTIDIG-funktion25-read-only-rpm",
+          "rpm_fil": "harbour-skrynja-2-99.0.8-1.aarch64.rpm",
+          "rpm_sha256": "64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454",
+          "rpm_størrelse_bytes": 254943,
+          "artefaktlevetid_dage": 1,
+          "udløber": "2026-12-27T14:53:05Z",
+          "release_eller_tag": false,
+          "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 99.0.8-1 aarch64; 15 medlemmer; QML-filer er byte-identiske; ELF er ARM aarch64 og linker til libsailfishapp.so.1 og Qt 5; binæren indeholder --selvtest-terminal, builtin_read_file_modus, exact_enhed, terminalPolicyAktiv, VIBE_TOOLS__BASH__ALLOWLIST, VIBE_TOOLS__READ_FILE__PERMISSION, mistral-5-0-flash, allow_once, filePath, read_file, Jolla Phone 2026, sailfishos og Begge kald er obligatoriske; file_system.read_file-prompten er fraværende",
+          "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
+        }
+      },
+      "status": "Funktion 25s read-only-trin er realiseret og enhedsverificeret med 99.0.9-1. Host, seneste agent, Qt 5.6/Sailfish SDK og den fysiske enhedskørsel er grønne. Den resanerede optagelse på 63 chunks/beskeder er manuelt godkendt og overført som tests/fixtures/acp_sessioner/jolla_phone_2026_funktion25_99009.json i commit 10e1c9bc1057ef874dd7dacdd41feec7d3a8484f. Fixture-SHA og commit-forælder er verificeret, og scriptets egen terminal_bevis køres nu positivt og negativt mod den importerede optagelse i host-prøven. qmake/make, pkcon og øvrige skrivende eller destruktive terminalkapaciteter er ikke åbnet. Ingen release eller tag er oprettet.",
+      "passerer": true
     }
   ]
 }

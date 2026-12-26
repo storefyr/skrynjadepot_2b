@@ -5,7 +5,6 @@
 #include <QJsonObject>
 
 #include "acpprotokol.h"
-#include "konfiguration.h"
 #include "sessionstore.h"
 
 AcpSession::AcpSession(AcpProtokol* protokol, QObject* parent)
@@ -47,9 +46,6 @@ void AcpSession::initialize()
         fs.insert("writeTextFile", true);
     }
     capabilities.insert("fs", fs);
-    if (Konfiguration::instance()->terminalAktivPaaEnhed()) {
-        capabilities.insert("terminal", true);
-    }
     params.insert("clientCapabilities", capabilities);
     QJsonObject clientInfo;
     clientInfo.insert("name", "harbour-skrynja-2");

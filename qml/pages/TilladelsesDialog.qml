@@ -27,6 +27,24 @@ Dialog {
                 text: request && request.toolCall ? request.toolCall.title : ""
             }
 
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                text: request && request.toolCall && request.toolCall.rawInput
+                      ? (request.toolCall.rawInput.command || request.toolCall.rawInput.filePath || "")
+                      : ""
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                text: request && request.terminalPolicyAktiv
+                      ? "Kun allow_once for det viste kald og den viste sti eller kommando."
+                      : ""
+            }
+
             Repeater {
                 model: request && request.options ? request.options : []
                 delegate: Button {

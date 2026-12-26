@@ -37,10 +37,15 @@ int main(int argc, char *argv[])
 {
     bool selfTest = false;
     bool skaermbilledeTest = false;
+    bool terminalTest = false;
     bool optagAcp = false;
     for (int i = 1; i < argc; ++i) {
         if (QByteArray(argv[i]) == "--selvtest")
             selfTest = true;
+        if (QByteArray(argv[i]) == "--selvtest-terminal") {
+            selfTest = true;
+            terminalTest = true;
+        }
         if (QByteArray(argv[i]) == "--selvtest-skaermbillede-med-edit"
             || QByteArray(argv[i]) == "--selvtest-skaermbillede") {
             selfTest = true;
@@ -50,6 +55,10 @@ int main(int argc, char *argv[])
             optagAcp = true;
         if (QByteArray(argv[i]) == "--diagnose")
             LogFile::setDiagnose(true);
+    }
+    if (terminalTest && skaermbilledeTest) {
+        qWarning("--selvtest-terminal kan ikke kombineres med skærmbilledselvtest");
+        return 2;
     }
     if (optagAcp && !selfTest) {
         qWarning("--optag-acp kræver --selvtest");
@@ -70,14 +79,23 @@ int main(int argc, char *argv[])
         QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
         if (base.isEmpty())
             base = QDir::tempPath();
-        QString verdictPath = base + "/selvtest-verdict.json";
+        QString verdictPath = terminalTest ? base + "/funktion25-verdict.json"
+                                           : base + "/selvtest-verdict.json";
         SelfTest selfTest(&client);
+        QString prompt = "selvtest: skriv filen selvtest.txt i hjemmemappen ved at køre en shell-kommando, og afslut runden";
+        if (terminalTest) {
+            const QString filSti = QDir::homePath() + "/funktion25-readonly.txt";
+            selfTest.setTerminalModus(true);
+            selfTest.setFilSti(filSti);
+            prompt = SelfTest::funktion25Prompt(filSti);
+        }
         if (optagAcp)
-            selfTest.setOptagAcp(base + "/acp_enhedsoptagelse.json");
+            selfTest.setOptagAcp(terminalTest ? base + "/funktion25-acp.json"
+                                              : base + "/acp_enhedsoptagelse.json");
         QObject::connect(&selfTest, &SelfTest::finished, &app, [](int kode) {
             QCoreApplication::exit(kode);
         });
-        selfTest.start("selvtest: skriv filen selvtest.txt i hjemmemappen ved at køre en shell-kommando, og afslut runden", verdictPath);
+        selfTest.start(prompt, verdictPath);
         return app.exec();
     }
 
@@ -150,6 +168,11 @@ int main(int argc, char *argv[])
         return app->exec();
     }
     QObject::connect(&client, &AcpClient::agentReady, &client, &AcpClient::startSession);
+    QObject::connect(&client, &AcpClient::terminalPolicyViolation, &client,
+                     [&client](const QString& reason) {
+                         LogFile::instance()->writeLine("terminalpolitik: " + reason);
+                         client.stopAgent();
+                     });
     if (!client.startAgent()) {
         qWarning("agent kunne ikke startes: %s", qPrintable(client.lastError()));
         LogFile::instance()->writeLine("fejl: startAgent fejlede: " + client.lastError());

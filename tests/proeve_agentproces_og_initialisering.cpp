@@ -23,6 +23,7 @@ private slots:
     void initialize_svar_parses_og_giver_config_options();
     void startfejl_giver_lastError_uden_haeng();
     void procesmiljoe_begraenser_kun_naar_filter_saettes();
+    void terminal_policy_miljoe_tvinger_read_only_kald_til_ask();
 };
 
 REGISTER_TEST(TestAgentprocesOgInitialisering)
@@ -108,7 +109,17 @@ public:
     {
         const QStringList navne = QStringList() << "VIBE_ENABLED_TOOLS"
                                                 << "VIBE_ENABLE_MCP"
-                                                << "VIBE_ENABLE_CONNECTORS";
+                                                << "VIBE_ENABLE_CONNECTORS"
+                                                << "VIBE_TOOLS__BASH__PERMISSION"
+                                                << "VIBE_TOOLS__BASH__ALLOWLIST"
+                                                << "VIBE_TOOLS__BASH__ALLOWLIST_EXTRA"
+                                                << "VIBE_TOOLS__READ_FILE__PERMISSION"
+                                                << "VIBE_TOOLS__READ_FILE__ALLOWLIST"
+                                                << "VIBE_TOOLS__READ_FILE__ALLOWLIST_EXTRA"
+                                                << "GIT_PAGER"
+                                                << "PAGER"
+                                                << "GIT_TERMINAL_PROMPT"
+                                                << "GH_PROMPT_DISABLED";
         for (int i = 0; i < navne.size(); ++i) {
             const QString& navn = navne.at(i);
             const QByteArray kode = navn.toLatin1();
@@ -153,6 +164,27 @@ void TestAgentprocesOgInitialisering::procesmiljoe_begraenser_kun_naar_filter_sa
     QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLE_MCP"), QString("false"));
     QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLE_CONNECTORS"), QString("false"));
     QVERIFY(filtreret.stopAgent());
+}
+
+void TestAgentprocesOgInitialisering::terminal_policy_miljoe_tvinger_read_only_kald_til_ask()
+{
+    MiljoeBevarelse bevarelse;
+    AgentProcess process("/bin/sh", QStringList() << "-c" << "sleep 1");
+    process.setAktiveredeVaerktoejer(QStringList() << "bash" << "read_file");
+    QVERIFY(process.start());
+    const QProcessEnvironment miljoe = process.process()->processEnvironment();
+    QVERIFY(process.stopAgent());
+    QCOMPARE(miljoe.value("VIBE_ENABLED_TOOLS"), QString("[\"bash\",\"read_file\"]"));
+    QCOMPARE(miljoe.value("VIBE_TOOLS__BASH__PERMISSION"), QString("\"ask\""));
+    QCOMPARE(miljoe.value("VIBE_TOOLS__BASH__ALLOWLIST"), QString("[]"));
+    QCOMPARE(miljoe.value("VIBE_TOOLS__BASH__ALLOWLIST_EXTRA"), QString("[]"));
+    QCOMPARE(miljoe.value("VIBE_TOOLS__READ_FILE__PERMISSION"), QString("\"ask\""));
+    QCOMPARE(miljoe.value("VIBE_TOOLS__READ_FILE__ALLOWLIST"), QString("[]"));
+    QCOMPARE(miljoe.value("VIBE_TOOLS__READ_FILE__ALLOWLIST_EXTRA"), QString("[]"));
+    QCOMPARE(miljoe.value("GIT_PAGER"), QString("cat"));
+    QCOMPARE(miljoe.value("PAGER"), QString("cat"));
+    QCOMPARE(miljoe.value("GIT_TERMINAL_PROMPT"), QString("0"));
+    QCOMPARE(miljoe.value("GH_PROMPT_DISABLED"), QString("1"));
 }
 
 #include "proeve_agentproces_og_initialisering.moc"

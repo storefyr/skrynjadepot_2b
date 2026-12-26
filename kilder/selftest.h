@@ -4,8 +4,11 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
+
+#include "terminalpolicy.h"
 
 class AcpClient;
 class QTimer;
@@ -19,10 +22,12 @@ public:
     void start(const QString& prompt, const QString& verdictPath);
     void setOptagAcp(const QString& udfil);
     Q_INVOKABLE void setSkaermbilledeModus(bool aktiv);
+    Q_INVOKABLE void setTerminalModus(bool aktiv);
     Q_INVOKABLE void setBilledeSti(const QString& sti);
     Q_INVOKABLE void setFilSti(const QString& sti);
     Q_INVOKABLE void setSkaermbillede(const QByteArray& png);
     static QString funktion24Prompt(const QString& filSti);
+    static QString funktion25Prompt(const QString& filSti);
     bool verdictWritten() const;
     QJsonObject verdict() const;
     QString verdictPath() const;
@@ -60,6 +65,11 @@ private:
     void kontrollerFilFoerTilladelse();
     bool validerEditInput(const QJsonObject& toolCall, QString& reason) const;
     void afvisFilrequest(qint64 requestId, const QString& reason);
+    void onTerminalToolCall(const QJsonObject& update, const QString& sessionId);
+    void onTerminalPermission();
+    bool terminalToolExpected(const QJsonObject& toolCall, QString& reason) const;
+    bool terminalFileContent() const;
+    bool terminalConfigOk() const;
 
     AcpClient* m_client;
     QString m_prompt;
@@ -72,6 +82,7 @@ private:
     bool m_permissionAnswered;
     bool m_fileWritten;
     bool m_skaermbilledeModus;
+    bool m_terminalModus;
     bool m_editStarted;
     bool m_editCompleted;
     bool m_forTidligFilAendring;
@@ -87,6 +98,11 @@ private:
     QStringList m_configHistorik;
     QByteArray m_billedePng;
     QHash<QString, QJsonObject> m_toolCallOpdateringer;
+    TerminalPolicy m_terminalPolicy;
+    QStringList m_terminalToolIds;
+    QSet<QString> m_terminalAllowOnce;
+    QSet<QString> m_terminalCompleted;
+    bool m_terminalOutputBeforePermission;
     QTimer* m_watchdog;
 };
 

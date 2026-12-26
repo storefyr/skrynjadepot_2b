@@ -27,6 +27,8 @@ SOURCES += \
     $$ACP_SOURCE_DIR/diffmodel.cpp \
     $$ACP_SOURCE_DIR/configurationmodel.cpp \
     $$ACP_SOURCE_DIR/konfiguration.cpp \
+    $$ACP_SOURCE_DIR/terminalpolicy.cpp \
+    $$ACP_SOURCE_DIR/hemmelighedsfilter.cpp \
     $$ACP_SOURCE_DIR/selftest.cpp
 
 HEADERS += \
@@ -45,4 +47,6 @@ HEADERS += \
     $$ACP_SOURCE_DIR/diffmodel.h \
     $$ACP_SOURCE_DIR/configurationmodel.h \
     $$ACP_SOURCE_DIR/konfiguration.h \
+    $$ACP_SOURCE_DIR/terminalpolicy.h \
+    $$ACP_SOURCE_DIR/hemmelighedsfilter.h \
     $$ACP_SOURCE_DIR/selftest.h

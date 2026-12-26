@@ -35,12 +35,19 @@ HEMMELIG_NØGLE = re.compile(
     r"api[_-]?key|token|authorization|cookie|secret|password|passwd|credential", re.I
 )
 HEMMELIGE_MØNSTRE = (
-    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
-    re.compile(r"gho_[A-Za-z0-9]{20,}"),
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),
-    re.compile(r"Bearer\s+[A-Za-z0-9._-]+", re.I),
-    re.compile(r"BEGIN [A-Z ]*PRIVATE KEY"),
+    re.compile(r"gh[pouhr]_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"sk-[A-Za-z0-9_-]{20,}"),
+    re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
+    re.compile(r"Bearer\s+[A-Za-z0-9._~-]+", re.I),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"),
+    re.compile(
+        r"(MISTRAL_API_KEY|GH_TOKEN|GITHUB_TOKEN|API_KEY|ACCESS_TOKEN|SECRET_KEY|TOKEN)"
+        r"\s*[:=]\s*(?!\[FILTRERET\])[^\s]+",
+        re.I,
+    ),
 )
 
 

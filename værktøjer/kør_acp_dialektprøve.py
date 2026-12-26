@@ -15,9 +15,14 @@ def main():
                         help="Kør initialize → session/new → session/load uden prompt.")
     parser.add_argument("--selvtest-skaermbillede-med-edit", action="store_true",
                         help="Kør PNG → præcis edit → allow_once → verificeret fil → end_turn med streng policy.")
+    parser.add_argument("--selvtest-terminal", action="store_true",
+                        help="Kør read-only bash/read_file med to korrelerede allow_once og end_turn.")
     args = parser.parse_args()
-    if args.kun_genoptagelse and args.selvtest_skaermbillede_med_edit:
-        parser.error("--kun-genoptagelse og --selvtest-skaermbillede-med-edit kan ikke kombineres")
+    valgte = sum(bool(v) for v in (args.kun_genoptagelse,
+                                  args.selvtest_skaermbillede_med_edit,
+                                  args.selvtest_terminal))
+    if valgte > 1:
+        parser.error("Genoptagelse, skærmbillede og terminal kan ikke kombineres")
     root = Path(__file__).resolve().parents[1]
     agent = args.agent or shutil.which("vibe-acp")
     if not agent:
@@ -66,6 +71,8 @@ def main():
                 command.append("--kun-genoptagelse")
             if args.selvtest_skaermbillede_med_edit:
                 command.append("--selvtest-skaermbillede-med-edit")
+            if args.selvtest_terminal:
+                command.append("--selvtest-terminal")
             result = subprocess.run(command, cwd=build, env=env, check=False)
             return result.returncode
     except subprocess.CalledProcessError as error:

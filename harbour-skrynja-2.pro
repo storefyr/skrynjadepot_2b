@@ -22,6 +22,8 @@ SOURCES += \
     kilder/diffmodel.cpp \
     kilder/configurationmodel.cpp \
     kilder/konfiguration.cpp \
+    kilder/terminalpolicy.cpp \
+    kilder/hemmelighedsfilter.cpp \
     kilder/selftest.cpp
 
 HEADERS += \
@@ -40,6 +42,8 @@ HEADERS += \
     kilder/diffmodel.h \
     kilder/configurationmodel.h \
     kilder/konfiguration.h \
+    kilder/terminalpolicy.h \
+    kilder/hemmelighedsfilter.h \
     kilder/selftest.h
 
 OTHER_FILES += \

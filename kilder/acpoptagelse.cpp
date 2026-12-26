@@ -11,6 +11,8 @@
 
 #include "acpmessage.h"
 #include "acpprotokol.h"
+#include "hemmelighedsfilter.h"
+#include "konfiguration.h"
 
 namespace {
 
@@ -37,12 +39,7 @@ QSet<QString> tekstNoegler()
 
 QString sanerString(QString value)
 {
-    value.replace(QRegExp("ghp_[A-Za-z0-9]{20,}"), "[FILTRERET]");
-    value.replace(QRegExp("gho_[A-Za-z0-9]{20,}"), "[FILTRERET]");
-    value.replace(QRegExp("sk-[A-Za-z0-9]{20,}"), "[FILTRERET]");
-    value.replace(QRegExp("Bearer\\s+[A-Za-z0-9._-]+", Qt::CaseInsensitive), "Bearer [FILTRERET]");
-    value.replace(QRegExp("eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}"), "[FILTRERET]");
-    return value;
+    return Hemmelighedsfilter::filtrer(value);
 }
 
 }
@@ -54,8 +51,8 @@ bool AcpOptagelse::erAarch64Arkitektur(const QString& arkitektur)
 
 AcpOptagelse::AcpOptagelse(const QString& udfil, QObject* parent)
     : AcpOptagelse(udfil,
-                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "enhed" : "sandkasse",
-                   erAarch64Arkitektur(QSysInfo::currentCpuArchitecture()) ? "Jolla Phone 2026" : "ikke en enhedsoptagelse",
+                   Konfiguration::instance()->exactDevicePresent() ? "enhed" : "sandkasse",
+                   Konfiguration::instance()->exactDevicePresent() ? "Jolla Phone 2026" : "ikke en enhedsoptagelse",
                    parent)
 {
 }
