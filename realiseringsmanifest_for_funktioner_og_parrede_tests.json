@@ -49,7 +49,7 @@
       "genoptagelse": "grøn — ACP_GENOPTAGELSE_OK session/load=OK uden prompt",
       "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd",
       "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash",
-      "funktion25_read_only": "lokal reel C++-harness grøn mod vibe-acp 3.2.9 og mistral-5-0-flash med ACP_DIALEKT_TERMINAL_READ_ONLY_OK, to korrelerede allow_once, completed bash/read_file og end_turn; kørsel 2026-12-26T11:03:59 målte exact_enhed=false, os_id=debian, x86_64 og oprindelse=sandkasse med ACP-SHA-256 a542ee738d68e4430328494796705cae24e0acdfa8794a1ada0f6d5ae679cbc3 og verdict-SHA-256 47d389d6a9e5f0b8d93c980c620ff5c9a4d3bf9a494184fdb737992b486dfda2; optagelsen er ikke importeret som enhedsdata"
+      "funktion25_read_only": "lokal reel C++-harness grøn mod vibe-acp 3.2.9 og mistral-5-0-flash med ACP_DIALEKT_TERMINAL_READ_ONLY_OK, to korrelerede allow_once, completed bash/read_file og end_turn; kørsel 2026-12-26T11:03:59 målte exact_enhed=false, os_id=debian, x86_64 og oprindelse=sandkasse med ACP-SHA-256 a542ee738d68e4430328494796705cae24e0acdfa8794a1ada0f6d5ae679cbc3 og verdict-SHA-256 47d389d6a9e5f0b8d93c980c620ff5c9a4d3bf9a494184fdb737992b486dfda2; ordinær CI-kørsel 51963312544 er grøn for samme read-only-kæde; optagelsen er ikke importeret som enhedsdata"
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
@@ -1847,7 +1847,35 @@
           "forventet_uddata": "uautoriserede kald og output før tilladelse afvises; read-only bash/read_file har hver sin allow_once; --selvtest-terminal exit=0 før, under og efter; ingen adgangstokens eller nøgler i log eller depot"
         }
       ],
-      "status": "Alle lokale adfærdsprøver, den isolerede enhedsscript-suite og reel latest-agent C++-harness er grønne. CI, Qt 5.6/Sailfish SDK-målbyg, fysisk enhedskørsel og manuel saneringskontrol afventer. Ingen release eller tag er oprettet.",
+      "automatisering": {
+        "script": "værktøjer/gennemfør_funktion25_enhedsprøve.sh",
+        "script_sha256": "4f853087d5dc46baa98536fb16a6e9b2f0ada62c4d3995c7977b2da2cfa60252",
+        "standardkommando": "bash gennemfør_funktion25_enhedsprøve.sh fra scriptmappen",
+        "standardkilde": "Indbygget run-ID 51963312631, artefakt MIDLERTIDIG-funktion25-read-only-rpm, RPM-navn harbour-skrynja-2-99.0.8-1.aarch64.rpm og SHA-256 64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454; ingen depotrod eller manifest kræves",
+        "lokal_fallback": "bash gennemfør_funktion25_enhedsprøve.sh --artefakt <sti>",
+        "resultatmappe": "$HOME/funktion25-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, hoved- og pre/post-verdict, acp.json, funktion25-readonly.txt og programmellogs",
+        "manuel_grænse": "Manuel saneringskontrol og tilbageførsel kræves fortsat. Scriptet importerer ikke fixtures og pusher ikke; syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.",
+        "parrede_prøver": "tests/proeve_funktion25_enhedsautomatisering.py og slots i TestTilladelsesdialog for korreleret bash/read_file, to uafhængige tilladelser, output før tilladelse, uventede værktøjer, normal GUI, præcis enhedsspærre og flagkombination",
+        "målt_resultat": "FUNKTION25_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, præcis enhedsafvisning, pre/post-fejl, manglende andet permission, output før tilladelse, allow_always, forkert værktøj, klient-FS, sandkasse og hemmelig agentrespons",
+        "midlertidig_enhedsartefakt": {
+          "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
+          "kilde_indskrivning": "83d5dae051db1900a4b6a389b4f555dd074f4d7c",
+          "ordinær_portkørsel": "51963312544",
+          "ci_kørsel": "51963312631",
+          "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/51963312631",
+          "artefakt_id": "17917923117",
+          "artefakt_navn": "MIDLERTIDIG-funktion25-read-only-rpm",
+          "rpm_fil": "harbour-skrynja-2-99.0.8-1.aarch64.rpm",
+          "rpm_sha256": "64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454",
+          "rpm_størrelse_bytes": 254943,
+          "artefaktlevetid_dage": 1,
+          "udløber": "2026-12-27T14:53:05Z",
+          "release_eller_tag": false,
+          "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 99.0.8-1 aarch64; 15 medlemmer; QML-filer er byte-identiske; ELF er ARM aarch64 og linker til libsailfishapp.so.1 og Qt 5; binæren indeholder --selvtest-terminal, builtin_read_file_modus, exact_enhed, terminalPolicyAktiv, VIBE_TOOLS__BASH__ALLOWLIST, VIBE_TOOLS__READ_FILE__PERMISSION, mistral-5-0-flash, allow_once, filePath, read_file, Jolla Phone 2026, sailfishos og Begge kald er obligatoriske; file_system.read_file-prompten er fraværende",
+          "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
+        }
+      },
+      "status": "Lokale adfærdsprøver, isoleret enhedsscript-suite og reel latest-agent C++-harness er grønne. Ordinær CI 51938881372 og 51963312544 samt Qt 5.6/Sailfish SDK-kørsel 51963312631 er grønne. Fysisk enhedskørsel og manuel saneringskontrol afventer. Ingen release eller tag er oprettet.",
       "passerer": false
     }
   ]
