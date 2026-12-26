@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25s read-only-trin er også enhedsverificeret med 99.0.9-1 og fixture jolla_phone_2026_funktion25_99009.json. Release v1.1.0 blev publiceret efter grøn kørsel 51989129185, men den efterfølgende fænomenologiske validering fandt manglende input-rensning og kronologisk tråd. Efter rettelse og målrettet processtop målte den midlertidige 1.1.1-artefakt prompt-rensning ved to runder, agentsvar og bevaret første udveksling på Jolla Phone 2026; funktion 4 er derfor igen true. Send-knappen og skærmbilledknappen er ikke separat målt, og ingen v1.1.1-release eller tag er oprettet endnu.",
+    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25s read-only-trin er også enhedsverificeret med 99.0.9-1 og fixture jolla_phone_2026_funktion25_99009.json. Release v1.1.0 blev publiceret efter grøn kørsel 51989129185, men den efterfølgende fænomenologiske validering fandt manglende input-rensning og kronologisk tråd. Efter rettelse og målrettet processtop målte den midlertidige 1.1.1-artefakt prompt-rensning ved to runder, agentsvar og bevaret første udveksling på Jolla Phone 2026; funktion 4 er derfor igen true. Send-knappen og skærmbilledknappen er ikke separat målt. Release v1.1.1 er publiceret fra main c80da37fe24928a766dc5d7f54e175a0460467a8 efter grøn kørsel 52018265398 med RPM-SHA-256 65250068f6787b3968b7b7d8b66611093586c5cb95c426387af01867c65c40d2; release-binær og QML er byte-identiske med den enhedsvaliderede midlertidige artefakt.",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.9",
@@ -787,7 +787,21 @@
         "skærmbilledknap_målt": false,
         "proces_forløb": "De indledende false-målinger gengav sig ikke efter målrettet stop af app-PID 43986 og agent-PID 49925 samt ren start. Appen kørte via booster-silica-qt5, og en ny single-instance-invoker var observeret. Procesgenbrug er en sandsynlig medvirkende årsag, men ikke bevist som eneste årsag."
       },
-      "status": "Fænomenologisk validering af release v1.1.0 fandt manglende rensning af promptfeltet og ingen kronologisk tråd. Efter rettelse, målrettet processtop og ren start målte enheden prompt_renset_ved_retur=true, prompt_renset_ved_anden_runde=true, agentsvar_modtaget=true og første_udveksling_bevaret=true. Host-suite, ordinær CI og SDK-artefakt 17929994957 er grønne. Send-knappen og skærmbilledknappen er ikke separat målt. Funktionen er dermed passerer=true for de observerede fænomener.",
+      "release": {
+        "version": "v1.1.1",
+        "tag_commit": "c80da37fe24928a766dc5d7f54e175a0460467a8",
+        "ci_kørsel": "52018265398",
+        "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/52018265398",
+        "release_url": "https://github.com/storefyr/skrynjadepot_2b/releases/tag/v1.1.1",
+        "rpm_fil": "harbour-skrynja-2-1.1.1-1.aarch64.rpm",
+        "rpm_sha256": "65250068f6787b3968b7b7d8b66611093586c5cb95c426387af01867c65c40d2",
+        "rpm_størrelse_bytes": 261920,
+        "binær_sha256": "872fa4e06f8cea38bf801f2cea61ae5e2a89eea72b4018866f6350664a021dc7",
+        "qml_sha256": "8cf5faf74df6c62487bde6e09d5e893c716b1029c6ad0b0a2628a2d328e55333",
+        "binær_og_qml_identisk_med_enhedsvalideret_artefakt": true,
+        "verifikation": "Release-workflowet er grønt for host, seneste agent, enhedsoptagelser, Qt 5.6/Sailfish SDK og publicering. RPM har 15 medlemmer og 13 regulære filer; binær og StartSide.qml er byte-identiske med den midlertidige artefakt, som bestod den fysiske validering, og alle syv QML-filer matcher main."
+      },
+      "status": "Fænomenologisk validering af release v1.1.0 fandt manglende rensning af promptfeltet og ingen kronologisk tråd. Efter rettelse, målrettet processtop og ren start målte enheden prompt_renset_ved_retur=true, prompt_renset_ved_anden_runde=true, agentsvar_modtaget=true og første_udveksling_bevaret=true. Host-suite, ordinær CI og SDK-artefakt 17929994957 er grønne. Send-knappen og skærmbilledknappen er ikke separat målt. Funktionen er dermed passerer=true for de observerede fænomener. Release v1.1.1 er publiceret efter grøn kørsel 52018265398 med RPM-SHA-256 65250068f6787b3968b7b7d8b66611093586c5cb95c426387af01867c65c40d2; release-binær og QML er byte-identiske med den enhedsvaliderede artefakt.",
       "passerer": true
     },
     {
