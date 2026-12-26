@@ -34,7 +34,7 @@
   },
   "acp_dialektspærre": {
     "sigte": "Skrynjaprogram_2b kommunikerer altid samme ACP-dialekt som den seneste vibe-acp; afvigelser opdages før målbyg og release mod både seneste agent og sanerede enhedsoptagelser.",
-    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25s read-only-trin er også enhedsverificeret med 99.0.9-1 og fixture jolla_phone_2026_funktion25_99009.json, og ingen ny release eller tag er autoriseret.",
+    "status": "realiseret, integreret, publiceret og enhedsverificeret — release v1.0.21 er publiceret efter grøn kørsel 50665419879 og installeret på Jolla Phone 2026 med exitkode 0 for både pkcon og selvtest samt resultat pass med enhedens tidsstempel 2026-12-22T12:59:38; funktion 24 er nu også enhedsverificeret med 99.0.7-1 og den kontrollerede fixture jolla_phone_2026_funktion24_99007.json. CI-kørsel 51929908766 er grøn for host, seneste agent og begge enhedsoptagelser. Funktion 25s read-only-trin er også enhedsverificeret med 99.0.9-1 og fixture jolla_phone_2026_funktion25_99009.json. Release v1.1.0 blev publiceret efter grøn kørsel 51989129185, men den efterfølgende fænomenologiske validering fandt manglende input-rensning og kronologisk tråd; funktion 4 er derfor midlertidigt false indtil rettelse og ny enhedsvalidering.",
     "seneste_agent": {
       "installation": "uv tool install \"mistral-vibe@latest\"",
       "målt_version": "3.2.9",
@@ -723,12 +723,12 @@
     {
       "id": "prompt_og_svar",
       "navn": "Prompt og svar",
-      "beskrivelse": "Efter initialize sendes session/new med cwd, derefter session/prompt med prompten som content-blokke; agentens session/update med agent_message_chunk akkumuleres løbende til lastText; svar korreleres på request-id; end_turn-notifikationen afslutter runden. Samtalemodellen eksponerer tekst, runde og status til QML.",
+      "beskrivelse": "Efter initialize sendes session/new med cwd, derefter session/prompt med prompten som content-blokke; agentens session/update med agent_message_chunk akkumuleres løbende til lastText; svar korreleres på request-id; end_turn-notifikationen afslutter runden. Samtalemodellen eksponerer tekst, runde og status til QML. Brugerens prompt og agentens svar bevares desuden som en kronologisk messages-liste til QML, mens lastText fortsat kun er det aktuelle agentsvar; promptfeltet renses ved afsendelse.",
       "filer": [
         "kilder/acpclient.h",
         "kilder/acpclient.cpp",
-        "kilder/samtalemodel.h",
-        "kilder/samtalemodel.cpp"
+        "kilder/conversationmodel.h",
+        "kilder/conversationmodel.cpp"
       ],
       "parret_test": {
         "testfil": "tests/proeve_prompt_og_svar.cpp",
@@ -737,6 +737,7 @@
           "session_new_payload_cwd",
           "prompt_payload_content_blokke",
           "chunk_akkumuleres_til_lastText",
+          "traad_beholder_beskeder_i_raekkefolge",
           "svar_korreleres_paa_request_id",
           "end_turn_afslutter_runde",
           "messageSent_kun_ved_faktisk_skrevet"
@@ -758,7 +759,26 @@
           "forventet_uddata": "1"
         }
       ],
-      "passerer": true
+      "midlertidig_enhedsartefakt": {
+        "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — workflow og markør fjernes igen i samme oprydningsindskrivning som artefaktmetadata",
+        "enhedsresultat": "Fysisk genmåling af prompt-rensning og kronologisk tråd afventer på Jolla Phone 2026.",
+        "kilde_indskrivning": "05cd1070f0b6ba2df50994f453463b29befa2a7d",
+        "ordinær_portkørsel": "51994570595",
+        "ci_kørsel": "51994570628",
+        "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/51994570628",
+        "artefakt_id": "17929994957",
+        "artefakt_navn": "MIDLERTIDIG-samtaletraad-rpm",
+        "rpm_fil": "harbour-skrynja-2-1.1.1-1.aarch64.rpm",
+        "rpm_sha256": "f7f7014958dfdd00cd855c79648d1944b15866602132a3af6dab853c495a6398",
+        "rpm_størrelse_bytes": 261927,
+        "artefaktlevetid_dage": 1,
+        "udløber": "2026-12-27T19:12:39Z",
+        "release_eller_tag": false,
+        "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 1.1.1-1 aarch64; zstd/cpio med 15 medlemmer og 13 regulære filer; syv QML-filer er byte-identiske med den rettede kilde; ELF er ARM aarch64 med Qt 5/Sailfish-links; binæren indeholder conversationMessages, addUserMessage og de tidligere funktion 24/25-strenge; file_system.read_file-prompten er fraværende",
+        "fjernelse": ".github/workflows/midlertidig_samtaletraad_rpm.yml og midlertidig_samtaletraad_rpm.marker fjernes i oprydningsindskrivningen efter den målte artefaktkørsel"
+      },
+      "status": "Fænomenologisk validering af release v1.1.0 fandt manglende rensning af promptfeltet og ingen kronologisk tråd. Regressionstests er målt røde før rettelsen. Rettet kilde har grøn host-suite og ordinær CI samt verificeret midlertidig SDK-artefakt 17929994957 med RPM-SHA-256 f7f7014958dfdd00cd855c79648d1944b15866602132a3af6dab853c495a6398; funktionen forbliver false indtil artefakten er installeret og de to fænomener er genmålt på enheden.",
+      "passerer": false
     },
     {
       "id": "genoptagelse_af_samtale",
@@ -1246,7 +1266,8 @@
           "acpclient_er_tynd_facade",
           "fem_modeller_uden_acpclient_ejerskab",
           "q_properties_uenaendret_for_qml",
-          "eksisterende_model_tests_stadig_groenne"
+          "eksisterende_model_tests_stadig_groenne",
+          "startside_renser_input_og_viser_traad"
         ],
         "fixtures": [],
         "bemærkning": "Prøven indskrives før ændringen i src/acpclient.cpp; QtTest uden Silica"
