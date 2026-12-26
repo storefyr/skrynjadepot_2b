@@ -49,7 +49,7 @@
       "genoptagelse": "grøn — ACP_GENOPTAGELSE_OK session/load=OK uden prompt",
       "rettet_dialektfejl": "session/load uden cwd gav -32602 Invalid params; AcpSession gemmer og medsender nu sessionens cwd",
       "funktion24_edit": "grøn med én korreleret allow_once, ét completed edit, korrekt fil og stopReason=end_turn mod mistral-5-0-flash",
-      "funktion25_read_only": "lokal reel C++-harness grøn mod vibe-acp 3.2.9 og mistral-5-0-flash med ACP_DIALEKT_TERMINAL_READ_ONLY_OK, to korrelerede allow_once, completed bash/read_file og end_turn; kørsel 2026-12-26T11:03:59 målte exact_enhed=false, os_id=debian, x86_64 og oprindelse=sandkasse med ACP-SHA-256 a542ee738d68e4430328494796705cae24e0acdfa8794a1ada0f6d5ae679cbc3 og verdict-SHA-256 47d389d6a9e5f0b8d93c980c620ff5c9a4d3bf9a494184fdb737992b486dfda2; ordinær CI-kørsel 51963312544 er grøn for samme read-only-kæde; optagelsen er ikke importeret som enhedsdata"
+      "funktion25_read_only": "lokal reel C++-harness grøn mod vibe-acp 3.2.9 og mistral-5-0-flash med ACP_DIALEKT_TERMINAL_READ_ONLY_OK, to korrelerede allow_once, completed bash/read_file og end_turn; kørsel 2026-12-26T11:03:59 målte exact_enhed=false, os_id=debian, x86_64 og oprindelse=sandkasse med ACP-SHA-256 a542ee738d68e4430328494796705cae24e0acdfa8794a1ada0f6d5ae679cbc3 og verdict-SHA-256 47d389d6a9e5f0b8d93c980c620ff5c9a4d3bf9a494184fdb737992b486dfda2; ordinær CI-kørsel 51963312544 og 51967859704 er grønne for samme read-only-kæde; optagelsen er ikke importeret som enhedsdata"
     },
     "enhedsoptagelser": {
       "maskinel": "Jolla Phone 2026",
@@ -1850,15 +1850,33 @@
       ],
       "automatisering": {
         "script": "værktøjer/gennemfør_funktion25_enhedsprøve.sh",
-        "script_sha256": "e7caf46a7a51ac2833d43385a6a6bd74e204a89c8cac20d1d745df8ab05fe828",
+        "script_sha256": "7a55324ae1145fca446c27c96d192063b881ec022fbe13af39429a38a682f099",
         "standardkommando": "bash gennemfør_funktion25_enhedsprøve.sh fra scriptmappen",
-        "standardkilde": "Indbygget run-ID 51963312631, artefakt MIDLERTIDIG-funktion25-read-only-rpm, RPM-navn harbour-skrynja-2-99.0.8-1.aarch64.rpm og SHA-256 64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454; ingen depotrod eller manifest kræves",
+        "standardkilde": "Indbygget run-ID 51967859755, artefakt MIDLERTIDIG-funktion25-read-only-rpm, RPM-navn harbour-skrynja-2-99.0.9-1.aarch64.rpm og SHA-256 d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3; ingen depotrod eller manifest kræves",
         "lokal_fallback": "bash gennemfør_funktion25_enhedsprøve.sh --artefakt <sti>",
         "resultatmappe": "$HOME/funktion25-resultat-<UTC-tidsstempel> eller --udmappe <sti>; evaluering.json, hoved- og pre/post-verdict, acp.json, funktion25-readonly.txt og programmellogs",
         "manuel_grænse": "Manuel saneringskontrol og tilbageførsel kræves fortsat. Scriptet importerer ikke fixtures og pusher ikke; syntetiske data og sandkasseoptagelser må ikke omdøbes til enhedsdata.",
         "parrede_prøver": "tests/proeve_funktion25_enhedsautomatisering.py og slots i TestTilladelsesdialog for korreleret bash/read_file, to uafhængige tilladelser, output før tilladelse, uventede værktøjer, normal GUI, præcis enhedsspærre, målt Jolla/JP2601-identitet, negative forvekslelige identiteter, app/script-identitetsuoverensstemmelse og flagkombination",
         "målt_resultat": "FUNKTION25_ENHEDSAUTOMATISERING_OK for isoleret enkeltfilkørsel, standarddownload, lokal artefakt, checksumafvisning, målt MT6858/Jolla/JP2601-identitet, generisk MT6858 og seks yderligere forvekslelige identiteter, app/script-uoverensstemmelse, pre/post-fejl, manglende andet permission, output før tilladelse, allow_always, forkert værktøj, klient-FS, sandkasse og hemmelig agentrespons",
         "midlertidig_enhedsartefakt": {
+          "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
+          "enhedsresultat": "Fysisk installation og funktion 25-kørsel afventer. Artefakten er ikke installeret, og manuel saneringskontrol er ikke udført.",
+          "kilde_indskrivning": "dd8e5de0e9dbc3fd01badb7fa06c1d124208216c",
+          "ordinær_portkørsel": "51967859704",
+          "ci_kørsel": "51967859755",
+          "ci_url": "https://github.com/storefyr/skrynjadepot_2b/actions/runs/51967859755",
+          "artefakt_id": "17919043705",
+          "artefakt_navn": "MIDLERTIDIG-funktion25-read-only-rpm",
+          "rpm_fil": "harbour-skrynja-2-99.0.9-1.aarch64.rpm",
+          "rpm_sha256": "d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3",
+          "rpm_størrelse_bytes": 260757,
+          "artefaktlevetid_dage": 1,
+          "udløber": "2026-12-27T15:30:19Z",
+          "release_eller_tag": false,
+          "verifikation": "RPM v3.0 bin AArch64 og pakkenavn harbour-skrynja-2 99.0.9-1 aarch64; zstd/cpio med 15 medlemmer og 13 regulære filer; syv QML-filer er byte-identiske; ELF er ARM aarch64 og linker til libsailfishapp.so.1 og Qt 5; binæren indeholder --selvtest-terminal, builtin_read_file_modus, exact_enhed, terminalPolicyAktiv, VIBE_TOOLS__BASH__ALLOWLIST, VIBE_TOOLS__READ_FILE__PERMISSION, mistral-5-0-flash, allow_once, filePath, read_file, Jolla Phone 2026, sailfishos, Begge kald er obligatoriske, MT6858, JP2601, ro.product.brand, ro.product.device, ro.product.manufacturer, ro.product.model, ro.hardware, mediatek,MT6858, maskinel_identitet og maskinelIdentitet; file_system.read_file-prompten er fraværende",
+          "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
+        },
+        "forrige_enhedsartefakt": {
           "status": "MIDLERTIDIG ARTEFAKT VERIFICERET — den midlertidige workflow og markør er fjernet igen i samme oprydningsindskrivning som scriptets endelige metadata",
           "enhedsresultat": "99.0.8 blev ikke installeret eller agentkørt fra den afviste enhedskommando; scriptet stoppede før download med FUNKTION25_FEJL=forkert maskinelmodel: MT6858. Den efterfølgende read-only identitetsmåling dokumenterede Jolla/JP2601-kombinationen og ligger til grund for den rettede port.",
           "kilde_indskrivning": "83d5dae051db1900a4b6a389b4f555dd074f4d7c",
@@ -1877,7 +1895,7 @@
           "fjernelse": ".github/workflows/midlertidig_funktion25_read_only_rpm.yml og midlertidig_funktion25_read_only_rpm.marker er fjernet i oprydningsindskrivningen efter den målte artefaktkørsel"
         }
       },
-      "status": "Lokale adfærdsprøver, isoleret enhedsscript-suite og reel latest-agent C++-harness er grønne. Den fysiske identitetsmåling har dokumenteret Jolla/JP2601/MT6858-kombinationen, og den rettede port er implementeret med positive og negative prøver. 99.0.8 stoppede før installation på den gamle modelport. Ny CI, Qt 5.6/Sailfish SDK-artefakt, fysisk funktion 25-kørsel og manuel saneringskontrol afventer. Ingen release eller tag er oprettet.",
+      "status": "Lokale adfærdsprøver, isoleret enhedsscript-suite og reel latest-agent C++-harness er grønne. Ordinær CI 51967232129 og 51967859704 samt Qt 5.6/Sailfish SDK-kørsel 51967859755 er grønne for den rettede identitetsport. 99.0.9-1 er bygget og indholdsverificeret som midlertidig artefakt 17919043705. Fysisk funktion 25-kørsel og manuel saneringskontrol afventer. 99.0.8 stoppede før installation på den gamle modelport. Ingen release eller tag er oprettet.",
       "passerer": false
     }
   ]

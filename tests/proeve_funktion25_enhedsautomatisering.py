@@ -303,10 +303,10 @@ def hoved():
     assert "git push" not in tekst
     assert "tests/fixtures/acp_sessioner" not in tekst
     assert "UDSKIFT_MED" not in tekst
-    assert "51963312631" in tekst
+    assert "51967859755" in tekst
     assert "MIDLERTIDIG-funktion25-read-only-rpm" in tekst
-    assert "harbour-skrynja-2-99.0.8-1.aarch64.rpm" in tekst
-    assert "64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454" in tekst
+    assert "harbour-skrynja-2-99.0.9-1.aarch64.rpm" in tekst
+    assert "d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3" in tekst
     assert "exact_enhed" in tekst
     assert "maskinel_identitet" in tekst
     assert "ro.product.device" in tekst

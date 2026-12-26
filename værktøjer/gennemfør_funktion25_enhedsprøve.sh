@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
-RUN_ID=${SKRYNJA_RUN_ID:-"51963312631"}
+RUN_ID=${SKRYNJA_RUN_ID:-"51967859755"}
 ARTEFAKT=${SKRYNJA_ARTEFAKT:-"MIDLERTIDIG-funktion25-read-only-rpm"}
-RPM_NAME=${SKRYNJA_RPM_NAME:-"harbour-skrynja-2-99.0.8-1.aarch64.rpm"}
-RPM_SHA=${SKRYNJA_RPM_SHA256:-"64aac4d10638c3d45077fee44494063a03f21e876ce7031f37c4d1292196e454"}
+RPM_NAME=${SKRYNJA_RPM_NAME:-"harbour-skrynja-2-99.0.9-1.aarch64.rpm"}
+RPM_SHA=${SKRYNJA_RPM_SHA256:-"d93797c9a93291d485780b2b31a5e6e9649dc731db4ed1afb46391544a06a3f3"}
 REPO=${SKRYNJA_REPO:-"storefyr/skrynjadepot_2b"}
 PROGRAM_BIN=${SKRYNJA_PROGRAM_BIN:-"/usr/bin/harbour-skrynja-2"}
 PROGRAM_DATA=${SKRYNJA_PROGRAM_DATA:-"$HOME/.local/share/harbour/harbour-skrynja-2"}
