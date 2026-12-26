@@ -1,0 +1,13 @@
+MIDLERTIDIG OMGÅELSE — verifikation af prompt-rensning og kronologisk samtaletråd
+
+Formål: Kun at bygge kilden som aarch64-RPM i Qt 5.6/Sailfish SDK via GitHub Actions, så de to fænomenologiske fejl kan genmåles på Jolla Phone 2026.
+
+Bygget starter først, når den ordinære workflow for samme commit har målt success for byggeværtsprøvesuite, seneste vibe-acp og sanerede enhedsoptagelser. Der findes ingen manuel dispatch i denne midlertidige workflow.
+
+Denne markør og .github/workflows/midlertidig_samtaletraad_rpm.yml er midlertidige og skal fjernes fra grenen umiddelbart efter den målte artefaktkørsel. Ingen release, intet tag og ingen ændring af den blivende release-workflow må oprettes.
+
+Artefakt: MIDLERTIDIG-samtaletraad-rpm
+Artefaktlevetid: 1 dag
+Midlertidig RPM-version: 1.1.1
+
+Fysisk enhedsvalidering er ikke udført. Funktion 4 prompt_og_svar har fortsat passerer: false. Øvrige funktioner er uændrede.
