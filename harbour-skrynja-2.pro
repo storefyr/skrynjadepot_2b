@@ -56,9 +56,9 @@ desktop.files = harbour-skrynja-2.desktop
 desktop.path = /usr/share/applications
 INSTALLS += desktop
 
-qml.files = qml/harbour-skrynja-2.qml
+qml.files = qml/harbour-skrynja-2.qml qml/Funktion24Selvtest.qml
 qml.path = /usr/share/harbour-skrynja-2/qml
-qmlpages.files = qml/pages/StartSide.qml qml/pages/TilladelsesDialog.qml qml/pages/DiffVisning.qml qml/pages/KonfigurationsSide.qml
+qmlpages.files = qml/pages/StartSide.qml qml/pages/TilladelsesDialog.qml qml/pages/DiffVisning.qml qml/pages/KonfigurationsSide.qml qml/pages/Funktion24TestSide.qml
 qmlpages.path = /usr/share/harbour-skrynja-2/qml/pages
 INSTALLS += qml qmlpages
 

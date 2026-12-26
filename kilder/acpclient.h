@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QList>
 #include <QObject>
+#include <QStringList>
 #include <QVariantList>
 
 #include "acpmessage.h"
@@ -70,6 +71,10 @@ public:
     Q_INVOKABLE bool declinePermission();
     Q_INVOKABLE void sessionCancel();
     Q_INVOKABLE void stopAgent();
+    void setKlientFiladgangAktiveret(bool aktiv);
+    void setAktiveredeAgentVaerktoejer(const QStringList& vaerktoejer);
+    void svarFilrequest(qint64 id, const QJsonObject& result,
+                        int fejlKode = 0, const QString& fejl = QString());
     PermissionModel* permissionModel() const;
     QVariantMap pendingPermission() const;
     int permissionCount() const;
@@ -91,12 +96,18 @@ signals:
     void initializeResponse(const QJsonObject& result);
     void sessionCreated(const QString& sessionId);
     void configOptionResponded(QJsonObject result);
+    void promptResponded(const QString& stopReason);
     void roundFinished();
     void historyChanged();
     void toolCallsChanged();
+    void toolCallObserved(const QJsonObject& update);
+    void toolCallObservedForSession(const QJsonObject& update, const QString& sessionId);
     void conversationChanged();
     void permissionRequested();
     void permissionChanged();
+    void fsReadTextFileRequested(qint64 requestId, const QJsonObject& params);
+    void fsWriteTextFileRequested(qint64 requestId, const QJsonObject& params);
+    void unsupportedRequestReceived(qint64 requestId, const QString& method);
     void agentDied(int kode);
     void diffsChanged();
     void outputsChanged();
@@ -123,6 +134,8 @@ protected:
     ConfigurationModel* m_configModel;
     QString m_lastError;
     QVariantList m_configOptions;
+    bool m_klientFiladgangAktiveret;
+    bool m_filrequestBesvaret;
 
 protected slots:
     void receiveLine(const QByteArray& line);
@@ -135,6 +148,8 @@ private slots:
     void onInitializeResponded(const QJsonObject& result);
     void onPromptStarted();
     void onPermissionRequest(qint64 requestId, const QJsonObject& params);
+    void onFsReadTextFileRequest(qint64 requestId, const QJsonObject& params);
+    void onFsWriteTextFileRequest(qint64 requestId, const QJsonObject& params);
     void onAgentMessageChunk(const QString& text);
     void onToolCallAdded(const QString& toolCallId, const QString& title, const QString& status);
     void onToolCallUpdated(const QString& toolCallId, const QString& status, const QString& title);

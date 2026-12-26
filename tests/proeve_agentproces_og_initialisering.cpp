@@ -1,8 +1,11 @@
 #include <QtTest/QtTest>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QHash>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcessEnvironment>
 #include <QSettings>
 
 #include "acpclient.h"
@@ -19,6 +22,7 @@ private slots:
     void initialize_payload_fs_tilladt_terminal_spaerret();
     void initialize_svar_parses_og_giver_config_options();
     void startfejl_giver_lastError_uden_haeng();
+    void procesmiljoe_begraenser_kun_naar_filter_saettes();
 };
 
 REGISTER_TEST(TestAgentprocesOgInitialisering)
@@ -95,6 +99,60 @@ void TestAgentprocesOgInitialisering::startfejl_giver_lastError_uden_haeng()
     client.agentProcess()->setAgentPath("/definitivt/ikke/eksisterende-agent");
     QVERIFY(!client.startAgent());
     QVERIFY(!client.lastError().isEmpty());
+}
+
+class MiljoeBevarelse
+{
+public:
+    MiljoeBevarelse()
+    {
+        const QStringList navne = QStringList() << "VIBE_ENABLED_TOOLS"
+                                                << "VIBE_ENABLE_MCP"
+                                                << "VIBE_ENABLE_CONNECTORS";
+        for (int i = 0; i < navne.size(); ++i) {
+            const QString& navn = navne.at(i);
+            const QByteArray kode = navn.toLatin1();
+            m_navne.append(navn);
+            m_havde.insert(navn, qEnvironmentVariableIsSet(kode.constData()));
+            m_vaerdier.insert(navn, qgetenv(kode.constData()));
+            qunsetenv(kode.constData());
+        }
+    }
+    ~MiljoeBevarelse()
+    {
+        for (int i = 0; i < m_navne.size(); ++i) {
+            const QString& navn = m_navne.at(i);
+            const QByteArray kode = navn.toLatin1();
+            if (m_havde.value(navn))
+                qputenv(kode.constData(), m_vaerdier.value(navn));
+            else
+                qunsetenv(kode.constData());
+        }
+    }
+private:
+    QStringList m_navne;
+    QHash<QString, bool> m_havde;
+    QHash<QString, QByteArray> m_vaerdier;
+};
+
+void TestAgentprocesOgInitialisering::procesmiljoe_begraenser_kun_naar_filter_saettes()
+{
+    MiljoeBevarelse bevarelse;
+    AgentProcess standard("/bin/sh", QStringList() << "-c" << "sleep 1");
+    QVERIFY(standard.start());
+    QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLED_TOOLS"));
+    QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLE_MCP"));
+    QVERIFY(!standard.process()->processEnvironment().contains("VIBE_ENABLE_CONNECTORS"));
+    QVERIFY(standard.stopAgent());
+
+    AgentProcess filtreret("/bin/sh", QStringList() << "-c" << "sleep 1");
+    filtreret.setAktiveredeVaerktoejer(QStringList() << "edit" << "file_system.edit");
+    QVERIFY(filtreret.start());
+    QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLED_TOOLS"),
+             QString("[\"edit\",\"file_system.edit\"]"));
+    QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLE_MCP"), QString("false"));
+    QCOMPARE(filtreret.process()->processEnvironment().value("VIBE_ENABLE_CONNECTORS"), QString("false"));
+    QVERIFY(filtreret.stopAgent());
 }
 
 #include "proeve_agentproces_og_initialisering.moc"

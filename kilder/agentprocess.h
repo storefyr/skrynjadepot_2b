@@ -15,6 +15,7 @@ public:
 
     QString agentPath() const;
     void setAgentPath(const QString& path);
+    void setAktiveredeVaerktoejer(const QStringList& vaerktoejer);
 
     bool start();
     bool stopAgent();
@@ -35,6 +36,7 @@ private:
     QString m_lastError;
     QString m_program;
     QStringList m_args;
+    QStringList m_aktiveredeVaerktoejer;
 };
 
 #endif

@@ -14,14 +14,24 @@
 
 namespace {
 
+QString normaliserTekstNoegle(const QString& key)
+{
+    QString normaliseret = key.toLower();
+    normaliseret.remove('_');
+    normaliseret.remove('-');
+    return normaliseret;
+}
+
 QSet<QString> tekstNoegler()
 {
     QSet<QString> keys;
     keys << "text" << "title" << "description" << "cwd" << "uri" << "url"
            << "data" << "diff" << "output" << "command" << "args" << "prompt"
-           << "sessionId" << "name" << "path" << "file" << "filename"
+           << "sessionid" << "name" << "path" << "file" << "filename"
            << "filepath" << "source" << "message" << "reason" << "hint"
-           << "details" << "stdout" << "stderr" << "updatedAt";
+           << "details" << "stdout" << "stderr" << "updatedat" << "content"
+           << "previouscontent" << "newtext" << "oldtext" << "filetext"
+           << "newstring" << "oldstring" << "rawinput" << "rawoutput";
     return keys;
 }
 
@@ -120,7 +130,7 @@ QJsonValue AcpOptagelse::sanerValue(const QJsonValue& value, const QString& key)
             return "saneret-session";
         if (key == "messageId" || key == "toolCallId")
             return sanerId(key, textValue);
-        if (tekst.contains(key))
+        if (tekst.contains(normaliserTekstNoegle(key)))
             return "[SANERET]";
         return sanerString(textValue);
     }

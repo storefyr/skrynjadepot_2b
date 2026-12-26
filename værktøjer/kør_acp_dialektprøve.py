@@ -13,7 +13,11 @@ def main():
     parser.add_argument("--agent", help="Absolut sti til vibe-acp; standard er PATH-opslag.")
     parser.add_argument("--kun-genoptagelse", action="store_true",
                         help="Kør initialize → session/new → session/load uden prompt.")
+    parser.add_argument("--selvtest-skaermbillede-med-edit", action="store_true",
+                        help="Kør PNG → præcis edit → allow_once → verificeret fil → end_turn med streng policy.")
     args = parser.parse_args()
+    if args.kun_genoptagelse and args.selvtest_skaermbillede_med_edit:
+        parser.error("--kun-genoptagelse og --selvtest-skaermbillede-med-edit kan ikke kombineres")
     root = Path(__file__).resolve().parents[1]
     agent = args.agent or shutil.which("vibe-acp")
     if not agent:
@@ -31,12 +35,6 @@ def main():
     if not qmake or not make:
         print("ACP_DIALEKT_FEJL: qmake og make skal være installeret", file=sys.stderr)
         return 2
-    version = subprocess.run([agent, "--version"], check=False, stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, text=True)
-    if version.returncode != 0:
-        print("ACP_DIALEKT_FEJL: agentens version kunne ikke aflæses", file=sys.stderr)
-        return version.returncode
-    print(version.stdout.strip().splitlines()[0])
     if not Path("/tmp").is_dir():
         print("ACP_DIALEKT_FEJL: /tmp findes ikke", file=sys.stderr)
         return 2
@@ -48,10 +46,17 @@ def main():
             env = os.environ.copy()
             env.update({
                 "HOME": str(home),
+                "VIBE_HOME": str(home / "vibe"),
                 "XDG_CONFIG_HOME": str(home / "config"),
                 "XDG_DATA_HOME": str(home / "data"),
                 "XDG_CACHE_HOME": str(home / "cache"),
             })
+            version = subprocess.run([agent, "--version"], check=False, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, env=env)
+            if version.returncode != 0:
+                print("ACP_DIALEKT_FEJL: agentens version kunne ikke aflæses", file=sys.stderr)
+                return version.returncode
+            print(version.stdout.strip().splitlines()[0])
             subprocess.run([qmake, str(root / "tests" / "acp_dialektprøve.pro")],
                            cwd=build, env=env, check=True)
             subprocess.run([make, "-j2"], cwd=build, env=env, check=True)
@@ -59,6 +64,8 @@ def main():
             command = [str(binary), agent]
             if args.kun_genoptagelse:
                 command.append("--kun-genoptagelse")
+            if args.selvtest_skaermbillede_med_edit:
+                command.append("--selvtest-skaermbillede-med-edit")
             result = subprocess.run(command, cwd=build, env=env, check=False)
             return result.returncode
     except subprocess.CalledProcessError as error:

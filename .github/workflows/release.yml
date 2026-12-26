@@ -69,6 +69,9 @@ jobs:
       - name: Kør genoptagelse uden prompt
         run: python3 "værktøjer/kør_acp_dialektprøve.py" --agent "$HOME/.local/bin/vibe-acp" --kun-genoptagelse
 
+      - name: Kør skærmbillede med præcis edit-tilladelse
+        run: python3 "værktøjer/kør_acp_dialektprøve.py" --agent "$HOME/.local/bin/vibe-acp" --selvtest-skaermbillede-med-edit
+
   acp_dialekt_enhedsoptagelser:
     name: ACP-dialekt — optagelser fra Jolla Phone 2026
     needs: byggevaertstest

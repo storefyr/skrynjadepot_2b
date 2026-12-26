@@ -20,6 +20,8 @@ public:
     static const QString kSessionUpdate;
     static const QString kEndTurn;
     static const QString kRequestPermission;
+    static const QString kFsReadTextFile;
+    static const QString kFsWriteTextFile;
 
     static int standardCap();
 
@@ -45,9 +47,14 @@ signals:
     void promptResponded(const QString& stopReason);
     void configOptionResponded(QJsonObject result);
     void permissionRequestReceived(qint64 requestId, const QJsonObject& params);
+    void fsReadTextFileRequested(qint64 requestId, const QJsonObject& params);
+    void fsWriteTextFileRequested(qint64 requestId, const QJsonObject& params);
+    void unsupportedRequestReceived(qint64 requestId, const QString& method);
     void agentMessageChunk(const QString& text);
     void toolCallAdded(const QString& toolCallId, const QString& title, const QString& status);
     void toolCallUpdated(const QString& toolCallId, const QString& status, const QString& title);
+    void toolCallObserved(const QJsonObject& update);
+    void toolCallObservedForSession(const QJsonObject& update, const QString& sessionId);
     void diffContent(const QString& path, const QString& diff);
     void outputContent(const QString& text);
     void roundEnded();

@@ -12,6 +12,8 @@ const QString AcpProtokol::kSetConfigOption = QLatin1String("session/set_config_
 const QString AcpProtokol::kSessionUpdate = QLatin1String("session/update");
 const QString AcpProtokol::kEndTurn = QLatin1String("end_turn");
 const QString AcpProtokol::kRequestPermission = QLatin1String("session/request_permission");
+const QString AcpProtokol::kFsReadTextFile = QLatin1String("fs/read_text_file");
+const QString AcpProtokol::kFsWriteTextFile = QLatin1String("fs/write_text_file");
 
 int AcpProtokol::standardCap()
 {
@@ -90,8 +92,13 @@ void AcpProtokol::handleMessage(const AcpMessage& message)
     } else if (message.type() == AcpMessage::Request && message.hasId()) {
         if (message.method() == kRequestPermission) {
             emit permissionRequestReceived(message.id(), message.params());
+        } else if (message.method() == kFsReadTextFile) {
+            emit fsReadTextFileRequested(message.id(), message.params());
+        } else if (message.method() == kFsWriteTextFile) {
+            emit fsWriteTextFileRequested(message.id(), message.params());
         } else {
             emit messageOut(AcpMessage::errorResponse(message.id(), -32601, "ukendt metode"));
+            emit unsupportedRequestReceived(message.id(), message.method());
         }
     }
 }
@@ -112,11 +119,15 @@ void AcpProtokol::handleSessionUpdate(const QJsonObject& params)
         QJsonObject content = update.value("content").toObject();
         emit agentMessageChunk(content.value("text").toString());
     } else if (art == "tool_call") {
+        emit toolCallObserved(update);
+        emit toolCallObservedForSession(update, params.value("sessionId").toString());
         emit toolCallAdded(update.value("toolCallId").toString(),
                            update.value("title").toString(),
                            update.value("status").toString());
         handleContentBlocks(update);
     } else if (art == "tool_call_update") {
+        emit toolCallObserved(update);
+        emit toolCallObservedForSession(update, params.value("sessionId").toString());
         emit toolCallUpdated(update.value("toolCallId").toString(),
                              update.value("status").toString(),
                              update.value("title").toString());

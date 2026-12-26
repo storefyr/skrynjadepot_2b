@@ -25,9 +25,10 @@ SIGNALER = [
 ]
 TEKSTNØGLER = {
     "text", "title", "description", "cwd", "uri", "url", "data", "diff",
-    "output", "command", "args", "prompt", "sessionId", "name", "path",
+    "output", "command", "args", "prompt", "sessionid", "name", "path",
     "file", "filename", "filepath", "source", "message", "reason", "hint",
-    "details", "stdout", "stderr", "updatedAt",
+    "details", "stdout", "stderr", "updatedat", "content", "previouscontent",
+    "newtext", "oldtext", "filetext", "newstring", "oldstring", "rawinput", "rawoutput",
 }
 ID_NØGLER = {"messageId", "toolCallId"}
 HEMMELIG_NØGLE = re.compile(
@@ -95,6 +96,10 @@ def saner_streng(værdi):
     return værdi
 
 
+def normaliser_nøgle(nøgle):
+    return (nøgle or "").lower().replace("_", "").replace("-", "")
+
+
 def saner_id(nøgle, værdi, ider, tællere):
     relation = (nøgle, værdi)
     if relation not in ider:
@@ -126,7 +131,7 @@ def saner(værdi, nøgle=None, ider=None, tællere=None):
             return "saneret-session"
         if nøgle in ID_NØGLER:
             return saner_id(nøgle, værdi, ider, tællere)
-        if nøgle in TEKSTNØGLER:
+        if normaliser_nøgle(nøgle) in TEKSTNØGLER:
             return "[SANERET]"
         return saner_streng(værdi)
     return værdi
